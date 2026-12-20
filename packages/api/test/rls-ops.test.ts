@@ -65,10 +65,13 @@ describe('customer tables', () => {
   });
   it('ratings: only for your own delivered order', async () => {
     await as(C1, null, async () => {
-      await db.query(`insert into ratings (order_id,user_id,stars) values ($1,$2,5)`, [delivered, C1]);
-      await expect(db.query(`insert into ratings (order_id,user_id,stars) values ($1,$2,4)`, [placed, C1])).rejects.toBeDefined();
+      // since 0019 ratings are written only through rate_order; direct inserts are refused for everyone
+      await db.query(`select public.rate_order($1,5)`, [delivered]);
+      await expect(db.query(`select public.rate_order($1,4)`, [placed])).rejects.toBeDefined();
+      await expect(db.query(`insert into ratings (order_id,user_id,stars) values ($1,$2,5)`, [delivered, C1])).rejects.toBeDefined();
     });
     await as(C2, null, async () => {
+      await expect(db.query(`select public.rate_order($1,4)`, [delivered])).rejects.toBeDefined();
       await expect(db.query(`insert into ratings (order_id,user_id,stars) values ($1,$2,4)`, [delivered, C2])).rejects.toBeDefined();
     });
   });

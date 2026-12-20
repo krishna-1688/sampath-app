@@ -52,3 +52,12 @@ describe('new users', () => {
     expect(r.rows[0]).toEqual({ role: 'customer', phone: '+919333300009' });
   });
 });
+
+describe('phone format from Supabase Auth (stored without "+")', () => {
+  it('the profile keeps the +91 form the app uses', async () => {
+    const id = 'f9000000-0000-4000-8000-000000000001';
+    await db.query(`insert into auth.users (id, phone) values ($1,'919333300010')`, [id]);
+    const r = await db.query<{ phone: string }>(`select phone from profiles where id=$1`, [id]);
+    expect(r.rows[0]!.phone).toBe('+919333300010');
+  });
+});

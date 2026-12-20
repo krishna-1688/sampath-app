@@ -85,3 +85,8 @@ Affects: M1.5, later sheets (size sheet, slot sheet).
 ## D-013 · 2026-12-20 · Zustand for the cart store
 What: added zustand 5.1.0 to apps/mobile for the persisted cart (roadmap M7.1 names it).
 Why: 1 KB, works with AsyncStorage persist, tests can reset it; the research cart-store already uses it. Nothing else in the app uses it.
+
+## D-014 · 2026-12-20 · A Supabase cloud project is the dev backend until Docker works
+What: Project `sampath-pilot` (ref `xxrhdujfgnvgcamjxhrg`, ap-south-1, free plan) holds the real database. Migrations go there with `supabase db push --remote`, auth settings with `supabase config push` (config.toml is the source of truth). Phone login uses the five test numbers (no SMS provider until DLT, M0.1). The role users are created by signing in once, then `supabase/promote_test_users.sql`; never insert into `auth.users` directly (no `instance_id`, Auth cannot see the row).
+Why: Docker is blocked by BIOS virtualization (D-010). Krishna asked Claude to set the backend up (20 Dec 2026).
+Affects: M0.5, M0.8, M3.1, M3.5. The project is the future pilot database: before 3 Jan remove the test users and test OTPs, replace seed placeholders (zones, shop pin, phone) and move off the free plan (free projects pause when idle).

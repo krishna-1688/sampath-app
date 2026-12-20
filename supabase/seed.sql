@@ -1733,11 +1733,11 @@ refresh materialized view product_stats; refresh materialized view product_pairs
 -- LOCAL / STAGING ONLY. These phone numbers are test numbers: supabase/config.toml [auth.sms.test_otp] maps each to the fixed code 123456,
 -- so no SMS is sent. Never create these users in production.
 insert into auth.users (id, phone) values
-  ('a0000000-0000-4000-8000-000000000001', '+919999900001'),
-  ('a0000000-0000-4000-8000-000000000002', '+919999900002'),
-  ('a0000000-0000-4000-8000-000000000003', '+919999900003'),
-  ('a0000000-0000-4000-8000-000000000004', '+919999900004'),
-  ('a0000000-0000-4000-8000-000000000005', '+919999900005')
+  ('a0000000-0000-4000-8000-000000000001', '919999900001'),
+  ('a0000000-0000-4000-8000-000000000002', '919999900002'),
+  ('a0000000-0000-4000-8000-000000000003', '919999900003'),
+  ('a0000000-0000-4000-8000-000000000004', '919999900004'),
+  ('a0000000-0000-4000-8000-000000000005', '919999900005')
 on conflict (id) do nothing;
 insert into profiles (id, phone, name, role) values
   ('a0000000-0000-4000-8000-000000000001', '+919999900001', 'Test Customer', 'customer'),
