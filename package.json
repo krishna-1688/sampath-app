@@ -7,8 +7,8 @@
   "scripts": {
     "dev": "pnpm --filter admin dev",
     "check": "turbo run typecheck lint test",
-    "gate:task": "echo \"gate:task is added in M0.8\" && exit 1",
-    "gate:module": "echo \"gate:module is added in M0.8\" && exit 1",
+    "gate:task": "bash scripts/gate-task.sh",
+    "gate:module": "bash scripts/gate-module.sh",
     "gen:types": "supabase gen types typescript --local > packages/shared/src/db.types.ts",
     "format": "prettier --write ."
   },
