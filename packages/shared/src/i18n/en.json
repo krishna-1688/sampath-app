@@ -56,7 +56,20 @@
     },
     "deniedTitle": "This page is for shop staff only",
     "blockedTitle": "This account has been stopped",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "slotsPage": {
+      "title": "Delivery slots",
+      "day": "Day",
+      "morning": "Morning",
+      "evening": "Evening",
+      "capacity": "Places",
+      "booked": "Booked",
+      "closed": "Closed",
+      "close": "Close",
+      "reopen": "Reopen",
+      "save": "Save",
+      "belowBooked": "Can't go below what is already booked"
+    }
   },
   "language": {
     "title": "Choose your language",

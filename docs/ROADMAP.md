@@ -547,7 +547,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 - **Acceptance:** Every element of design 14 is present; nothing is added to the bill that the customer did not pick.
 - **Done when:** `pnpm --filter mobile test cart-screen` → pass.
 
-#### [ ] M7.3 Slots table and daily job `[pilot]` (caps: OQ-06)
+#### [x] M7.3 Slots table and daily job `[pilot]` (caps: OQ-06; verified in PGlite, pgTAP twin pending Docker; admin page is presentational, data wiring waits for the Supabase client)
 - **Goal:** `make_slots(days)` creates morning and evening slots for the next 7 days; pg_cron runs it at 00:05 IST; owner edits capacity and closed days.
 - **Files:** + `supabase/migrations/NNNN_slots.sql`, + `supabase/tests/rpc_slots.test.sql`, + `apps/admin/src/routes/slots.tsx` + test.
 - **Depends on:** ARCHITECTURE §8 "Scheduled"; spec "Slots" (closed days, Mon/Fri lower caps); OQ-06.

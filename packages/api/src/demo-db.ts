@@ -7,6 +7,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0003_ops_tables.sql',
   'migrations/0004_order_transitions.sql',
   'migrations/0005_auth_hooks.sql',
+  'migrations/0006_slots.sql',
   'seed.sql',
 ] as const;
 
