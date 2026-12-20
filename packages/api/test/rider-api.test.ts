@@ -41,3 +41,16 @@ describe('riderApi.stop and failDelivery (M12.3)', () => {
     expect(r).toEqual({ status: 'cancelled', codBlocked: true });
   });
 });
+
+describe('riderApi.recordPayment (M12.4)', () => {
+  it('sends upi, cash and the reason', async () => {
+    const calls: unknown[] = [];
+    const r = await riderApi(port((n, a) => (calls.push([n, a]), { order_id: 7, status: 'delivered', repeat: false }))).recordPayment(7, 500, 252, 'short');
+    expect(calls).toEqual([['record_payment', { p_order_id: 7, p_upi: 500, p_cash: 252, p_reason: 'short' }]]);
+    expect(r).toEqual({ status: 'delivered', repeat: false });
+  });
+  it('a repeat is reported as such', async () => {
+    const r = await riderApi(port(() => ({ order_id: 7, status: 'delivered', repeat: true }))).recordPayment(7, 752, 0);
+    expect(r.repeat).toBe(true);
+  });
+});

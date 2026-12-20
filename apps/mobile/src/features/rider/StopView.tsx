@@ -25,7 +25,7 @@ export function StopView(p: StopViewProps) {
   if (p.outcome) {
     return (
       <View style={[styles.screen, styles.doneBox]}>
-        <AppText variant="section" style={styles.center}>{p.outcome.status === 'cancelled' ? s.cancelledDone : s.returnedDone}</AppText>
+        <AppText variant="section" style={styles.center}>{p.outcome.status === 'cancelled' ? s.cancelledDone : p.outcome.status === 'queued' ? s.queuedDone : s.returnedDone}</AppText>
         <Button label={s.backToRun} onPress={p.onDone} />
       </View>
     );

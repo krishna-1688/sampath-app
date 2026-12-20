@@ -452,7 +452,8 @@
     "offline": "No network. Showing your last saved run.",
     "error": "Couldn't get your run.",
     "retry": "Try again",
-    "loadFailed": "Some orders couldn't be marked loaded. Try again."
+    "loadFailed": "Some orders couldn't be marked loaded. Try again.",
+    "waiting": "{n} actions waiting to send"
   },
   "riderStop": {
     "back": "Back",
@@ -483,6 +484,33 @@
     "cancelledDone": "Cancelled after a second failed delivery. This customer can no longer pay cash on delivery.",
     "backToRun": "Back to my run",
     "error": "Couldn't send. Please try again.",
-    "loadError": "Couldn't load this stop."
+    "loadError": "Couldn't load this stop.",
+    "queuedDone": "Saved on your phone. It will be sent to the shop when the network is back."
+  },
+  "riderPay": {
+    "title": "Collect payment",
+    "orderNo": "Order #{id}",
+    "scan": "Scan with any UPI app",
+    "noVpa": "The shop's UPI ID is not set yet. Show the shop's own QR.",
+    "askSuccess": "Ask to see the payment successful screen with {amount} before you mark it paid.",
+    "receivedUpi": "{amount} received by UPI",
+    "receivedCash": "{amount} received in cash",
+    "different": "A different amount?",
+    "upiAmount": "UPI amount",
+    "cashAmount": "Cash amount",
+    "reason": "Reason for the difference",
+    "save": "Save payment",
+    "short": "{amount} short",
+    "err": {
+      "bad_amount": "That amount is not right.",
+      "overpaid": "You cannot take more than the bill.",
+      "reason_required": "Taking less than the bill needs a reason.",
+      "nothing_paid": "Enter the amount."
+    },
+    "queued": "Saved on your phone. It will be sent when the network is back.",
+    "rejected": "The shop did not accept this payment. Please call the shop.",
+    "sent": "Payment recorded.",
+    "backToRun": "Back to my run",
+    "back": "Back"
   }
 }

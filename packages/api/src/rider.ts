@@ -28,6 +28,11 @@ export function riderApi(port: RpcPort) {
         items: (r.items ?? []).map((i) => ({ ...i, qty: num(i.qty) })),
       };
     },
+    /** Money taken at the door: marks the order delivered. A repeat of the same amounts changes nothing (offline replay). */
+    async recordPayment(orderId: number, upi: number, cash: number, reason?: string): Promise<{ status: string; repeat: boolean }> {
+      const r = await port.rpc<{ status: string; repeat: boolean }>('record_payment', { p_order_id: orderId, p_upi: upi, p_cash: cash, p_reason: reason });
+      return { status: r.status, repeat: r.repeat === true };
+    },
     /** Could not deliver. First time the order comes back to the shop; the second time it is cancelled and the customer is flagged. */
     async failDelivery(orderId: number, reason: FailReason): Promise<{ status: string; codBlocked: boolean }> {
       const r = await port.rpc<{ status: string; cod_blocked: boolean }>('report_failed_delivery', { p_order_id: orderId, p_reason: reason });

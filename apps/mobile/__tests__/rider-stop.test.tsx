@@ -114,3 +114,10 @@ describe('StopView (design R2)', () => {
     expect(screen.getByText(en.loadError)).toBeTruthy();
   });
 });
+
+describe('StopView, saved offline', () => {
+  it('says the report is saved on the phone', async () => {
+    await render(<StopView {...base} outcome={{ status: 'queued', codBlocked: false }} />);
+    expect(screen.getByText(en.queuedDone)).toBeTruthy();
+  });
+});

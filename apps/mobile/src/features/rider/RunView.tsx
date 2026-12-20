@@ -11,6 +11,8 @@ export interface RunViewProps {
   loading: boolean;
   error: boolean;
   loadFailed: boolean;
+  /** Rider actions saved on the phone and not yet sent. */
+  waiting?: number;
   onLoadAll: () => void;
   onLoadOne: (orderId: number) => void;
   onOpenStop: (orderId: number) => void;
@@ -50,6 +52,7 @@ export function RunView(p: RunViewProps) {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
+        {p.waiting ? <AppText variant="bodyStrong" color={colors.kumkum} style={styles.note}>{s.waiting.replace('{n}', String(p.waiting))}</AppText> : null}
         {p.stale ? <AppText variant="bodyStrong" color={tags.swapped.fg} style={styles.note}>{s.offline}</AppText> : null}
         {p.error ? (
           <View style={styles.center}>

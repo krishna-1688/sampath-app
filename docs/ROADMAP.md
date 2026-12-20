@@ -839,7 +839,7 @@ Branch: `m12-rider`. Module goal: the rider delivers a run, collects money, and 
 - **Acceptance:** Every failed delivery has a reason and goes back to the shop board.
 - **Done when:** `pnpm --filter mobile test stop && supabase test db` → pass.
 
-#### [ ] M12.4 Take payment (design R3) and offline queue `[pilot]` (QR: OQ-08)
+#### [x] M12.4 Take payment (design R3) and offline queue `[pilot]` (QR: OQ-08)
 - **Goal:** UPI (QR full screen, "ask to see the success screen") or cash; optional crate photo; `record_payment` → `delivered`; actions queue offline and replay.
 - **Files:** + migration `record_payment` + pgTAP, + `apps/mobile/app/(rider)/pay/[id].tsx` + test, + `apps/mobile/src/lib/offline-queue.ts` + test.
 - **Depends on:** ARCHITECTURE §9; OQ-08.

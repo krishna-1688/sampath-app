@@ -106,6 +106,10 @@ describe('RunView (design R1)', () => {
     expect(screen.getByText(en.allLoaded.replace('{n}', '2'))).toBeTruthy();
     expect(screen.queryByRole('button', { name: en.loadAll })).toBeNull();
   });
+  it('says how many actions are waiting to be sent', async () => {
+    await render(<RunView {...base} waiting={2} run={run([stop(1, 'out')])} />);
+    expect(screen.getByText(en.waiting.replace('{n}', '2'))).toBeTruthy();
+  });
   it('shows the offline note, the empty message and the error with retry', async () => {
     const { rerender } = await render(<RunView {...base} stale run={run([stop(1, 'out')])} />);
     expect(screen.getByText(en.offline)).toBeTruthy();
