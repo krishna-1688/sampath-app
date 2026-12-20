@@ -42,3 +42,9 @@ Done: D-010 (Docker deferred by Krishna), D-011 (no NativeWind yet), D-012 (Shee
 Tests: `pnpm check` ✅ (shared 38, mobile 59, admin 8 passed; api 13 skipped until M2.6) · supabase test db not run
 Open issues: (1) BIOS: enable Intel Virtualization (F2 at boot), then M0.5 + M0.8 + Gate M0 and Gate M1 (`pnpm gate:module`, CI green) can run. (2) M0.1 accounts and phone checks (hello screen, /dev/ui with large font, font screenshot) are Krishna's. (3) OQ-21 (staff menu items) and Tamil admin menu labels need a Tamil reader. (4) Spacing tokens not in the design page, so not added to tokens.ts. (5) NativeWind/reanimated/bottom-sheet/Lottie deferred (D-011, D-012). (6) M1 branch not merged: needs gate.
 Next: after Docker works, finish M0.5, M0.8, run Gate M0 then Gate M1 (PR, merge, tag). M2 (database) cannot start before Docker.
+
+## 2026-12-20 (later) · m1-design-system
+Done: M2.3 order status table (TS + generated SQL + pgTAP file; OQ-22 roles provisional); M3.2 phone/OTP helpers + auth wrapper (OQ-23 RESEND_SECONDS=30 provisional); M3.3 language screen + persisted language store.
+Tests: `pnpm check` ✅ (shared 79, api 7 (+13 skipped), mobile 66, admin 8 passed) · supabase test db not run (Docker still off: BIOS virtualization disabled)
+Open issues: same as the entry above, plus OQ-22, OQ-23. M2.3 SQL test and M0.5/M0.8/Gate M0/Gate M1 wait for Docker.
+Next: M3.4 phone and OTP screens (designs 2, 3), then M3.5/M3.6; M2.1+ and M4+ need the database.
