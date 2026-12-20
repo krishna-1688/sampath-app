@@ -437,7 +437,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** Typing 'paal' or 'பால்' shows milk products in the first suggestions.
 - **Done when:** `pnpm --filter mobile test search` → pass.
 
-#### [ ] M5.3b Search results and no results (designs 11, 11b) `[pilot]`
+#### [x] M5.3b Search results and no results (designs 11, 11b) `[pilot]`
 - **Goal:** Results grid with "Showing results for …" on typo correction; zero results offer "Ask the shop" and "Send a photo of your list".
 - **Files:** + `apps/mobile/app/(customer)/search-results.tsx` + test.
 - **Depends on:** `search_products`, `request_product`; design 11b.

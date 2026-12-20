@@ -181,5 +181,16 @@
     "categories": "Categories",
     "back": "Back",
     "failed": "Couldn't search"
+  },
+  "results": {
+    "showingFor": "Showing results for “{q}”",
+    "noneTitle": "We don't have this yet",
+    "noneBody": "Ask the shop to stock it, or send a photo of your list",
+    "ask": "Ask the shop to stock it",
+    "asked": "Sent to the shop",
+    "alreadyAsked": "You already asked for this",
+    "sendList": "Send a photo of your list",
+    "loginToAsk": "Log in to ask",
+    "failed": "Couldn't search"
   }
 }
