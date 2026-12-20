@@ -30,3 +30,9 @@ Also D-002…D-006 accepted and D-009 (bill flag ₹50/10%, list under ₹500 al
 Open issues: none blocking M0–M7. Still open: OQ-05 zones B/C, OQ-06 slot caps, OQ-07 scanning, OQ-08 UPI QR, OQ-10 pilot scope and smaller ones.
 Next: M0.1 accounts, then M0.2 repo.
 
+
+## 2026-12-20 · m0-setup
+Done: M0.2 repo pushed (github.com/krishna-1688/sampath-app, OQ-14 answered); M0.3 monorepo scaffold; M0.4 research packages + i18n JSON (shared 14 tests pass, api 13 skipped until M2.6); M0.6 Expo skeleton (Jest 1 pass); M0.7 admin skeleton (Vitest 1 pass); M0.9 versions recorded in D-001. M0.5 and M0.8 written but not ticked.
+Tests: `pnpm check` ✅ (shared 14, mobile 1, admin 1 passed) · supabase test db not run (CLI/Docker missing)
+Open issues: (1) Supabase CLI and Docker Desktop are not installed, so M0.5 (`supabase start`, `supabase test db`) and M0.8 (`gate:module`, CI green) cannot be verified; Gate M0 cannot pass and M1 must not start until they do. (2) M0.1 accounts are Krishna's. (3) Phone check of the hello screen (M0.6) is pending. (4) `.nvmrc` is 24; dev machine runs Node 25.7.0. (5) api tests are excluded from tsc until M2.6.
+Next: install Docker Desktop + Supabase CLI, then finish M0.5 and M0.8, run Gate M0.

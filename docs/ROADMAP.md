@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.8** (M0.5 waits for Supabase CLI + Docker) (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M0** · Next task: **M0.5 then M0.8 (blocked: Supabase CLI + Docker not installed); M0.1 manual** (M0.5 waits for Supabase CLI + Docker) (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -147,7 +147,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 - **Acceptance:** `gate-task.sh` detects changes under `supabase/` and `supabase/functions/` (via `git diff --name-only main...HEAD` plus unstaged) and runs the extra steps; CI uses `supabase/setup-cli` and runs `gate:module`.
 - **Done when:** `pnpm gate:module` → green locally; the pushed branch shows a green CI run.
 
-#### [ ] M0.9 Record versions (D-001) `[pilot]`
+#### [x] M0.9 Record versions (D-001) `[pilot]`
 - **Goal:** Exact versions pinned and written down.
 - **Files:** ~ `docs/DECISIONS.md` (fill D-001 with date and versions), ~ all `package.json` (exact versions, no `^`).
 - **Depends on:** D-001 placeholder.

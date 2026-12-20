@@ -25,8 +25,9 @@ What:
 Why: decided with Krishna on 12–13 Dec 2026; see the spec page.
 Affects: everything.
 
-## D-001 · YYYY-MM-DD · Versions pinned
-What: Expo SDK __, React Native __, React __, Supabase CLI __, Node __, pnpm __.
+## D-001 · 2026-12-20 · Versions pinned
+What: Expo SDK 58 (expo 58.1.4, expo-router 58.1.1), React Native 0.88.2, React 19.3.0, TypeScript 6.0.3, Vitest 5.1.2, Jest 30.5.2 (jest-expo 58.0.17), Vite 8.4.4, Tailwind 4.3.5, Turborepo 2.11.17, ESLint 10.17.0, pnpm 10.30.3, Node 24 LTS (.nvmrc; dev machine runs 25.7.0). Supabase CLI: not yet installed, pin when M0.5 runs.
+Note: TypeScript is held at 6.0.x because typescript-eslint 8.76.0 does not support 7.x yet; revisit when it does.
 Why: recorded at scaffold time (ROADMAP task M0.9; was M0.5 in the old roadmap).
 Affects: package.json files.
 
