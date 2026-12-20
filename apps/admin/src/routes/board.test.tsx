@@ -78,3 +78,42 @@ describe('BoardPage (design A1)', () => {
     expect(screen.getByText(s.loadError)).toBeTruthy();
   });
 });
+
+describe('BoardPage actions (M9.4, M9.5)', () => {
+  const riders = [{ id: 'r1', name: 'Murugan', phone: null }, { id: 'r2', name: 'Selvi', phone: null }];
+  const act = (over = {}) => ({ selected: [] as number[], onToggle: vi.fn(), onEnterBill: vi.fn(), riders, onAssign: vi.fn(), assignNote: null as string | null, ...over });
+  it('a packed card has an Enter bill button', () => {
+    const a = act();
+    setup(data([ord(1043, 'packed', 'evening')]), { actions: a });
+    fireEvent.click(screen.getByRole('button', { name: `${s.enterBill} #1043` }));
+    expect(a.onEnterBill).toHaveBeenCalledWith(expect.objectContaining({ id: 1043 }));
+  });
+  it('only billed cards can be selected', () => {
+    const a = act();
+    setup(data([ord(1, 'billed', 'evening'), ord(2, 'placed', 'evening'), ord(3, 'out', 'evening')]), { actions: a });
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('checkbox', { name: `${s.assign.select} #1` }));
+    expect(a.onToggle).toHaveBeenCalledWith(1);
+  });
+  it('with cards selected it shows the count, a rider list and assigns to the chosen rider', () => {
+    const a = act({ selected: [1, 4] });
+    setup(data([ord(1, 'billed', 'evening'), ord(4, 'billed', 'evening')]), { actions: a });
+    expect(screen.getByText(s.assign.selected.replace('{n}', '2'))).toBeTruthy();
+    const assignBtn = screen.getByRole('button', { name: s.assign.button }) as HTMLButtonElement;
+    expect(assignBtn.disabled).toBe(true); // no rider chosen yet
+    fireEvent.change(screen.getByLabelText(s.assign.pick), { target: { value: 'r2' } });
+    expect(assignBtn.disabled).toBe(false);
+    fireEvent.click(assignBtn);
+    expect(a.onAssign).toHaveBeenCalledWith('r2');
+  });
+  it('shows the result of the last assignment', () => {
+    setup(data([]), { actions: act({ assignNote: s.assign.err }) });
+    expect(screen.getByRole('status', { name: '' }) ?? screen.getByText(s.assign.err)).toBeTruthy();
+    expect(screen.getByText(s.assign.err)).toBeTruthy();
+  });
+  it('no actions prop means a read-only board', () => {
+    setup(data([ord(1, 'billed', 'evening'), ord(2, 'packed', 'evening')]));
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: new RegExp(s.enterBill) })).toBeNull();
+  });
+});

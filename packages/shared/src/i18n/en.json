@@ -117,7 +117,33 @@
       "retry": "Try again",
       "more": "+ {n} more",
       "startPicking": "Start picking",
-      "flagged": "Check the bill amount"
+      "flagged": "Check the bill amount",
+      "recordBill": {
+        "title": "Enter the bill here",
+        "billNo": "Bill number",
+        "amount": "Bill amount (₹)",
+        "note": "Note (optional)",
+        "estimate": "Estimate {amount}",
+        "save": "Record as billed",
+        "cancel": "Close",
+        "err": {
+          "bill_no_required": "The bill number is required.",
+          "bad_amount": "That amount is not right (above 0, up to 2 decimals).",
+          "bill_no_taken": "This bill number is already used by order #{n}.",
+          "invalid_transition": "This order cannot be billed in its current state.",
+          "not_allowed": "You are not allowed to do this.",
+          "unknown": "Couldn't save. Please try again."
+        }
+      },
+      "assign": {
+        "selected": "{n} selected",
+        "pick": "Choose a rider",
+        "button": "Assign to rider",
+        "done": "{n} orders assigned.",
+        "err": "Could not assign. Check that every order is billed.",
+        "select": "Select"
+      },
+      "enterBill": "Enter bill"
     }
   },
   "language": {

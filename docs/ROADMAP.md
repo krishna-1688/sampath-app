@@ -680,7 +680,7 @@ Branch: `m9-shop-board`. Module goal: the family runs the day from one tablet.
 - **Acceptance:** A phone order follows exactly the same price and slot rules as an app order.
 - **Done when:** `supabase test db && pnpm --filter admin test orders.new` → pass.
 
-#### [ ] M9.4 Assign rider `[pilot]`
+#### [x] M9.4 Assign rider `[pilot]`
 - **Goal:** Select many billed cards, assign to a rider.
 - **Files:** + RPC `assign_rider(order_ids[], rider_id)` + pgTAP, ~ board.
 - **Depends on:** spec 'Assign to rider' (9:30 and after 1:15–3:30 picking); M8.1.
@@ -688,7 +688,7 @@ Branch: `m9-shop-board`. Module goal: the family runs the day from one tablet.
 - **Acceptance:** The rider sees the assigned orders on the phone immediately.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M9.5 Record the bill from the billing software `[pilot]`
+#### [x] M9.5 Record the bill from the billing software `[pilot]`
 - **Goal:** Staff bill the packed order in the billing software, then type its bill number and amount on the tablet; the order moves to `billed`.
 - **Files:** + `supabase/migrations/NNNN_record_bill.sql` (`record_bill(order_id, bill_no, amount, note)`), + `supabase/tests/rpc_record_bill.test.sql`, + `apps/admin/src/features/board/RecordBill.tsx` + test.
 - **Depends on:** D-007 (replaces ARCHITECTURE §6 `bill_order`); design A2 'Enter the bill here' fields; M8.1.
