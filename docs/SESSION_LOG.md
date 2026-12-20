@@ -36,3 +36,9 @@ Done: M0.2 repo pushed (github.com/krishna-1688/sampath-app, OQ-14 answered); M0
 Tests: `pnpm check` ✅ (shared 14, mobile 1, admin 1 passed) · supabase test db not run (CLI/Docker missing)
 Open issues: (1) Supabase CLI and Docker Desktop are not installed, so M0.5 (`supabase start`, `supabase test db`) and M0.8 (`gate:module`, CI green) cannot be verified; Gate M0 cannot pass and M1 must not start until they do. (2) M0.1 accounts are Krishna's. (3) Phone check of the hello screen (M0.6) is pending. (4) `.nvmrc` is 24; dev machine runs Node 25.7.0. (5) api tests are excluded from tsc until M2.6.
 Next: install Docker Desktop + Supabase CLI, then finish M0.5 and M0.8, run Gate M0.
+
+## 2026-12-20 · m1-design-system
+Done: D-010 (Docker deferred by Krishna), D-011 (no NativeWind yet), D-012 (Sheet on RN Modal). M1.1 tokens + contrast helper, M1.2 fonts + AppText, M1.3 Button/Chip/Tag/Stepper, M1.4 ItemCard, M1.5 Sheet/Toast/Skeleton/EmptyState, M1.6 CartBar/BottomNav, M1.7 admin Shell (role-filtered menu). Hidden /dev/ui gallery added for the Gate M1 phone check. Docker Desktop 4.103.0 + Supabase CLI 3.7.0 installed; laptop BIOS virtualization still OFF so Docker cannot start.
+Tests: `pnpm check` ✅ (shared 38, mobile 59, admin 8 passed; api 13 skipped until M2.6) · supabase test db not run
+Open issues: (1) BIOS: enable Intel Virtualization (F2 at boot), then M0.5 + M0.8 + Gate M0 and Gate M1 (`pnpm gate:module`, CI green) can run. (2) M0.1 accounts and phone checks (hello screen, /dev/ui with large font, font screenshot) are Krishna's. (3) OQ-21 (staff menu items) and Tamil admin menu labels need a Tamil reader. (4) Spacing tokens not in the design page, so not added to tokens.ts. (5) NativeWind/reanimated/bottom-sheet/Lottie deferred (D-011, D-012). (6) M1 branch not merged: needs gate.
+Next: after Docker works, finish M0.5, M0.8, run Gate M0 then Gate M1 (PR, merge, tag). M2 (database) cannot start before Docker.
