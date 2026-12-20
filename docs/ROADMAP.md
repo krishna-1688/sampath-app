@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Working through UI tasks that need no database (D-010): done M3.4–M3.6, M5.1, M5.4a, M7.1 · Next: M7.2, M5.2, M5.3, then DB tasks once Docker runs (M0.5, M0.8, Gates M0–M1, M2) · Last gate passed: none · Last updated: 2026-12-20
+**Status:** Working through UI tasks that need no database (D-010): done M3.4–M3.6, M5.1–M5.3a, M5.4a, M7.1–M7.2 · Next: M5.3b, M5.4b, M5.5, then DB tasks once Docker runs (M0.5, M0.8, Gates M0–M1, M2) · Last gate passed: none · Last updated: 2026-12-20
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 

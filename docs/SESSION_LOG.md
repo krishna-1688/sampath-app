@@ -57,3 +57,5 @@ Open: OQ-21..25 provisional. Tamil strings written by me need a Tamil reader.
 Next: M5.4a unit-price, M5.2, M5.3a/b UI parts, then tasks that need no DB; DB tasks after Docker (D-010).
 Later in the run: M5.4a product page + unit-price (shared), M7.1 cart store (zustand, D-013) + useQuote + cart handlers wired into Home and Product. Tests: shared 92, mobile 146, admin 26, api 7 (+13 skipped). Last commit f863810.
 Next: M7.2 cart screen, M5.2 categories/listing, M5.3a/b search, M5.4b size sheet (UI part), then admin M4.x UI parts; every SQL/Edge task waits for Docker/Deno (D-010). Product detail fields/gallery: OQ-26.
+Also done: M7.2 cart screen, M5.2 categories + listing (OQ-27: sub-category rail needs a tree RPC), M5.3a search suggestions. Mobile 178 tests. Last pushed commit: M5.3a.
+Next: M5.3b results/no-results, M5.4b size sheet (UI), M5.5 offline cache, M6 UI parts; admin M4 UI parts. All SQL/pgTAP/Edge tasks still wait for Docker/Deno.
