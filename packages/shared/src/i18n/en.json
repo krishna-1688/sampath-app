@@ -53,7 +53,10 @@
       "riders": "Riders and cash",
       "banners": "Banners and kits",
       "reports": "Reports"
-    }
+    },
+    "deniedTitle": "This page is for shop staff only",
+    "blockedTitle": "This account has been stopped",
+    "signOut": "Sign out"
   },
   "language": {
     "title": "Choose your language",

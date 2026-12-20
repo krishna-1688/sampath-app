@@ -320,7 +320,7 @@ Branch: `m3-auth`. Module goal: each role signs in with a phone number and lands
 - **Acceptance:** a new customer can see products and prices without giving a phone number; nobody can order without one. Riders still log in at start (they have nothing to browse).
 - **Done when:** `pnpm --filter mobile test guard` → pass.
 
-#### [ ] M3.6 Admin login and role guard `[pilot]`
+#### [x] M3.6 Admin login and role guard `[pilot]`
 - **Goal:** Staff sign in on the tablet with their own phone number; menu shows only what their role may use.
 - **Files:** + `apps/admin/src/routes/login.tsx` + test, + `apps/admin/src/auth/guard.ts` + test, ~ `Shell.tsx`.
 - **Depends on:** spec "Admin panel" roles (Owner everything; Billing; Picker picking only); M2.4.

@@ -20,10 +20,9 @@ describe('Shell menu', () => {
   });
   it('does not render items hidden for the role', () => {
     render(<Shell {...base} role="picker">x</Shell>);
-    const hidden = MENU.filter((m) => m.ownerOnly);
-    expect(hidden.length).toBeGreaterThan(0);
+    const hidden = MENU.filter((m) => m.key !== 'picking'); // picker sees Picking only (M3.6)
     for (const m of hidden) expect(screen.queryByRole('button', { name: new RegExp(en.menu[m.key]) })).toBeNull();
-    expect(screen.getAllByRole('button')).toHaveLength(12 - hidden.length);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
   it('renders badge counts and hides zero badges', () => {
     render(<Shell {...base} role="owner" badges={{ board: 5, lists: 2, picking: 0 }}>x</Shell>);

@@ -1,28 +1,12 @@
 import type { ReactNode } from 'react';
 import { t, type Lang } from '@sampath/shared';
 
-export type MenuKey =
-  | 'board' | 'phoneOrder' | 'lists' | 'picking' | 'products' | 'suppliers'
-  | 'slots' | 'zones' | 'customers' | 'riders' | 'banners' | 'reports';
-export type StaffRole = 'owner' | 'picker' | 'billing';
+import { menuFor, MENU_KEYS, type MenuKey, type StaffRole } from '../auth/guard';
+export type { MenuKey, StaffRole };
 
-// Order is the shop design's side menu (A1). ownerOnly items are hidden from picker and billing
-// (ARCHITECTURE §7: only the owner changes prices, zones, roles, suppliers and settles cash).
-// Which items staff may see is provisional: OQ-21.
-export const MENU: { key: MenuKey; ownerOnly: boolean }[] = [
-  { key: 'board', ownerOnly: false },
-  { key: 'phoneOrder', ownerOnly: false },
-  { key: 'lists', ownerOnly: false },
-  { key: 'picking', ownerOnly: false },
-  { key: 'products', ownerOnly: false },
-  { key: 'suppliers', ownerOnly: true },
-  { key: 'slots', ownerOnly: false },
-  { key: 'zones', ownerOnly: true },
-  { key: 'customers', ownerOnly: false },
-  { key: 'riders', ownerOnly: true },
-  { key: 'banners', ownerOnly: true },
-  { key: 'reports', ownerOnly: true },
-];
+/** Every item, in the design order (A1). What each role sees is decided in auth/guard.ts. */
+export const MENU: { key: MenuKey }[] = MENU_KEYS.map((key) => ({ key }));
+
 
 export interface ShellProps {
   role: StaffRole;
@@ -36,12 +20,13 @@ export interface ShellProps {
 
 export function Shell({ role, userName, lang, active, badges = {}, onNavigate, children }: ShellProps) {
   const s = t(lang).admin;
-  const items = MENU.filter((m) => role === 'owner' || !m.ownerOnly);
+  const items = menuFor(role);
   return (
     <div className="flex min-h-screen bg-page text-text">
       <nav aria-label="Main" style={{ width: 240 }} className="flex shrink-0 flex-col gap-1 bg-headerGreen p-3 text-white">
         <ul className="flex flex-col gap-1">
-          {items.map((m) => {
+          {items.map((key) => {
+            const m = { key };
             const count = badges[m.key] ?? 0;
             const on = m.key === active;
             return (
