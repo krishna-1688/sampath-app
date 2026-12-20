@@ -445,7 +445,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** No dead ends: every zero-result search offers 'Ask the shop' and 'Send a photo of your list'.
 - **Done when:** `pnpm --filter mobile test search-results && supabase test db` → pass.
 
-#### [ ] M5.4a Product page (design 12) `[pilot]`
+#### [x] M5.4a Product page (design 12) `[pilot]`
 - **Goal:** Gallery (≥ 2 photos), price, MRP, % off, price per 100 g/ml, sizes with "Best value", details (pack, keep, best before, returns), similar items, sticky add bar.
 - **Files:** + `apps/mobile/app/(customer)/product/[id].tsx` + test (adapt research), + `packages/shared/src/unit-price.ts` + test.
 - **Depends on:** `product_detail`, `similar_products`, `bought_together`, `log_event`; design 12.

@@ -117,5 +117,23 @@
     "offline": "Offline · showing what you saw last",
     "listCta": "Send a photo of your list",
     "seeAll": "See all"
+  },
+  "product": {
+    "arrives": "Arrives",
+    "chooseSize": "Choose a size",
+    "includesTax": "Price includes all taxes",
+    "per100g": "per 100 g",
+    "per100ml": "per 100 ml",
+    "perPiece": "per piece",
+    "bestValue": "BEST VALUE",
+    "mrp": "MRP",
+    "payDoor": "Pay at the door",
+    "payDoorHint": "UPI or cash when it arrives",
+    "ownShelf": "From our own shelf",
+    "ownShelfHint": "Same price as at the counter",
+    "similar": "Similar items",
+    "goToCart": "Go to cart",
+    "back": "Back",
+    "soldOut": "Out of stock"
   }
 }
