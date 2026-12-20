@@ -31,7 +31,7 @@ afterEach(() => { setAddressService(null); setOrdersService(null); setSession(nu
 describe('cart Place order wiring', () => {
   it('with a saved address it places the order on the newest address and shows the placed screen', async () => {
     const placeOrder = jest.fn().mockResolvedValue(placed);
-    setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue([]) });
+    setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue([]) } as never);
     setAddressService({ mine: jest.fn().mockResolvedValue([{ id: 'a-new' }, { id: 'a-old' }]) } as never);
     await render(<CartScreen />);
     await press();
@@ -41,7 +41,7 @@ describe('cart Place order wiring', () => {
   });
   it('with no saved address it sends the customer to pin their house and places nothing', async () => {
     const placeOrder = jest.fn();
-    setOrdersService({ placeOrder, availableSlots: jest.fn() });
+    setOrdersService({ placeOrder, availableSlots: jest.fn() } as never);
     setAddressService({ mine: jest.fn().mockResolvedValue([]) } as never);
     await render(<CartScreen />);
     await press();
@@ -50,7 +50,7 @@ describe('cart Place order wiring', () => {
   });
   it('a refused order shows the reason and keeps the cart', async () => {
     const { RpcError } = jest.requireActual('@sampath/api');
-    setOrdersService({ placeOrder: jest.fn().mockRejectedValue(new RpcError('place_order', 'below_min')), availableSlots: jest.fn() });
+    setOrdersService({ placeOrder: jest.fn().mockRejectedValue(new RpcError('place_order', 'below_min')), availableSlots: jest.fn() } as never);
     setAddressService({ mine: jest.fn().mockResolvedValue([{ id: 'a1' }]) } as never);
     await render(<CartScreen />);
     await press();
@@ -58,7 +58,7 @@ describe('cart Place order wiring', () => {
     expect(useCart.getState().cart).toHaveLength(1);
   });
   it('a slot moved by the server is shown before the placed screen', async () => {
-    setOrdersService({ placeOrder: jest.fn().mockResolvedValue({ ...placed, moved_from: { day: '2027-01-04', part: 'evening' }, slot_day: '2027-01-05', slot_part: 'morning' }), availableSlots: jest.fn() });
+    setOrdersService({ placeOrder: jest.fn().mockResolvedValue({ ...placed, moved_from: { day: '2027-01-04', part: 'evening' }, slot_day: '2027-01-05', slot_part: 'morning' }), availableSlots: jest.fn() } as never);
     setAddressService({ mine: jest.fn().mockResolvedValue([{ id: 'a1' }]) } as never);
     await render(<CartScreen />);
     await press();

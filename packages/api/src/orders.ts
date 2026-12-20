@@ -15,6 +15,9 @@ export interface PlacedOrder {
 
 export interface SlotOption { day: string; part: 'morning' | 'evening'; left: number; full: boolean; closed: boolean; earliest: boolean }
 
+export interface OrderRow { id: number; kind: string; status: string; slot_day: string | null; slot_part: 'morning' | 'evening' | null; total: number | null; bill_no: string | null; created_at: string; item_count: number }
+export const ORDERS_PAGE = 20;
+
 export type OrderErrorCode =
   | 'login_required' | 'blocked' | 'empty_cart' | 'bad_qty' | 'bad_address' | 'no_zone' | 'unavailable' | 'max_qty'
   | 'below_min' | 'first_order_call' | 'no_slot' | 'bad_missing_rule' | 'bad_pay_mode' | 'unknown';
@@ -55,6 +58,9 @@ export function ordersApi(port: RpcPort) {
         p_slot_part: i.slot?.part,
         p_key: i.key,
       }),
+    /** My orders (kind 'items') or my lists (kind 'list'), newest first; pass the last row to get the next page. */
+    myOrders: (kind: 'items' | 'list', after?: Pick<OrderRow, 'created_at' | 'id'>) =>
+      port.rpc<OrderRow[]>('my_orders', { p_kind: kind, p_limit: ORDERS_PAGE, p_before: after?.created_at, p_before_id: after?.id }),
     availableSlots: (kind: 'cart' | 'list' = 'cart') => port.rpc<SlotOption[]>('available_slots', { p_kind: kind }),
   };
 }

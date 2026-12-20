@@ -69,3 +69,14 @@ describe('setOrderStatus', () => {
     await expect(setOrderStatus(port(() => { throw new RpcError('set_order_status', 'invalid_transition'); }), 5, 'delivered')).rejects.toMatchObject({ code: 'invalid_transition' });
   });
 });
+
+describe('myOrders', () => {
+  it('asks for 20 of a kind and pages from the last row', async () => {
+    const calls: Record<string, unknown>[] = [];
+    const api = ordersApi(port((_n, a) => (calls.push(a), [])));
+    await api.myOrders('items');
+    await api.myOrders('list', { created_at: '2027-01-01T00:00:00+00:00', id: 9 });
+    expect(calls[0]).toMatchObject({ p_kind: 'items', p_limit: 20 });
+    expect(calls[1]).toMatchObject({ p_kind: 'list', p_before: '2027-01-01T00:00:00+00:00', p_before_id: 9 });
+  });
+});

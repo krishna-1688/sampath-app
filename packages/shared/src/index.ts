@@ -8,3 +8,4 @@ export * from './order-status';
 export * from './phone';
 export * from './unit-price';
 export * from './schemas/address';
+export * from './order-chip';

@@ -280,5 +280,31 @@
     "body": "We've noted your village. We'll let you know when we start delivering there.",
     "again": "Mark another spot",
     "home": "Back to home"
+  },
+  "ordersPage": {
+    "title": "My orders",
+    "tabOrders": "Orders",
+    "tabLists": "Lists",
+    "empty": "No orders yet.",
+    "emptyLists": "No lists yet.",
+    "order": "Order #{n}",
+    "items": "{n} items",
+    "loadMore": "Show more",
+    "error": "Couldn't load your orders.",
+    "retry": "Try again",
+    "repeat": "Order again",
+    "seeBill": "See bill",
+    "open": "View order",
+    "chip": {
+      "placed": "Order placed",
+      "picking": "Picking",
+      "packed": "Packed",
+      "out": "Out for delivery",
+      "delivered": "Delivered",
+      "list_received": "List received",
+      "needs_ok": "NEEDS YOUR OK",
+      "returned": "Returned",
+      "cancelled": "Cancelled"
+    }
   }
 }

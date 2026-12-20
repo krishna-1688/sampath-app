@@ -601,7 +601,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 - **Acceptance:** No screen in any app changes `orders.status` any other way.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M8.2 My orders (design 23) `[pilot]`
+#### [x] M8.2 My orders (design 23) `[pilot]`
 - **Goal:** Orders and list photos tabs, live status chips, repeat / send list again / see bill.
 - **Files:** + `apps/mobile/app/(customer)/(tabs)/orders.tsx` + test.
 - **Depends on:** design 23; Realtime on `orders` filtered by `user_id`.
