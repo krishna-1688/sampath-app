@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.3** · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.4** · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -178,7 +178,7 @@ Branch: `m1-design-system`. Module goal: every shared UI piece from the designs 
 - **Acceptance:** "நல்லெண்ணெய்" and "Gingelly oil" sit on one line at the same height on the phone.
 - **Done when:** `pnpm --filter mobile test Text` → pass; `[manual]` screenshot of the font test screen.
 
-#### [ ] M1.3 Button, Chip, Tag, Stepper `[pilot]`
+#### [x] M1.3 Button, Chip, Tag, Stepper `[pilot]`
 - **Goal:** The four smallest building blocks with press feedback and haptics.
 - **Files:** + `apps/mobile/src/ui/{Button,Chip,Tag,Stepper}.tsx` + tests.
 - **Depends on:** design "Buttons and tags" (Place order, Call the shop, ADD, − 2 +, 7% OFF, BEST VALUE, FREE DELIVERY, FULL, SWAPPED); "Buttons shrink a little when pressed"; reduced motion.
