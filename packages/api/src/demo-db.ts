@@ -4,6 +4,8 @@ export const DEMO_SQL_FILES = [
   'test-support/supabase_stub.sql',
   'migrations/0001_init.sql',
   'migrations/0002_discovery.sql',
+  'migrations/0003_ops_tables.sql',
+  'migrations/0004_order_transitions.sql',
   'seed_discovery.sql',
 ] as const;
 

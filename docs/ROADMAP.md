@@ -233,7 +233,7 @@ Branch: `m2-database`. Module goal: every table from the spec exists with RLS an
 - **Acceptance:** RLS enabled on every table (`select count(*) from pg_tables where schemaname='public' and not rowsecurity` = 0).
 - **Done when:** `supabase db reset && supabase test db` → all pass, including that RLS count test.
 
-#### [ ] M2.2 Operations tables migration `[pilot]`
+#### [x] M2.2 Operations tables migration `[pilot]` (verified in PGlite; pgTAP twin pending Docker)
 - **Goal:** The tables the spec lists that research `0001` does not create.
 - **Files:** + `supabase/migrations/0003_ops_tables.sql`, + `supabase/tests/rls_ops.test.sql`.
 - **Depends on:** spec "Database" (`stock_moves`, `list_photos`, `saved_lists`, `cash_settlements`), kit §5 (`device_tokens`), spec "outside 10 km saves a lead" (`leads`), spec "Notify me" (`stock_alerts`, see OQ-13), design 19 (`ratings`). No `banners` table: home banners are `home_sections` (D-004, OQ-19 answered).
