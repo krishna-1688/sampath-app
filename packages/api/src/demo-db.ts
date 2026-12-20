@@ -25,6 +25,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0021_profile_phone_format.sql',
   'migrations/0023_failed_delivery.sql',
   'migrations/0024_rider_stop.sql',
+  'migrations/0025_rider_cash_day.sql',
   'seed.sql',
 ] as const;
 

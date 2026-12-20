@@ -847,7 +847,7 @@ Branch: `m12-rider`. Module goal: the rider delivers a run, collects money, and 
 - **Acceptance:** No payment is lost or counted twice when the network drops at the door.
 - **Done when:** `supabase test db && pnpm --filter mobile test pay offline-queue` → pass.
 
-#### [ ] M12.5 End of run (design R4) and cash settlement `[pilot]`
+#### [x] M12.5 End of run (design R4) and cash settlement `[pilot]`
 - **Goal:** Rider summary; owner settles cash on the tablet; differences flagged.
 - **Files:** + `apps/mobile/app/(rider)/summary.tsx` + test, + migration `settle_cash` + pgTAP, + `apps/admin/src/routes/riders.tsx` + test.
 - **Depends on:** design R4; spec 'Riders and cash', '7:30 PM rider settles cash'; ARCHITECTURE §6 `settle_cash`.

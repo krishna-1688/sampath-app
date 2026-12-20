@@ -69,6 +69,25 @@
       "reopen": "Reopen",
       "save": "Save",
       "belowBooked": "Can't go below what is already booked"
+    },
+    "ridersPage": {
+      "title": "Riders and cash",
+      "day": "Day",
+      "rider": "Rider",
+      "delivered": "Delivered",
+      "open": "Still out",
+      "upi": "UPI",
+      "expected": "Cash expected",
+      "received": "Cash received",
+      "note": "Note (needed if there is a difference)",
+      "settle": "Settle",
+      "settled": "Settled",
+      "difference": "Difference",
+      "noteRequired": "Write a note when there is a difference.",
+      "openBlocks": "You can settle once every stop is finished.",
+      "empty": "No deliveries on this day.",
+      "badAmount": "That amount is not right.",
+      "already": "This day is already settled."
     }
   },
   "language": {
@@ -512,5 +531,23 @@
     "sent": "Payment recorded.",
     "backToRun": "Back to my run",
     "back": "Back"
+  },
+  "riderSummary": {
+    "title": "Run summary",
+    "delivered": "Delivered",
+    "returned": "Returned to the shop",
+    "upiPaid": "Paid by UPI, {n} orders",
+    "cashPaid": "Paid in cash, {n} orders",
+    "total": "Total collected",
+    "cashToHand": "Cash to hand over",
+    "noCash": "No cash this run",
+    "returnedNote": "Crate back at the shop.",
+    "handOver": "Hand over {amount} to the shop",
+    "handOverNone": "Finish the run",
+    "hint": "The shop counts it and settles the run on the tablet",
+    "open": "{n} stops are still open.",
+    "back": "Back to my run",
+    "doneTitle": "Thank you!",
+    "doneText": "Give the cash to the shop. They will count it and close the run."
   }
 }

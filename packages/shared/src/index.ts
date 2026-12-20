@@ -13,3 +13,4 @@ export * from './timeline';
 export * from './rider-run';
 export * from './rider-stop';
 export * from './payment';
+export * from './run-summary';
