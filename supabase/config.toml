@@ -2,7 +2,7 @@
 project_id = "sampath-app"
 
 [db]
-major_version = 15
+major_version = 17
 
 [db.seed]
 enabled = true
@@ -12,6 +12,11 @@ sql_paths = ["./seed.sql"]
 [auth.hook.custom_access_token]
 enabled = true
 uri = "pg-functions://postgres/public/custom_access_token_hook"
+
+# Phone login is the only sign-in method (SMS provider: M0.1 DLT, until then only the test OTPs below work).
+[auth.sms]
+enable_signup = true
+enable_confirmations = true
 
 # Fixed OTPs for the five seed users (local/staging only, no SMS is sent).
 [auth.sms.test_otp]
