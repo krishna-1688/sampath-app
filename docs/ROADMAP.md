@@ -539,7 +539,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 - **Acceptance:** The cart shows server prices only; no price is computed on the phone.
 - **Done when:** `pnpm --filter mobile test cart` → pass.
 
-#### [ ] M7.2 Cart screen and empty cart (designs 14, 14b) `[pilot]`
+#### [x] M7.2 Cart screen and empty cart (designs 14, 14b) `[pilot]`
 - **Goal:** Slot line with change, free-delivery line, items with steppers, add more / add a list photo, "People also add", missing-item choice, note, bill details, pay at the door (UPI/cash), address, Place order.
 - **Files:** + `apps/mobile/app/(customer)/(tabs)/cart.tsx` + test (adapt research `cart.tsx`).
 - **Depends on:** design 14 copy; spec "Cart and checkout"; research design principle "no fees that appear only at checkout, no tips".
