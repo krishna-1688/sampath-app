@@ -68,3 +68,4 @@ M7.4 (DB), M7.5a/b, M8.1: migrations 0007 (available_slots, place_order via inte
 Next: SlotSheet UI + placed screen (M7.4/M7.6 UI), then M8.2+ customer orders UI, M9 admin, M10 picking RPCs.
 M7.4 UI (SlotSheet, LOW_PLACES=3) and M7.6 logic (usePlaceOrder: one request per tap, same idempotency key on network retry, new key after a definite refusal, moved_from shown before done, cart cleared on success; PlacedView). M7.6 is NOT ticked: the cart's Place order button and the placed route still need an address (M6) and the Supabase-backed orders service. Mobile ~207 tests.
 M6.1 save_address (0009): server-side haversine/zone/lead, addresses writes locked to the RPC; shop pin empty (OQ-31, Krishna must supply). api address.ts wrapper.
+M9.5 DB (0010 record_bill, D-009 flag) and M10.1 (0011 record_pick, compensating stock moves) done and PGlite-tested; M9.5 admin RecordBill UI not yet built (so M9.5 is unticked).

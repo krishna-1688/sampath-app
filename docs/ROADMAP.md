@@ -706,7 +706,7 @@ The printed bill comes from the billing software, so the app prints no bill. The
 ## M10 · Picking and stock (28–29 Dec)
 Branch: `m10-picking`. Module goal: picking lowers stock, out-of-stock reaches the customer at once.
 
-#### [ ] M10.1 `record_pick` RPC `[pilot]`
+#### [x] M10.1 `record_pick` RPC `[pilot]` (PGlite-verified; pgTAP twin pending Docker)
 - **Goal:** Picker marks each line picked, out of stock, or swapped (per the order's missing rule); writes `stock_moves` kind `pick`; undo allowed until done.
 - **Files:** + migration + `supabase/tests/rpc_record_pick.test.sql`.
 - **Depends on:** ARCHITECTURE §6; spec "Picking"; M2.2 trigger.
