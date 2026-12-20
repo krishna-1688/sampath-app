@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { PickOrderInfo } from '@sampath/api';
-import { groupByShelf, lineState, pickProgress, rupees, t, type Lang, type PickLine } from '@sampath/shared';
+import { groupByShelf, lineState, needsSwap, pickProgress, rupees, t, type Lang, type PickLine } from '@sampath/shared';
 
 export interface PickPageProps {
   lang: Lang;
@@ -30,7 +30,7 @@ function Row({ l, lang, rule, busy, p }: { l: PickLine; lang: Lang; rule: string
   const other = lang === 'ta' ? l.name_en : l.name_ta;
 
   const out = () => {
-    if (rule === 'replace') return setChoosing(true);
+    if (needsSwap(l, rule)) return setChoosing(true);
     p.onOut(l.variant_id, null);
   };
 
@@ -40,6 +40,7 @@ function Row({ l, lang, rule, busy, p }: { l: PickLine; lang: Lang; rule: string
         <div className="min-w-0 flex-1">
           <div className="font-bold">{name}{l.size ? `, ${l.size}` : ''}</div>
           <div className="text-small text-textMuted">{other} · {rupees(l.price)}</div>
+          {l.line_status === 'swap_wanted' ? <div className="text-small font-semibold text-kumkum">{s.swapWanted}</div> : null}
         </div>
         <div className="w-16 text-center text-section font-extrabold">{`× ${l.qty}`}</div>
         {state === 'todo' ? (

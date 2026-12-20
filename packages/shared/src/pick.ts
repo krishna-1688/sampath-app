@@ -46,3 +46,6 @@ export function pickProgress(lines: PickLine[]) {
 
 /** Done picking needs every line picked, out of stock or swapped. A line still waiting for the customer's answer blocks it. */
 export const canFinish = (lines: PickLine[]): boolean => lines.length > 0 && lines.every((l) => ['picked', 'out', 'swapped'].includes(lineState(l)));
+
+/** Marking this line out of stock needs a swap chosen: the order's rule is replace, or the customer asked for a similar item. */
+export const needsSwap = (l: PickLine, rule: string | null): boolean => rule === 'replace' || l.line_status === 'swap_wanted';

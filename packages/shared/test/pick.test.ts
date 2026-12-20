@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canFinish, groupByShelf, lineState, pickProgress, type PickLine } from '../src/pick';
+import { canFinish, groupByShelf, lineState, needsSwap, pickProgress, type PickLine } from '../src/pick';
 
 const l = (id: string, shelf: string | null, extra: Partial<PickLine> = {}): PickLine => ({ variant_id: id, name_en: id, name_ta: id, size: null, shelf, qty: 2, picked_qty: null, line_status: 'ok', price: 10, swap_id: null, alternatives: [], ...extra });
 
@@ -10,6 +10,14 @@ describe('pick rules (M10.2)', () => {
     expect(lineState(l('a', 'A', { picked_qty: 0, line_status: 'missing' }))).toBe('out');
     expect(lineState(l('a', 'A', { picked_qty: 0, line_status: 'swapped', swap_id: 'x' }))).toBe('swapped');
     expect(lineState(l('a', 'A', { picked_qty: 0, line_status: 'waiting_customer' }))).toBe('waiting');
+  });
+  it('a line the customer wants swapped is still to pick, and asks for a swap', () => {
+    const x = l('a', 'A', { picked_qty: null, line_status: 'swap_wanted' });
+    expect(lineState(x)).toBe('todo');
+    expect(needsSwap(x, 'call')).toBe(true);
+    expect(needsSwap(l('a', 'A'), 'replace')).toBe(true);
+    expect(needsSwap(l('a', 'A'), 'call')).toBe(false);
+    expect(needsSwap(l('a', 'A'), 'remove')).toBe(false);
   });
   it('groups by shelf in the order given, with lines without a shelf last', () => {
     const g = groupByShelf([l('a', 'A2'), l('b', 'A2'), l('c', null), l('d', 'B3')]);

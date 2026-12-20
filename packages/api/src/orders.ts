@@ -72,6 +72,8 @@ export function ordersApi(port: RpcPort) {
     editOrder: (id: number, cart: Cart) => port.rpc<{ order_id: number; total: number; fee: number }>('edit_order', { p_order_id: id, p_items: toQuoteItems(cart) }),
     cancel: (id: number, reason: string) => port.rpc<string>('set_order_status', { p_order_id: id, p_to: 'cancelled', p_reason: reason }),
     rateOrder: (id: number, stars: number, tags: string[], comment: string | null) => port.rpc<null>('rate_order', { p_order_id: id, p_stars: stars, p_tags: tags, p_comment: comment }),
+    /** While the picker waits on a "call me first" line: 'similar' sends it back for a swap, 'remove' drops it. already_resolved means the picker was first. */
+    answerMissing: (orderId: number, variantId: string, choice: 'similar' | 'remove') => port.rpc<{ status: 'removed' | 'swap_wanted' | 'already_resolved' }>('answer_missing_item', { p_order_id: orderId, p_variant_id: variantId, p_choice: choice }),
     orderDetail: (id: number) => port.rpc<OrderDetail>('order_detail', { p_order_id: id }),
     availableSlots: (kind: 'cart' | 'list' = 'cart') => port.rpc<SlotOption[]>('available_slots', { p_kind: kind }),
   };

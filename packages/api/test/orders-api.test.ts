@@ -106,3 +106,12 @@ describe('rateOrder (M8.7)', () => {
     expect(calls[0]).toEqual(['rate_order', { p_order_id: 5, p_stars: 4, p_tags: ['on_time'], p_comment: 'Good' }]);
   });
 });
+
+describe('ordersApi.answerMissing (M10.3)', () => {
+  it('sends the choice and returns the status', async () => {
+    const calls: unknown[] = [];
+    const port = { rpc: async (n: string, a: Record<string, unknown> = {}) => { calls.push([n, a]); return { status: 'removed' } as never; } };
+    expect(await ordersApi(port).answerMissing(5, 'v1', 'remove')).toEqual({ status: 'removed' });
+    expect(calls).toEqual([['answer_missing_item', { p_order_id: 5, p_variant_id: 'v1', p_choice: 'remove' }]]);
+  });
+});

@@ -722,7 +722,7 @@ Branch: `m10-picking`. Module goal: picking lowers stock, out-of-stock reaches t
 - **Acceptance:** Picking an order on the tablet matches design A3 and the customer sees each tick live.
 - **Done when:** `pnpm --filter admin test pick` → pass.
 
-#### [ ] M10.3 Customer choice during picking (design 17) `[pilot]` `[blocked: OQ-15 for the timeout]`
+#### [~] M10.3 Customer choice during picking (design 17) `[pilot]` `[blocked: OQ-15 for the timeout]`
 - **Goal:** For "call me first" lines, the customer taps "Take a similar one" or "Remove it"; the picker sees it live.
 - **Files:** + RPC `answer_missing_item(order_id, variant_id, choice)` + pgTAP, ~ order screen, ~ pick screen.
 - **Depends on:** design 17; OQ-15; M10.1 line status `waiting_customer`.

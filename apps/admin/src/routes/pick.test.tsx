@@ -61,6 +61,15 @@ describe('PickPage (design A3)', () => {
     fireEvent.click(screen.getByRole('button', { name: s.outBtn }));
     expect(screen.getByText(s.noAlt)).toBeTruthy();
   });
+  it('a line the customer wants swapped asks for a similar item whatever the rule, and says so', () => {
+    const alt = { variant_id: 'z', name_en: 'Item z', name_ta: 'z', size: null, price: 12 };
+    const p = setup({ order: { ...(order as object), missing_rule: 'call' } as never, lines: [line('a', 'A2', { line_status: 'swap_wanted', alternatives: [alt] })] });
+    expect(screen.getByText(s.swapWanted)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: s.outBtn }));
+    expect(p.onOut).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Item z/ }));
+    expect(p.onOut).toHaveBeenCalledWith('a', 'z');
+  });
   it('other missing rules send out of stock straight away', () => {
     const p = setup({ order: { ...(order as object), missing_rule: 'remove' } as never, lines: [line('a', 'A2')] });
     fireEvent.click(screen.getByRole('button', { name: s.outBtn }));

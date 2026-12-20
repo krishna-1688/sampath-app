@@ -188,7 +188,8 @@
       "seesOut": "{n} out",
       "error": "Couldn't save. Please try again.",
       "loadError": "Couldn't load.",
-      "retry": "Try again"
+      "retry": "Try again",
+      "swapWanted": "The customer asked for a similar item"
     },
     "stockPage": {
       "title": "Stock",
