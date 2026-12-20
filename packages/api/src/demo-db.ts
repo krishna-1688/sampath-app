@@ -23,6 +23,8 @@ export const DEMO_SQL_FILES = [
   'migrations/0019_rate_order.sql',
   'migrations/0020_hook_security_definer.sql',
   'migrations/0021_profile_phone_format.sql',
+  'migrations/0023_failed_delivery.sql',
+  'migrations/0024_rider_stop.sql',
   'seed.sql',
 ] as const;
 

@@ -11,3 +11,4 @@ export * from './schemas/address';
 export * from './order-chip';
 export * from './timeline';
 export * from './rider-run';
+export * from './rider-stop';

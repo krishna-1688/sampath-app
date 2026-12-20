@@ -23,3 +23,21 @@ describe('riderApi.run (M12.1/M12.2)', () => {
     expect(r).toEqual({ done: [1, 3], failed: [2] });
   });
 });
+
+describe('riderApi.stop and failDelivery (M12.3)', () => {
+  it('stop converts numbers and keeps the pin', async () => {
+    const r = await riderApi(port(() => ({ order: { id: 7, status: 'out', total: '752.00', pay_mode: 'upi', paid_upi: '0', paid_cash: '0', name: 'Lakshmi', phone: '+91', alt_phone: null, village: 'Melur', landmark: 'Temple', lat: 11.2, lng: 78.9, km: '0.60', tries: 1 }, items: [{ name_ta: 'எண்ணெய்', name_en: 'Oil', size: '1 L', qty: 2, swapped: false }] }))).stop(7);
+    expect(r.order).toMatchObject({ id: 7, total: 752, km: 0.6, lat: 11.2, lng: 78.9, tries: 1 });
+    expect(r.items[0]).toMatchObject({ name_en: 'Oil', qty: 2, swapped: false });
+  });
+  it('failDelivery sends the reason and returns the new status', async () => {
+    const calls: unknown[] = [];
+    const r = await riderApi(port((n, a) => (calls.push([n, a]), { order_id: 7, status: 'returned', cod_blocked: false, repeat: false }))).failDelivery(7, 'not_home');
+    expect(calls).toEqual([['report_failed_delivery', { p_order_id: 7, p_reason: 'not_home' }]]);
+    expect(r).toEqual({ status: 'returned', codBlocked: false });
+  });
+  it('a second failure reports cancelled and the flag', async () => {
+    const r = await riderApi(port(() => ({ order_id: 7, status: 'cancelled', cod_blocked: true, repeat: false }))).failDelivery(7, 'refused');
+    expect(r).toEqual({ status: 'cancelled', codBlocked: true });
+  });
+});

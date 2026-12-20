@@ -831,7 +831,7 @@ Branch: `m12-rider`. Module goal: the rider delivers a run, collects money, and 
 - **Acceptance:** The run screen matches design R1 and works with weak network.
 - **Done when:** `pnpm --filter mobile test run` → pass.
 
-#### [ ] M12.3 One stop (design R2) `[pilot]`
+#### [x] M12.3 One stop (design R2) `[pilot]`
 - **Goal:** Name, address, landmark, amount and pay type, Navigate (Google Maps at the pin), Call, Message, crate contents, can't-deliver reasons.
 - **Files:** + `apps/mobile/app/(rider)/stop/[id].tsx` + test.
 - **Depends on:** spec "Customer not home: one retry next slot free; second failure cancels and blocks cash on delivery".

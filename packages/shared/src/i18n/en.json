@@ -453,5 +453,36 @@
     "error": "Couldn't get your run.",
     "retry": "Try again",
     "loadFailed": "Some orders couldn't be marked loaded. Try again."
+  },
+  "riderStop": {
+    "back": "Back",
+    "collectUpi": "COLLECT BY UPI",
+    "collectCash": "COLLECT CASH",
+    "paidAlready": "ALREADY PAID",
+    "landmark": "Landmark:",
+    "noLandmark": "No landmark given",
+    "navigate": "Navigate",
+    "call": "Call",
+    "message": "Message",
+    "smsBody": "Hello, I am from Sampath Super Market with your order.",
+    "noPin": "No map pin saved for this address",
+    "items": "Items",
+    "itemCount": "{n} items",
+    "swapped": "(swapped brand)",
+    "cantDeliver": "Can't deliver? Pick a reason",
+    "reason": {
+      "not_home": "Not at home",
+      "refused": "Refused",
+      "wrong_address": "Wrong address"
+    },
+    "confirmFail": "Can't deliver: {reason}",
+    "sending": "Sending...",
+    "handedOver": "Handed over, take {amount}",
+    "secondTry": "This is the second try. If it fails again the order is cancelled.",
+    "returnedDone": "Sent back to the shop. They will try again in the next slot.",
+    "cancelledDone": "Cancelled after a second failed delivery. This customer can no longer pay cash on delivery.",
+    "backToRun": "Back to my run",
+    "error": "Couldn't send. Please try again.",
+    "loadError": "Couldn't load this stop."
   }
 }

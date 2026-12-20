@@ -1,4 +1,4 @@
-import type { RiderRun, RunStop } from '@sampath/shared';
+import type { FailReason, RiderRun, RiderStop, RunStop, StopItem } from '@sampath/shared';
 import type { RpcPort } from './port';
 import { setOrderStatus } from './status';
 
@@ -13,8 +13,26 @@ function stop(r: Record<string, unknown>): RunStop {
   };
 }
 
+const nullableNum = (v: unknown): number | null => (v == null ? null : Number(v));
+
 export function riderApi(port: RpcPort) {
   return {
+    /** Everything for one door (M12.3): address, pin, contact, amount, items. */
+    async stop(orderId: number): Promise<{ order: RiderStop; items: StopItem[] }> {
+      const r = await port.rpc<{ order: Record<string, unknown>; items: StopItem[] }>('rider_stop', { p_order_id: orderId });
+      const o = r.order;
+      return {
+        order: { id: num(o.id), status: String(o.status), total: num(o.total), pay_mode: (o.pay_mode as string | null) ?? null, paid_upi: num(o.paid_upi), paid_cash: num(o.paid_cash),
+          name: (o.name as string | null) ?? null, phone: (o.phone as string | null) ?? null, alt_phone: (o.alt_phone as string | null) ?? null,
+          village: (o.village as string | null) ?? null, landmark: (o.landmark as string | null) ?? null, lat: nullableNum(o.lat), lng: nullableNum(o.lng), km: nullableNum(o.km), tries: num(o.tries) },
+        items: (r.items ?? []).map((i) => ({ ...i, qty: num(i.qty) })),
+      };
+    },
+    /** Could not deliver. First time the order comes back to the shop; the second time it is cancelled and the customer is flagged. */
+    async failDelivery(orderId: number, reason: FailReason): Promise<{ status: string; codBlocked: boolean }> {
+      const r = await port.rpc<{ status: string; cod_blocked: boolean }>('report_failed_delivery', { p_order_id: orderId, p_reason: reason });
+      return { status: r.status, codBlocked: r.cod_blocked === true };
+    },
     /** Today's run for the signed-in rider (M12.1), numbers converted from Postgres' numeric strings. */
     async run(): Promise<RiderRun> {
       const r = await port.rpc<{ orders: Record<string, unknown>[]; delivered: unknown; collected: unknown; to_collect: unknown }>('rider_run', {});
