@@ -64,5 +64,31 @@
     "tamilHint": "Tamil",
     "englishName": "English",
     "englishHint": "ஆங்கிலம்"
+  },
+  "auth": {
+    "phone": {
+      "title": "Your phone number",
+      "body": "We send a 6-digit code to check it's you. The rider also calls this number if they can't find your house.",
+      "label": "Mobile number",
+      "hint": "10 digits · Indian numbers only for now",
+      "send": "Send the code",
+      "failed": "We couldn't send the code. Please try again.",
+      "privacy": "We only ask for your name and number. No email, no card details. You pay at the door.",
+      "back": "Back"
+    },
+    "otp": {
+      "title": "Enter the 6-digit code",
+      "sentTo": "Sent by SMS to",
+      "change": "Change",
+      "codeLabel": "Code",
+      "resendIn": "Didn't get it? Resend in",
+      "resend": "Resend",
+      "nameLabel": "Your name",
+      "nameFirstTime": "first time only",
+      "nameHint": "The rider and shop will call you by this name.",
+      "confirm": "Confirm and continue",
+      "wrongCode": "That code is wrong or has expired.",
+      "failed": "We couldn't check the code just now. Please try again."
+    }
   }
 }

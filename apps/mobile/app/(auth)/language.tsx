@@ -34,7 +34,7 @@ export default function LanguageScreen() {
         <AppText variant="section" accessibilityRole="header">{s.title}</AppText>
         <Option lang="ta" name={s.tamilName} hint={s.tamilHint} />
         <Option lang="en" name={s.englishName} hint={s.englishHint} />
-        {/* TODO(M3.4): the phone screen route does not exist yet. */}
+        
         <Button label={s.continue} onPress={() => router.push('/(auth)/phone' as never)} />
         <AppText variant="caption" color={colors.textMuted} style={styles.center}>{s.changeLater}</AppText>
       </View>
