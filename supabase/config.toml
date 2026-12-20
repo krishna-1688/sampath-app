@@ -1,0 +1,9 @@
+# Local Supabase stack. Run `supabase start` (needs Docker). Other settings use CLI defaults.
+project_id = "sampath-app"
+
+[db]
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
