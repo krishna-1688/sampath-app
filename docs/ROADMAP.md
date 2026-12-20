@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.6** · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.7** · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -202,7 +202,7 @@ Branch: `m1-design-system`. Module goal: every shared UI piece from the designs 
 - **Acceptance:** no animation runs when reduced motion is on.
 - **Done when:** `pnpm --filter mobile test ui` → pass.
 
-#### [ ] M1.6 Cart bar and bottom navigation `[pilot]`
+#### [x] M1.6 Cart bar and bottom navigation `[pilot]`
 - **Goal:** The floating cart bar and the bottom tab bar from the design components page.
 - **Files:** + `apps/mobile/src/ui/{CartBar,BottomNav}.tsx` + tests.
 - **Depends on:** design components "cart bar", "bottom bar"; research rule "the cart bar follows you".

@@ -78,6 +78,6 @@ Why: NativeWind needs Babel/Metro wiring that cannot be checked without a device
 Affects: M1.2 to M1.6 components. Admin keeps Tailwind.
 
 ## D-012 · 2026-12-20 · Sheet uses React Native Modal; no Lottie yet
-What: `Sheet` is built on RN `Modal` (back button and backdrop tap close it) instead of `@gorhom/bottom-sheet`; skeleton pulse uses RN `Animated`; `EmptyState` has no Lottie animation. Reanimated and gesture-handler are added only when a task needs them (M1.6 cart bar).
+What: `Sheet` is built on RN `Modal` (back button and backdrop tap close it) instead of `@gorhom/bottom-sheet`; skeleton pulse uses RN `Animated`; `EmptyState` has no Lottie animation. Reanimated and gesture-handler are not used yet; the cart bar slide-in (M1.6) also uses RN Animated and is skipped under reduced motion.
 Why: fewer native dependencies on 3 GB phones, fully testable in Jest, same behaviour for M1.5 tests. Can be swapped later behind the same `Sheet` props.
 Affects: M1.5, later sheets (size sheet, slot sheet).
