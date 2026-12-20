@@ -100,5 +100,22 @@
     "blockedTitle": "This account has been stopped",
     "blockedBody": "Please contact the shop.",
     "signOut": "Sign out"
+  },
+  "item": {
+    "notify": "Notify me",
+    "sizes": "Choose size",
+    "increase": "Add one",
+    "decrease": "Remove one",
+    "max": "Maximum reached",
+    "off": "{n}% OFF"
+  },
+  "homePage": {
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "orderBy": "order by",
+    "setLocation": "Set your location",
+    "offline": "Offline · showing what you saw last",
+    "listCta": "Send a photo of your list",
+    "seeAll": "See all"
   }
 }

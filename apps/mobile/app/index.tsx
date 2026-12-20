@@ -1,10 +1,55 @@
-import { Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import type { HomeSection } from '@sampath/api';
+import { colors } from '@sampath/shared';
+import { AppText } from '../src/ui/Text';
+import { HomeView } from '../src/features/home/HomeView';
+import { SlotHeader } from '../src/features/home/SlotHeader';
+import { useLang } from '../src/i18n';
+import { useSession } from '../src/auth/session';
+import { getDiscoveryService } from '../src/discoveryService';
 
-// Placeholder hello screen (M0.6). The real home screen replaces it in M5.
-export default function Index() {
+// Home (design 7). Works signed out (D-008): no address yet, so the header says "Set your location".
+export default function Home() {
+  const lang = useLang();
+  const session = useSession();
+  const [sections, setSections] = useState<HomeSection[]>([]);
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    const d = getDiscoveryService();
+    if (!d) return;
+    d.homeFeed().then(setSections).catch(() => setOffline(true));
+  }, []);
+
+  // TODO(M7): cart store; for now nothing is in the cart and add/steppers do nothing.
+  const noop = () => {};
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Sampath Super Market</Text>
+    <View style={styles.screen}>
+      <AppText variant="title" color={colors.white} style={styles.brand}>Sampath Super Market</AppText>
+      <SlotHeader now={new Date()} lang={lang} address={null} />
+      <HomeView
+        sections={sections}
+        lang={lang}
+        signedIn={!!session && !session.expired}
+        offline={offline}
+        qtyOf={() => 0}
+        onOpenCategory={(id) => router.push(`/category/${id}` as never)}
+        onOpenProduct={(id) => router.push(`/product/${id}` as never)}
+        onSearch={() => router.push('/search' as never)}
+        onSendList={() => router.push('/list-photo' as never)}
+        onAdd={noop}
+        onChange={noop}
+        onRemove={noop}
+        onOpenSizes={noop}
+        onNotify={noop}
+      />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.page },
+  brand: { backgroundColor: colors.headerGreen, paddingHorizontal: 16, paddingTop: 12, fontSize: 19 },
+});

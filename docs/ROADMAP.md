@@ -413,7 +413,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 ## M5 · Customer browse, search, product page (22–24 Dec)
 Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by typing Tamil, Tanglish or English.
 
-#### [ ] M5.1 Home (design 7) `[pilot]`
+#### [x] M5.1 Home (design 7) `[pilot]`
 - **Goal:** Home from `home_feed`: slot header with cutoff line, address, search box, kit banner, categories, buy again, photo-of-list card, today's offers, vegetable prices, call the shop.
 - **Files:** + `apps/mobile/app/(customer)/(tabs)/index.tsx` + test (adapt `docs/research/impl/apps/mobile/app/(tabs)/index.tsx`), + `apps/mobile/src/features/home/SlotHeader.tsx` + test.
 - **Depends on:** D-004; D-008 (home works signed out: no address yet, so the header shows the next slot and "Set your location" instead of an address, and the free-delivery line waits for a zone); design 7; `packages/shared/src/slots.ts` (`nextSlot`).
