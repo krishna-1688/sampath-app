@@ -35,6 +35,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@sampath/api':
+        specifier: workspace:*
+        version: link:../../packages/api
       '@sampath/shared':
         specifier: workspace:*
         version: link:../../packages/shared
