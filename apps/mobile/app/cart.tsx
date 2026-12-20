@@ -14,6 +14,7 @@ import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
 import { getAddressService } from '../src/addressService';
 import { getOrdersService } from '../src/ordersService';
+import { useRepeatNotice } from '../src/stores/repeat';
 import { usePlaceOrder } from '../src/features/checkout/usePlaceOrder';
 import { PlacedView } from '../src/features/checkout/PlacedView';
 import { SlotSheet, type SlotChoice } from '../src/features/checkout/SlotSheet';
@@ -44,6 +45,7 @@ export default function CartScreen() {
   const today = useMemo(() => nextSlot(new Date()).date, []);
   const flow = usePlaceOrder({ api: getOrdersService() ?? NO_ORDERS, addressId: null, missingRule: missing ?? 'call', payMode: 'cash', slot: slot ?? undefined });
 
+  const notice = useRepeatNotice((r) => r.notice);
   const place = async () => {
     const addresses = getAddressService();
     if (!addresses) return;
@@ -110,6 +112,14 @@ export default function CartScreen() {
       onOpenSizes={noop}
       onNotify={noop}
     />
+    <Sheet visible={!!notice} onClose={() => useRepeatNotice.getState().set(null)} title={t(lang).repeatNotice.title}>
+      {notice && notice.added < 0 ? <AppText variant="body">{t(lang).repeatNotice.error}</AppText> : null}
+      {notice && notice.added === 0 ? <AppText variant="body">{t(lang).repeatNotice.none}</AppText> : null}
+      {notice && notice.added > 0 ? <AppText variant="bodyStrong">{t(lang).repeatNotice.added.replace('{n}', String(notice.added))}</AppText> : null}
+      {notice && notice.skipped.length > 0 ? <AppText variant="body">{t(lang).repeatNotice.skipped + ' ' + notice.skipped.map((s) => (lang === 'ta' ? s.name_ta : s.name_en)).join(', ')}</AppText> : null}
+      {notice && notice.capped.length > 0 ? <AppText variant="body">{t(lang).repeatNotice.capped + ' ' + notice.capped.map((s) => (lang === 'ta' ? s.name_ta : s.name_en)).join(', ')}</AppText> : null}
+      <Button label={t(lang).repeatNotice.ok} onPress={() => useRepeatNotice.getState().set(null)} />
+    </Sheet>
     <SlotSheet visible={slotOpen} lang={lang} today={today} slots={slots} selected={slot} onClose={() => setSlotOpen(false)} onSelect={(c) => { setSlot(c); setSlotOpen(false); }} />
     <Sheet visible={flow.state === 'moved'} onClose={flow.acceptMove} title={t(lang).placed.movedTitle}>
       <AppText variant="body">{t(lang).placed.movedBody}</AppText>

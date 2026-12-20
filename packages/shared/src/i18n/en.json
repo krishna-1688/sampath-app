@@ -350,5 +350,14 @@
     "errBelowMin": "Your order is below the minimum.",
     "errEmpty": "You removed every item. Cancel the order instead.",
     "errUnknown": "Couldn't save. Please try again."
+  },
+  "repeatNotice": {
+    "title": "Order again",
+    "added": "{n} items added to your cart.",
+    "skipped": "Not available now:",
+    "capped": "Quantity reduced:",
+    "none": "None of these items are available now.",
+    "ok": "OK",
+    "error": "Couldn't add them. Please try again."
   }
 }

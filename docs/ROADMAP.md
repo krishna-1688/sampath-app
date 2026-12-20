@@ -625,7 +625,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 - **Acceptance:** Customer edits and cancels work until picking starts and never after.
 - **Done when:** `supabase test db && pnpm --filter mobile test order` → pass.
 
-#### [ ] M8.5 Repeat order and buy again `[pilot]`
+#### [x] M8.5 Repeat order and buy again `[pilot]`
 - **Goal:** "Repeat this order" fills the cart from a past order, skipping unavailable items with a message.
 - **Files:** ~ `apps/mobile/src/stores/cart.ts`, + test.
 - **Depends on:** designs 23, 24 ('Repeat order'); spec 'Order history, Repeat this order'.

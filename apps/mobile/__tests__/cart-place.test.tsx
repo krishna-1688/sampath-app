@@ -68,3 +68,15 @@ describe('cart Place order wiring', () => {
     expect(screen.getByText(t('en').placed.title)).toBeTruthy();
   });
 });
+
+describe('cart shows what Order again skipped', () => {
+  it('lists skipped items by name and offers OK', async () => {
+    const { useRepeatNotice } = require('../src/stores/repeat');
+    useRepeatNotice.getState().set({ added: 2, skipped: [{ variantId: 'x', name_ta: 'உப்பு', name_en: 'Salt' }], capped: [] });
+    await render(<CartScreen />);
+    expect(screen.getByText(t('en').repeatNotice.added.replace('{n}', '2'))).toBeTruthy();
+    expect(screen.getByText(/Salt/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('en').repeatNotice.ok }));
+    await waitFor(() => expect(useRepeatNotice.getState().notice).toBeNull());
+  });
+});
