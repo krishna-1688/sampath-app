@@ -304,7 +304,7 @@ Branch: `m3-auth`. Module goal: each role signs in with a phone number and lands
 - **Acceptance:** "Change it any time in Account" line present.
 - **Done when:** `pnpm --filter mobile test language` → pass.
 
-#### [ ] M3.4 Phone and OTP screens (designs 2, 3) `[pilot]`
+#### [x] M3.4 Phone and OTP screens (designs 2, 3) `[pilot]`
 - **Goal:** Enter phone → receive code → enter code and first-time name.
 - **Files:** + `apps/mobile/app/(auth)/{phone,otp}.tsx` + tests.
 - **Depends on:** M3.2; designs 2–3 (terms and privacy links, "Rather order by phone? Call the shop").
