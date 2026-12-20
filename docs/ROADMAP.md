@@ -593,7 +593,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 ## M8 · Customer orders, tracking, cancel, repeat (26–27 Dec)
 Branch: `m8-orders`. Module goal: the customer always sees the true state of the order, live.
 
-#### [ ] M8.1 `set_order_status` RPC `[pilot]`
+#### [x] M8.1 `set_order_status` RPC `[pilot]` (PGlite-verified over every status x status x role pair; pgTAP twin pending Docker)
 - **Goal:** The only way to change status: checks the transition table and the caller's role, writes `order_events`.
 - **Files:** + `supabase/migrations/NNNN_set_order_status.sql`, + `supabase/tests/rpc_set_order_status.test.sql`, + `packages/api/src/status.ts` + test.
 - **Depends on:** M2.3; spec "Order life" (who sets each state).

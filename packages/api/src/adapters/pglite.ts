@@ -22,6 +22,9 @@ export const SIGNATURES: Record<string, Record<string, string>> = {
   cart_quote: { p_items: 'jsonb', p_zone: 'text' },
   free_delivery_fillers: { p_gap: 'numeric', p_variants: 'uuid[]', p_limit: 'int' },
   home_feed: { p_zone: 'text' },
+  available_slots: { p_kind: 'text' },
+  place_order: { p_address_id: 'uuid', p_items: 'jsonb', p_missing_rule: 'text', p_pay_mode: 'text', p_slot_day: 'date', p_slot_part: 'text', p_key: 'text' },
+  set_order_status: { p_order_id: 'bigint', p_to: 'text', p_reason: 'text' },
 };
 
 export interface PgliteAdapter extends RpcPort {
@@ -42,7 +45,7 @@ export function pgliteAdapter(db: QueryLike): PgliteAdapter {
         const res = await db.query<{ r: T }>(`select public.${fn}(${list}) as r`, params);
         return res.rows[0]?.r as T;
       } catch (e) {
-        throw new RpcError(fn, (e as Error).message);
+        throw new RpcError(fn, (e as Error).message, (e as { code?: string }).code, (e as { detail?: string }).detail);
       }
     },
     async signIn(userId) {

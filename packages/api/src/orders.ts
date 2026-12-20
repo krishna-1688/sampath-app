@@ -1,0 +1,60 @@
+import { toQuoteItems, type Cart } from '@sampath/shared';
+import { RpcError, type RpcPort } from './port';
+
+export interface PlacedOrder {
+  order_id: number;
+  slot_day: string;
+  slot_part: 'morning' | 'evening';
+  total: number;
+  fee: number;
+  /** Set when the chosen slot filled up and the order went to the next open one. */
+  moved_from: { day: string; part: 'morning' | 'evening' } | null;
+  /** True when the same idempotency key had already placed this order. */
+  repeat: boolean;
+}
+
+export interface SlotOption { day: string; part: 'morning' | 'evening'; left: number; full: boolean; closed: boolean; earliest: boolean }
+
+export type OrderErrorCode =
+  | 'login_required' | 'blocked' | 'empty_cart' | 'bad_qty' | 'bad_address' | 'no_zone' | 'unavailable' | 'max_qty'
+  | 'below_min' | 'first_order_call' | 'no_slot' | 'bad_missing_rule' | 'bad_pay_mode' | 'unknown';
+
+const CODES: OrderErrorCode[] = ['login_required', 'blocked', 'empty_cart', 'bad_qty', 'bad_address', 'no_zone', 'unavailable', 'max_qty', 'below_min', 'first_order_call', 'no_slot', 'bad_missing_rule', 'bad_pay_mode'];
+
+/** Turns a failed place_order into a code the app maps to a Tamil/English message. */
+export function orderErrorCode(e: unknown): OrderErrorCode {
+  if (!(e instanceof RpcError)) return 'unknown';
+  return CODES.find((c) => e.message.includes(c)) ?? 'unknown';
+}
+
+/** One key per "Place order" press; resending the same key can never create a second order. */
+export function newIdempotencyKey(): string {
+  const bytes = new Uint8Array(16);
+  globalThis.crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export interface PlaceOrderInput {
+  addressId: string;
+  cart: Cart;
+  missingRule: 'call' | 'replace' | 'remove';
+  payMode: 'cash' | 'upi';
+  key: string;
+  slot?: { day: string; part: 'morning' | 'evening' };
+}
+
+export function ordersApi(port: RpcPort) {
+  return {
+    placeOrder: (i: PlaceOrderInput) =>
+      port.rpc<PlacedOrder>('place_order', {
+        p_address_id: i.addressId,
+        p_items: toQuoteItems(i.cart),
+        p_missing_rule: i.missingRule,
+        p_pay_mode: i.payMode,
+        p_slot_day: i.slot?.day,
+        p_slot_part: i.slot?.part,
+        p_key: i.key,
+      }),
+    availableSlots: (kind: 'cart' | 'list' = 'cart') => port.rpc<SlotOption[]>('available_slots', { p_kind: kind }),
+  };
+}

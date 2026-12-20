@@ -5,7 +5,7 @@ export interface RpcPort {
 }
 
 export class RpcError extends Error {
-  constructor(public fn: string, message: string, public code?: string) { super(`${fn}: ${message}`); }
+  constructor(public fn: string, message: string, public code?: string, public detail?: string) { super(`${fn}: ${message}`); }
 }
 
 export interface RpcCall { fn: string; args: Record<string, unknown>; ms: number; ok: boolean }
