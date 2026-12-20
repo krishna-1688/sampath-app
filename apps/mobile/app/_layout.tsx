@@ -3,6 +3,8 @@ import { Stack, router } from 'expo-router';
 import { isLangChosen, loadLang } from '../src/i18n';
 import { landingRoute } from '../src/auth/guard';
 import { useSession } from '../src/auth/session';
+import { supabase } from '../src/supabase';
+import { wireServices } from '../src/wireServices';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { Catamaran_800ExtraBold } from '@expo-google-fonts/catamaran';
@@ -18,6 +20,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     void loadLang().then(() => setLangReady(true));
+    // Connect the screens to the live project (URL and publishable key from .env.local); without them the app browses nothing and says so.
+    if (supabase) void wireServices(supabase as never);
   }, []);
 
   // One guard decides where the user belongs (M3.5); '/' (browsing) is left alone.

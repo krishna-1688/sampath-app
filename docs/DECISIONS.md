@@ -90,3 +90,8 @@ Why: 1 KB, works with AsyncStorage persist, tests can reset it; the research car
 What: Project `sampath-pilot` (ref `xxrhdujfgnvgcamjxhrg`, ap-south-1, free plan) holds the real database. Migrations go there with `supabase db push --remote`, auth settings with `supabase config push` (config.toml is the source of truth). Phone login uses the five test numbers (no SMS provider until DLT, M0.1). The role users are created by signing in once, then `supabase/promote_test_users.sql`; never insert into `auth.users` directly (no `instance_id`, Auth cannot see the row).
 Why: Docker is blocked by BIOS virtualization (D-010). Krishna asked Claude to set the backend up (20 Dec 2026).
 Affects: M0.5, M0.8, M3.1, M3.5. The project is the future pilot database: before 3 Jan remove the test users and test OTPs, replace seed placeholders (zones, shop pin, phone) and move off the free plan (free projects pause when idle).
+
+## D-015 · 2026-12-20 · @supabase/supabase-js in the apps
+What: `@supabase/supabase-js` is added to apps/mobile and apps/admin. Only the project URL and the publishable (anon) key are used, from gitignored `.env.local` files; `packages/api` stays free of the library (structural types) so tests keep using PGlite.
+Why: ARCHITECTURE §2 already names it; this wires the screens to the live project (D-014).
+Affects: M3.5, M5.5, every screen service.

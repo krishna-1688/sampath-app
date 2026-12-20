@@ -13,6 +13,7 @@
   "dependencies": {
     "@sampath/api": "workspace:*",
     "@sampath/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.120.1",
     "@tanstack/react-router": "1.171.0",
     "react": "19.3.0",
     "react-dom": "19.3.0"
