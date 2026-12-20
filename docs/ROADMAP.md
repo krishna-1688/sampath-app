@@ -225,7 +225,7 @@ Branch: `m1-design-system`. Module goal: every shared UI piece from the designs 
 ## M2 · Database foundation, RLS, seed (19–20 Dec)
 Branch: `m2-database`. Module goal: every table from the spec exists with RLS and a pgTAP test per role.
 
-#### [ ] M2.1 Core tables migration `[pilot]`
+#### [x] M2.1 Core tables migration `[pilot]` (verified in PGlite; pgTAP twins written from research but not run, pending Docker)
 - **Goal:** `0001_init.sql` from `docs/research/impl/supabase/migrations/` with its RLS, plus pgTAP tests for it (research only tested the discovery parts).
 - **Files:** + `supabase/migrations/0001_init.sql`, + `supabase/tests/rls_catalogue.test.sql`, + `supabase/tests/rls_orders.test.sql`, + `supabase/tests/helpers.sql` (set role + JWT claims helper).
 - **Depends on:** ARCHITECTURE §5, §7; spec "Database"; D-006 (research SQL is the starting point).
@@ -265,7 +265,7 @@ Branch: `m2-database`. Module goal: every table from the spec exists with RLS an
 - **Acceptance:** seed users can sign in with Supabase test OTP numbers (documented in `supabase/seed.sql` header, test numbers only).
 - **Done when:** `supabase db reset && supabase test db` → pass.
 
-#### [ ] M2.6 Discovery migration (search, recs, home feed, cart quote) `[pilot]`
+#### [x] M2.6 Discovery migration (search, recs, home feed, cart quote) `[pilot]` (13 integration tests green in PGlite; pgTAP pending Docker)
 - **Goal:** Research `0002_discovery.sql` and its 39 pgTAP tests run on real local Supabase.
 - **Files:** + `supabase/migrations/0002_discovery.sql` (renumber so it applies after 0001 and before ops; keep content), + `supabase/tests/discovery_*.test.sql`, ~ `packages/api` tests: remove the `describe.skip` from M0.4.
 - **Depends on:** D-002…D-005; `docs/research/40-search-and-recs.md`, `90-test-report.md` §4 latency.

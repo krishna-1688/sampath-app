@@ -60,3 +60,5 @@ Next: M7.2 cart screen, M5.2 categories/listing, M5.3a/b search, M5.4b size shee
 Also done: M7.2 cart screen, M5.2 categories + listing (OQ-27: sub-category rail needs a tree RPC), M5.3a search suggestions. Mobile 178 tests. Last pushed commit: M5.3a.
 Next: M5.3b results/no-results, M5.4b size sheet (UI), M5.5 offline cache, M6 UI parts; admin M4 UI parts. All SQL/pgTAP/Edge tasks still wait for Docker/Deno.
 M5.3b: UI done and ticked; its server-side de-dupe of request_product (one per user per day) and pgTAP test are still to do when Docker runs.
+M2.1 + M2.6: research 0001/0002 migrations copied to supabase/migrations, test-support stub + seed_discovery.sql + research pgTAP files copied. Verified without Docker through PGlite: api suite 27 tests (13 discovery integration un-skipped + 7 new RLS tests: RLS on every table, anon sees in_delivery only, customer isolation, no order/slot writes, owner vs picker price, price<=mrp, no self-promotion). pgTAP not run. Seed (M2.5) is still the research demo seed, not the shop's real data.
+Next: M2.2 ops tables + M2.4 role claim (PGlite-testable), then continue UI tasks.

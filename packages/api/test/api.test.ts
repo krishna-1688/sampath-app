@@ -1,4 +1,3 @@
-// TODO(M2.6): these tests need supabase/migrations + seed from M2.6; skipped until then. Remove .skip in M2.6.
 // Integration test: the typed API against the real migrations + seed, running in PGlite (no Docker, no Supabase).
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFile } from 'node:fs/promises';
@@ -25,7 +24,7 @@ const names = (items: Item[]) => items.map(i => i.name_en);
 const firstVariant = (i: Item) => i.variants.find(v => v.available)!;
 const add = (cart: Cart, i: Item, qty = 1) => setQty(cart, { variantId: firstVariant(i).id, productId: i.id }, qty);
 
-describe.skip('adapter', () => {
+describe('adapter', () => {
   it('every signature matches a function in the database', async () => {
     for (const [fn, args] of Object.entries(SIGNATURES)) {
       const r = await db.query<{ args: string }>(
@@ -41,7 +40,7 @@ describe.skip('adapter', () => {
   });
 });
 
-describe.skip('search', () => {
+describe('search', () => {
   it('finds milk for the Tamil word paal, milk first', async () => {
     const r = await api.search('paal');
     expect(r.items[0].name_en).toMatch(/Milk/);
@@ -64,7 +63,7 @@ describe.skip('search', () => {
   });
 });
 
-describe.skip('catalogue and recommendations', () => {
+describe('catalogue and recommendations', () => {
   it('sorts a category by price', async () => {
     const items = await api.category(1, 'price_low');
     const prices = items.filter(i => i.available).map(i => Math.min(...i.variants.map(v => v.price)));
@@ -93,7 +92,7 @@ describe.skip('catalogue and recommendations', () => {
   });
 });
 
-describe.skip('cart quote', () => {
+describe('cart quote', () => {
   it('prices on the server, applies the oil promotion and suggests fillers for the free-delivery gap', async () => {
     const oil = (await api.search('gingelly oil')).items[0];
     const rice = (await api.search('ponni rice')).items[0];
