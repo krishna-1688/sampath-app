@@ -28,6 +28,6 @@ export default function OrdersScreen() {
     <OrdersView lang={lang} tab={tab} rows={o.rows} loading={o.loading} error={o.error} hasMore={o.hasMore}
       onTab={setTab} onLoadMore={() => void o.loadMore()} onRetry={() => void o.reload()}
       onOpen={(id) => router.push(`/order/${id}` as never)}
-      onRepeat={(id) => void repeat(id)} onBill={() => undefined /* M8.6 */} onBack={() => router.back()} />
+      onRepeat={(id) => void repeat(id)} onBill={(id) => router.push(`/order/${id}/bill` as never)} onBack={() => router.back()} />
   );
 }

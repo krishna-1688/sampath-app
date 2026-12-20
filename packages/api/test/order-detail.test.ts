@@ -73,3 +73,33 @@ describe('order_detail', () => {
     expect(d.events[2]!.reason).toBe('Nobody at home');
   });
 });
+
+describe('order_detail bill fields (M8.6)', () => {
+  it('gives estimate, final amount, fee, payment, bill time, packer and customer for the bill view', async () => {
+    const o = await mk(C1, 'delivered', R);
+    await db.query(`update orders set final_total=300, fee=10, paid_upi=300, paid_cash=0, bill_no='SD-9', pay_mode='upi' where id=$1`, [o]);
+    await db.query(`update profiles set name='Lakshmi' where id=$1`, [C1]);
+    await db.query(`insert into order_events (order_id,status,by_user,at) values ($1,'packed',$2, now() - interval '2 hours'), ($1,'billed',$2, now() - interval '1 hour')`, [o, R]);
+    const d = (await detail(C1, o)).order as Record<string, unknown>;
+    expect(Number(d.est_total)).toBe(276);
+    expect(Number(d.final_total)).toBe(300);
+    expect(Number(d.fee)).toBe(10);
+    expect([Number(d.paid_upi), Number(d.paid_cash)]).toEqual([300, 0]);
+    expect(d.bill_no).toBe('SD-9');
+    expect(d.billed_at).toBeTruthy();
+    expect(d.packed_by).toBe('Ravi');
+    expect(d.customer_name).toBe('Lakshmi');
+  });
+  it('before billing there is no bill time and final_total stays null', async () => {
+    const o = await mk(C1, 'placed');
+    const d = (await detail(C1, o)).order as Record<string, unknown>;
+    expect(d.final_total).toBeNull();
+    expect(d.billed_at).toBeNull();
+  });
+  it('includes my rating when there is one', async () => {
+    const o = await mk(C1, 'delivered');
+    expect(((await detail(C1, o)).order as Record<string, unknown>).rating).toBeNull();
+    await db.query(`insert into ratings (order_id,user_id,stars,comment) values ($1,$2,4,'On time')`, [o, C1]);
+    expect(((await detail(C1, o)).order as Record<string, unknown>).rating).toEqual({ stars: 4, comment: 'On time' });
+  });
+});

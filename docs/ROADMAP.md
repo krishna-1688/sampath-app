@@ -633,7 +633,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 - **Acceptance:** Repeat order adds what is available and clearly lists what was skipped.
 - **Done when:** `pnpm --filter mobile test cart` → pass.
 
-#### [ ] M8.6 Bill view (design 24) `[pilot]`
+#### [x] M8.6 Bill view (design 24) `[pilot]`
 - **Goal:** After billing, the phone shows the bill number and the final amount from the billing software, the items as picked (picked / swapped / missing, with the app's estimate prices), payment, rating, and download as picture.
 - **Files:** + `apps/mobile/app/(customer)/order/bill.tsx` + test.
 - **Depends on:** D-007; design 24; M9.5 `record_bill`; M10.1 line statuses.

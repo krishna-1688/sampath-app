@@ -7,7 +7,7 @@ import { OrderStatusView } from '../src/features/order/OrderStatusView';
 jest.setTimeout(30000);
 const en = t('en').orderPage;
 const mk = (status: string, over: Partial<OrderDetail['order']> = {}, items: OrderDetail['items'] = [], events: OrderDetail['events'] = []): OrderDetail => ({
-  order: { id: 42, kind: 'items', status, slot_day: '2027-01-04', slot_part: 'evening', total: 276, bill_no: null, missing_rule: 'call', created_at: '2027-01-04T05:00:00Z', rider_name: null, rider_phone: null, shop_phone: '+910000000000', ...over },
+  order: { id: 42, kind: 'items', status, slot_day: '2027-01-04', slot_part: 'evening', total: 276, bill_no: null, missing_rule: 'call', created_at: '2027-01-04T05:00:00Z', rider_name: null, rider_phone: null, shop_phone: '+910000000000', est_total: 276, final_total: null, fee: 0, paid_upi: 0, paid_cash: 0, pay_mode: 'cash', list_note: null, billed_at: null, packed_by: null, customer_name: null, village: null, rating: null, ...over },
   items, events,
 });
 const item = (name: string, over: Partial<OrderDetail['items'][number]> = {}): OrderDetail['items'][number] =>

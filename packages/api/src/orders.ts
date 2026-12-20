@@ -17,8 +17,10 @@ export interface SlotOption { day: string; part: 'morning' | 'evening'; left: nu
 
 export interface OrderRow { id: number; kind: string; status: string; slot_day: string | null; slot_part: 'morning' | 'evening' | null; total: number | null; bill_no: string | null; created_at: string; item_count: number }
 export interface OrderDetail {
-  order: { id: number; kind: string; status: string; slot_day: string | null; slot_part: 'morning' | 'evening' | null; total: number | null; bill_no: string | null; missing_rule: string | null; created_at: string; rider_name: string | null; rider_phone: string | null; shop_phone: string | null };
-  items: { variant_id: string; name_ta: string; name_en: string; size: string; qty: number; picked_qty: number | null; line_status: 'ok' | 'missing' | 'swapped' | 'waiting_customer'; price: number; swap_name_ta: string | null; swap_name_en: string | null }[];
+  order: { id: number; kind: string; status: string; slot_day: string | null; slot_part: 'morning' | 'evening' | null; total: number | null; bill_no: string | null; missing_rule: string | null; created_at: string; rider_name: string | null; rider_phone: string | null; shop_phone: string | null;
+    est_total: number | null; final_total: number | null; fee: number | null; paid_upi: number | null; paid_cash: number | null; pay_mode: string | null; list_note: string | null;
+    billed_at: string | null; packed_by: string | null; customer_name: string | null; village: string | null; rating: { stars: number; comment: string | null } | null };
+  items: { variant_id: string; name_ta: string; name_en: string; size: string; qty: number; picked_qty: number | null; line_status: 'ok' | 'missing' | 'swapped' | 'waiting_customer'; price: number; mrp?: number; swap_name_ta: string | null; swap_name_en: string | null }[];
   events: { status: string; reason: string | null; at: string }[];
 }
 export const ORDERS_PAGE = 20;
