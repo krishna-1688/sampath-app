@@ -95,3 +95,22 @@ describe('validation and permissions', () => {
     });
   });
 });
+
+describe('zone_for_pin (M6.2 live line)', () => {
+  const zfp = (lat: number, lng: number) =>
+    asUser(U1, async () => (await db.query<{ r: { status: string; zone?: string; fee?: number; km: number } }>(`select public.zone_for_pin($1,$2) r`, [lat, lng])).rows[0]!.r);
+  it('gives zone and fee for a pin without saving anything', async () => {
+    const before = (await db.query<{ c: string }>(`select count(*) c from addresses`)).rows[0]!.c;
+    const r = (await zfp(11.01, 78.0)) as { status: string; zone: string; fee: number };
+    expect(r).toMatchObject({ status: 'ok', zone: 'A' });
+    expect((await db.query<{ c: string }>(`select count(*) c from addresses`)).rows[0]!.c).toBe(before);
+  });
+  it('outside the last zone says not_serviceable and saves no lead', async () => {
+    const before = (await db.query<{ c: string }>(`select count(*) c from leads`)).rows[0]!.c;
+    expect(await zfp(11.5, 78.0)).toMatchObject({ status: 'not_serviceable' });
+    expect((await db.query<{ c: string }>(`select count(*) c from leads`)).rows[0]!.c).toBe(before);
+  });
+  it('bad pins are refused', async () => {
+    await expect(zfp(95, 78)).rejects.toMatchObject({ message: expect.stringContaining('bad_pin') });
+  });
+});

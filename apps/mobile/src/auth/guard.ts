@@ -4,6 +4,8 @@ export interface SessionInfo {
   role: Role;
   blocked: boolean;
   expired: boolean;
+  /** Signed-in number in +91 form, set by the Supabase session wiring (M3.5). */
+  phone?: string;
 }
 
 /** Actions that need a phone number (D-008). Browsing, search and filling a cart do not. */

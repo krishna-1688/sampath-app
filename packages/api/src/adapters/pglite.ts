@@ -24,6 +24,7 @@ export const SIGNATURES: Record<string, Record<string, string>> = {
   home_feed: { p_zone: 'text' },
   available_slots: { p_kind: 'text' },
   place_order: { p_address_id: 'uuid', p_items: 'jsonb', p_missing_rule: 'text', p_pay_mode: 'text', p_slot_day: 'date', p_slot_part: 'text', p_key: 'text' },
+  zone_for_pin: { p_lat: 'float8', p_lng: 'float8' },
   save_address: { p_label: 'text', p_village: 'text', p_landmark: 'text', p_lat: 'float8', p_lng: 'float8', p_alt_phone: 'text' },
   set_order_status: { p_order_id: 'bigint', p_to: 'text', p_reason: 'text' },
 };

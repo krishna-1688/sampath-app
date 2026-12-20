@@ -500,7 +500,7 @@ Branch: `m6-address`. Module goal: the server, not the phone, decides distance, 
 - **Acceptance:** Pin, 'Use my location' and the zone/fee line match design 4.
 - **Done when:** `pnpm --filter mobile test pin` → pass; `[manual]` pin dropped at home on the phone.
 
-#### [ ] M6.3 Address details (design 5) `[pilot]`
+#### [x] M6.3 Address details (design 5) `[pilot]`
 - **Goal:** Village from a list, house/street (optional), landmark (required), save as Home / Parents' house / Other, second phone.
 - **Files:** + `apps/mobile/app/(customer)/address/details.tsx` + test, + `packages/shared/src/schemas/address.ts` + test.
 - **Depends on:** design 5 (village list: Melur, Pudhur, Keezhapalayam, Mettu Theru shown as samples, **real list from Krishna**).

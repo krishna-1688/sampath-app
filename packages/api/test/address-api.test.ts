@@ -24,3 +24,15 @@ describe('addressApi.save', () => {
     await expect(addressApi(port(() => { throw new Error('net'); })).save(input)).rejects.toBeInstanceOf(AddressError);
   });
 });
+
+describe('addressApi.zoneForPin', () => {
+  it('asks only with the pin', async () => {
+    const seen: unknown[] = [];
+    const api = addressApi(port((n, a) => (seen.push([n, a]), { status: 'ok', zone: 'A', km: 1, fee: 10, min_order: 300, free_above: 500 })));
+    await api.zoneForPin(11.01, 78);
+    expect(seen).toEqual([['zone_for_pin', { p_lat: 11.01, p_lng: 78 }]]);
+  });
+  it('maps errors', async () => {
+    await expect(addressApi(port(() => { throw new RpcError('zone_for_pin', 'bad_pin'); })).zoneForPin(99, 0)).rejects.toMatchObject({ code: 'bad_pin' });
+  });
+});

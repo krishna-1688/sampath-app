@@ -240,5 +240,45 @@
     "errFirstOrder": "For a first order above this amount the shop will call you. You can also choose UPI.",
     "errNoSlot": "No delivery time is open right now.",
     "errBlocked": "This account has been stopped."
+  },
+  "pin": {
+    "title": "Pin your house",
+    "search": "Search village or street",
+    "useLocation": "Use my location",
+    "denied": "Location permission is off. You can still move the map to mark your house.",
+    "checking": "Checking…",
+    "zoneLine": "Delivery fee {fee}",
+    "free": "Free delivery",
+    "minOrder": "Minimum {min}",
+    "outside": "This place is outside our delivery area.",
+    "error": "Couldn't check. Please try again.",
+    "confirm": "Confirm this spot"
+  },
+  "addrDetails": {
+    "title": "Address details",
+    "village": "Village",
+    "house": "House / street (optional)",
+    "landmark": "Landmark (required)",
+    "landmarkHint": "e.g. near the temple",
+    "label": "Save this as",
+    "home": "Home",
+    "parents": "Parents' house",
+    "other": "Other",
+    "altPhone": "Second phone (optional)",
+    "save": "Save address",
+    "errVillage": "Choose your village.",
+    "errLabel": "Choose Home, Parents' house or Other.",
+    "errLandmarkRequired": "A landmark is required.",
+    "errLandmarkShort": "The landmark needs at least 5 characters.",
+    "errLandmarkLong": "The landmark must be within 120 characters.",
+    "errPhoneInvalid": "Enter a valid 10-digit number.",
+    "errPhoneSame": "This is your main number. Enter a different one.",
+    "errSave": "Couldn't save the address. Please try again."
+  },
+  "outsideArea": {
+    "title": "We don't deliver there yet",
+    "body": "We've noted your village. We'll let you know when we start delivering there.",
+    "again": "Mark another spot",
+    "home": "Back to home"
   }
 }
