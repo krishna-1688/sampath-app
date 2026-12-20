@@ -220,5 +220,25 @@
     "confirm": "Choose",
     "movedTitle": "Time changed",
     "movedBody": "The time you picked filled up. New time:"
+  },
+  "placed": {
+    "title": "Order received",
+    "number": "Order number",
+    "arrives": "Arrives",
+    "toPay": "To pay at the door",
+    "untilPicking": "You can add items, change or cancel until we start picking.",
+    "track": "Track order",
+    "home": "Back to home",
+    "movedTitle": "Time changed",
+    "movedBody": "The time you picked filled up. New time:",
+    "ok": "OK",
+    "retry": "Try again",
+    "errUnknown": "We couldn't place the order. Check your connection and try again.",
+    "errUnavailable": "An item is not available now. Please check your cart.",
+    "errMaxQty": "An item quantity is too high. Please check your cart.",
+    "errBelowMin": "Your order is below the minimum.",
+    "errFirstOrder": "For a first order above this amount the shop will call you. You can also choose UPI.",
+    "errNoSlot": "No delivery time is open right now.",
+    "errBlocked": "This account has been stopped."
   }
 }

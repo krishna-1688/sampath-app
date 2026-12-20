@@ -1,0 +1,51 @@
+import { useCallback, useRef, useState } from 'react';
+import { newIdempotencyKey, orderErrorCode, type OrderErrorCode, type PlacedOrder, type PlaceOrderInput } from '@sampath/api';
+import { useCart } from '../../stores/cart';
+
+type State = 'idle' | 'sending' | 'moved' | 'done' | 'error';
+
+export interface PlaceOrderDeps {
+  api: { placeOrder: (i: PlaceOrderInput) => Promise<PlacedOrder> };
+  addressId: string;
+  missingRule: PlaceOrderInput['missingRule'];
+  payMode: PlaceOrderInput['payMode'];
+  slot?: PlaceOrderInput['slot'];
+}
+
+/**
+ * Places the cart order once. The idempotency key stays the same until the server gives a definite answer,
+ * so a retry after a lost connection can never create a second order (M7.6).
+ */
+export function usePlaceOrder(d: PlaceOrderDeps) {
+  const [state, setState] = useState<State>('idle');
+  const [order, setOrder] = useState<PlacedOrder | null>(null);
+  const [errorCode, setErrorCode] = useState<OrderErrorCode | null>(null);
+  const busy = useRef(false);
+  const key = useRef<string | null>(null);
+
+  const place = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    setState('sending');
+    setErrorCode(null);
+    key.current ??= newIdempotencyKey();
+    try {
+      const cart = useCart.getState().cart;
+      const placed = await d.api.placeOrder({ addressId: d.addressId, cart, missingRule: d.missingRule, payMode: d.payMode, slot: d.slot, key: key.current });
+      useCart.getState().clear(); // the order exists now
+      key.current = null;
+      setOrder(placed);
+      setState(placed.moved_from ? 'moved' : 'done');
+    } catch (e) {
+      const code = orderErrorCode(e);
+      setErrorCode(code);
+      if (code !== 'unknown') key.current = null; // a clear "no": the next try is a new order
+      setState('error');
+    } finally {
+      busy.current = false;
+    }
+  }, [d.api, d.addressId, d.missingRule, d.payMode, d.slot]);
+
+  const acceptMove = useCallback(() => setState('done'), []);
+  return { place, state, order, errorCode, acceptMove };
+}
