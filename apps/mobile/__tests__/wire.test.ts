@@ -1,8 +1,13 @@
+jest.mock('@react-native-async-storage/async-storage', () =>
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
 import { wireServices } from '../src/wireServices';
 import { getAddressService } from '../src/addressService';
 import { getOrdersService, getOrdersRealtime } from '../src/ordersService';
 import { getDiscoveryService } from '../src/discoveryService';
 import { getAuthService } from '../src/authService';
+import { getRiderService } from '../src/riderService';
 import { getSession } from '../src/auth/session';
 
 const jwt = (p: Record<string, unknown>) => `h.${Buffer.from(JSON.stringify(p)).toString('base64url')}.s`;
@@ -38,6 +43,7 @@ describe('wireServices', () => {
     expect(getDiscoveryService()).not.toBeNull();
     expect(getOrdersService()).not.toBeNull();
     expect(getAddressService()).not.toBeNull();
+    expect(getRiderService()).not.toBeNull();
     expect(typeof getAuthService().sendCode).toBe('function');
     expect(getSession()).toMatchObject({ role: 'owner', phone: '+919999900005' });
   });

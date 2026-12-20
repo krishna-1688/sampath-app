@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { riderApi } from '../src/rider';
+import type { RpcPort } from '../src/port';
+
+const port = (fn: (n: string, a: Record<string, unknown>) => unknown): RpcPort => ({ rpc: async (n, a = {}) => fn(n, a) as never });
+
+describe('riderApi.run (M12.1/M12.2)', () => {
+  it('turns the numeric strings Postgres sends into numbers', async () => {
+    const r = await riderApi(port(() => ({ orders: [{ order_id: 7, status: 'billed', village: 'Melur', landmark: 'Temple', km: '0.60', total: '752.00', pay_mode: 'upi', paid_upi: '0', paid_cash: '0', name: 'Lakshmi', phone: '+919999900001' }], delivered: 2, collected: '1410.00', to_collect: '6020.50' }))).run();
+    expect(r.orders[0]).toMatchObject({ order_id: 7, km: 0.6, total: 752, paid_upi: 0 });
+    expect(r).toMatchObject({ delivered: 2, collected: 1410, to_collect: 6020.5 });
+  });
+  it('a missing km stays null, an empty run is empty', async () => {
+    const r = await riderApi(port(() => ({ orders: [{ order_id: 1, status: 'out', km: null, total: 10, paid_upi: 0, paid_cash: 0 }], delivered: 0, collected: 0, to_collect: 10 }))).run();
+    expect(r.orders[0]!.km).toBeNull();
+    expect((await riderApi(port(() => ({ orders: [], delivered: 0, collected: 0, to_collect: 0 }))).run()).orders).toEqual([]);
+  });
+  it('markLoaded sets each billed order to out, one by one, and reports the ones that failed', async () => {
+    const calls: unknown[] = [];
+    const api = riderApi(port((n, a) => { calls.push([n, a.p_order_id, a.p_to]); if (a.p_order_id === 2) throw new Error('invalid_transition'); return 'out'; }));
+    const r = await api.markLoaded([1, 2, 3]);
+    expect(calls).toEqual([['set_order_status', 1, 'out'], ['set_order_status', 2, 'out'], ['set_order_status', 3, 'out']]);
+    expect(r).toEqual({ done: [1, 3], failed: [2] });
+  });
+});

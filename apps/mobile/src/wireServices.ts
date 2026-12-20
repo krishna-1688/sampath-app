@@ -1,4 +1,5 @@
-import { addressApi, authApi, discovery, ordersApi, supabaseAdapter } from '@sampath/api';
+import { addressApi, authApi, discovery, ordersApi, riderApi, supabaseAdapter } from '@sampath/api';
+import { setRiderService } from './riderService';
 import { setAddressService } from './addressService';
 import { setAuthService } from './authService';
 import { setDiscoveryService } from './discoveryService';
@@ -18,6 +19,7 @@ export async function wireServices(client: Client): Promise<void> {
   setDiscoveryService(discovery(port));
   setOrdersService(ordersApi(port));
   setAddressService(addressApi(port));
+  setRiderService(riderApi(port));
   setAuthService(authApi(client));
 
   // Live order changes (My orders, order status): the row-level security on `orders` already limits what arrives to my own.

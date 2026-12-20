@@ -425,5 +425,33 @@
     "thanks": "Thank you! We got your rating.",
     "error": "Couldn't send. Please try again.",
     "tooLong": "The comment must be within 500 characters."
+  },
+  "riderRun": {
+    "brand": "SAMPATH RIDER",
+    "title": "Today's run",
+    "delivered": "delivered",
+    "collected": "collected",
+    "toCollect": "still to collect",
+    "allLoaded": "All {n} crates loaded",
+    "someLoaded": "{loaded} of {total} crates loaded",
+    "loadAll": "Mark all loaded",
+    "load": "Load",
+    "stops": "Stops, nearest first",
+    "totalKm": "Total {km} km",
+    "next": "NEXT",
+    "doneLabel": "Delivered",
+    "returnedLabel": "Not delivered",
+    "upiPaid": "UPI PAID",
+    "cashPaid": "CASH PAID",
+    "upi": "UPI",
+    "cash": "CASH",
+    "endRun": "End run",
+    "endRunHint": "You can end the run when every stop is done",
+    "goTo": "Go to stop {n}",
+    "empty": "No orders are assigned to you today.",
+    "offline": "No network. Showing your last saved run.",
+    "error": "Couldn't get your run.",
+    "retry": "Try again",
+    "loadFailed": "Some orders couldn't be marked loaded. Try again."
   }
 }

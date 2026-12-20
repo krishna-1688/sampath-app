@@ -823,7 +823,7 @@ Branch: `m12-rider`. Module goal: the rider delivers a run, collects money, and 
 - **Acceptance:** The rider's list matches the orders assigned on the tablet.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M12.2 Today's run (design R1) `[pilot]` (loading: OQ-16)
+#### [x] M12.2 Today's run (design R1) `[pilot]` (loading: OQ-16)
 - **Goal:** Run header, delivered count, collected, still to collect, loaded check, stops list, End run.
 - **Files:** + `apps/mobile/app/(rider)/run.tsx` + test.
 - **Depends on:** design R1; spec 'Load'; OQ-16; M12.1.

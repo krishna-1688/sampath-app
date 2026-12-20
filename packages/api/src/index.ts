@@ -8,3 +8,4 @@ export * from './auth';
 export * from './orders';
 export * from './status';
 export * from './address';
+export * from './rider';
