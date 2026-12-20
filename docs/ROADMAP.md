@@ -296,7 +296,7 @@ Branch: `m3-auth`. Module goal: each role signs in with a phone number and lands
 - **Acceptance:** no network code in `packages/shared`.
 - **Done when:** `pnpm --filter @sampath/shared --filter @sampath/api test` → pass.
 
-#### [ ] M3.3 Language screen (design 1) `[pilot]`
+#### [x] M3.3 Language screen (design 1) `[pilot]`
 - **Goal:** First screen: தமிழ் / English, saved on the phone and later in `profiles.lang`.
 - **Files:** + `apps/mobile/app/(auth)/language.tsx` + test, + `apps/mobile/src/i18n.ts`.
 - **Depends on:** design 1; CLAUDE.md i18n rule; i18n JSON from M0.4.

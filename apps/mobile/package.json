@@ -12,6 +12,7 @@
   "dependencies": {
     "@expo-google-fonts/catamaran": "0.4.1",
     "@expo-google-fonts/hind-madurai": "0.4.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@sampath/api": "workspace:*",
     "@sampath/shared": "workspace:*",
     "expo": "58.1.4",

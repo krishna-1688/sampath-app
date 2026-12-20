@@ -54,5 +54,15 @@
       "banners": "பேனர்களும் கிட்களும்",
       "reports": "அறிக்கைகள்"
     }
+  },
+  "language": {
+    "title": "மொழியைத் தேர்ந்தெடுக்கவும்",
+    "continue": "தொடரவும்",
+    "changeLater": "பின்னர் கணக்கில் மாற்றலாம்",
+    "tagline": "கடை விலையிலேயே, உங்கள் வீட்டுக்கே",
+    "tamilName": "தமிழ்",
+    "tamilHint": "Tamil",
+    "englishName": "English",
+    "englishHint": "ஆங்கிலம்"
   }
 }

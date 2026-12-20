@@ -54,5 +54,15 @@
       "banners": "Banners and kits",
       "reports": "Reports"
     }
+  },
+  "language": {
+    "title": "Choose your language",
+    "continue": "Continue",
+    "changeLater": "Change it any time in Account",
+    "tagline": "Shop prices, delivered to your door",
+    "tamilName": "தமிழ்",
+    "tamilHint": "Tamil",
+    "englishName": "English",
+    "englishHint": "ஆங்கிலம்"
   }
 }
