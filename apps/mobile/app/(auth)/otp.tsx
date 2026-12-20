@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { colors, formatPhone, isValidOtp, radii, resendIn, tap } from '@sampath/shared';
+import { colors, formatPhone, isValidOtp, normaliseName, radii, resendIn, tap } from '@sampath/shared';
 import { AppText } from '../../src/ui/Text';
 import { Button } from '../../src/ui/Button';
 import { useStrings } from '../../src/i18n';
@@ -29,17 +29,18 @@ export default function OtpScreen() {
     return () => clearInterval(id);
   }, []);
 
+  const cleanName = normaliseName(name);
   const left = resendIn(sentAt, now);
   const clock = `0:${String(left).padStart(2, '0')}`;
 
   async function confirm() {
-    if (!phone || !isValidOtp(code) || busyRef.current) return;
+    if (!phone || !isValidOtp(code) || !cleanName || busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
     setError(null);
     try {
       await getAuthService().verifyCode(phone, code);
-      // TODO(M3.5): save `name` on the profile (first time only) and route by role / to the location step.
+      // TODO(M3.5): save cleanName on the profile (first time only; skip when the profile has one) and route by role / to the location step.
       router.replace('/' as never);
     } catch (e) {
       setError((e as { code?: string }).code === 'server' || (e as { code?: string }).code === 'invalid_code' ? 'wrong' : 'failed');
@@ -111,7 +112,7 @@ export default function OtpScreen() {
       <AppText variant="caption" color={colors.textMuted}>{s.nameHint}</AppText>
 
       <View style={styles.spacer} />
-      <Button label={s.confirm} onPress={() => void confirm()} disabled={!isValidOtp(code) || busy} />
+      <Button label={s.confirm} onPress={() => void confirm()} disabled={!isValidOtp(code) || !cleanName || busy} />
     </View>
   );
 }

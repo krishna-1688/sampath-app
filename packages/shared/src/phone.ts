@@ -29,3 +29,12 @@ export function resendIn(sentAtMs: number, nowMs: number): number {
   const left = RESEND_SECONDS - Math.floor((nowMs - sentAtMs) / 1000);
   return Math.max(0, Math.min(RESEND_SECONDS, left));
 }
+
+export const NAME_MIN = 2;
+export const NAME_MAX = 40;
+
+/** Trimmed name when it is 2-40 characters, else null. */
+export function normaliseName(raw: string): string | null {
+  const n = raw.trim().replace(/\s+/g, ' ');
+  return n.length >= NAME_MIN && n.length <= NAME_MAX ? n : null;
+}

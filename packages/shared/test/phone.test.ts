@@ -50,3 +50,18 @@ describe('resend timer', () => {
     expect(resendIn(5_000, 1_000)).toBe(RESEND_SECONDS);
   });
 });
+
+import { normaliseName } from '../src/phone';
+describe('normaliseName', () => {
+  it('trims and collapses spaces', () => expect(normaliseName('  Lakshmi   Devi ')).toBe('Lakshmi Devi'));
+  it('rejects 1 character and empty', () => {
+    expect(normaliseName('A')).toBeNull();
+    expect(normaliseName('   ')).toBeNull();
+  });
+  it('accepts exactly 2 and exactly 40, rejects 41', () => {
+    expect(normaliseName('Aa')).toBe('Aa');
+    expect(normaliseName('a'.repeat(40))).toBe('a'.repeat(40));
+    expect(normaliseName('a'.repeat(41))).toBeNull();
+  });
+  it('accepts Tamil names', () => expect(normaliseName('லட்சுமி')).toBe('லட்சுமி'));
+});

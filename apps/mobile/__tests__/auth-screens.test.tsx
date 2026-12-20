@@ -110,11 +110,13 @@ describe('otp screen', () => {
     expect(screen.getByRole('button', { name: ta.otp.confirm }).props.accessibilityState.disabled).toBe(true);
     await fireEvent.changeText(input, '4820151');
     expect(input.props.value).toBe('482015');
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.nameLabel), 'Lakshmi');
     expect(screen.getByRole('button', { name: ta.otp.confirm }).props.accessibilityState.disabled).toBe(false);
   });
   it('verifies the code and moves on', async () => {
     await render(<OtpScreen />);
     await fireEvent.changeText(screen.getByLabelText(ta.otp.codeLabel), '482015');
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.nameLabel), 'Lakshmi');
     await fireEvent.press(screen.getByRole('button', { name: ta.otp.confirm }));
     await waitFor(() => expect(verifyCode).toHaveBeenCalledWith('+919842156730', '482015'));
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
@@ -123,15 +125,20 @@ describe('otp screen', () => {
     verifyCode.mockRejectedValue(new AuthError('server', 'Token has expired or is invalid'));
     await render(<OtpScreen />);
     await fireEvent.changeText(screen.getByLabelText(ta.otp.codeLabel), '000000');
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.nameLabel), 'Lakshmi');
     await fireEvent.press(screen.getByRole('button', { name: ta.otp.confirm }));
     expect(await screen.findByText(ta.otp.wrongCode)).toBeTruthy();
     expect(mockReplace).not.toHaveBeenCalled();
   });
-  it('has an optional name field that does not block Confirm', async () => {
+  it('Confirm waits for a valid name (2-40 chars after trimming)', async () => {
     await render(<OtpScreen />);
-    expect(screen.getByLabelText(ta.otp.nameLabel)).toBeTruthy();
     await fireEvent.changeText(screen.getByLabelText(ta.otp.codeLabel), '482015');
-    expect(screen.getByRole('button', { name: ta.otp.confirm }).props.accessibilityState.disabled).toBe(false);
+    const confirm = () => screen.getByRole('button', { name: ta.otp.confirm });
+    expect(confirm().props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.nameLabel), ' A ');
+    expect(confirm().props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.nameLabel), '  Lakshmi ');
+    expect(confirm().props.accessibilityState.disabled).toBe(false);
   });
   it('without a phone param it sends the user back to the phone screen', async () => {
     mockParams = {};
