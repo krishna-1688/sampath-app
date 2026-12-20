@@ -1,0 +1,53 @@
+import { RpcError, type RpcPort } from '../port';
+
+// Anything with PGlite's query() shape (PGlite itself, or node-postgres wrapped to match).
+interface QueryLike {
+  query<R>(sql: string, params?: unknown[]): Promise<{ rows: R[] }>;
+}
+
+// Postgres needs argument types to pick a function; PostgREST reads them from its schema cache, we list them here.
+// Keep in step with supabase/migrations/0002_discovery.sql (api.test.ts checks every entry against pg_proc).
+export const SIGNATURES: Record<string, Record<string, string>> = {
+  search_products: { q: 'text', p_limit: 'int', p_offset: 'int' },
+  search_suggest: { q: 'text' },
+  request_product: { p_text: 'text' },
+  log_event: { p_kind: 'text', p_product: 'uuid' },
+  category_listing: { p_category: 'int', p_sort: 'text', p_limit: 'int', p_offset: 'int' },
+  product_detail: { p_product: 'uuid' },
+  similar_products: { p_product: 'uuid', p_limit: 'int' },
+  bought_together: { p_product: 'uuid', p_limit: 'int' },
+  cart_suggestions: { p_variants: 'uuid[]', p_limit: 'int' },
+  buy_again: { p_limit: 'int' },
+  recently_viewed: { p_limit: 'int' },
+  cart_quote: { p_items: 'jsonb', p_zone: 'text' },
+  free_delivery_fillers: { p_gap: 'numeric', p_variants: 'uuid[]', p_limit: 'int' },
+  home_feed: { p_zone: 'text' },
+};
+
+export interface PgliteAdapter extends RpcPort {
+  /** Acts as a signed-in user, the way PostgREST sets request.jwt.claims from the JWT. */
+  signIn(userId: string | null): Promise<void>;
+}
+
+export function pgliteAdapter(db: QueryLike): PgliteAdapter {
+  return {
+    async rpc<T>(fn: string, args: Record<string, unknown>) {
+      const sig = SIGNATURES[fn];
+      if (!sig) throw new RpcError(fn, 'unknown function');
+      const names = Object.keys(args).filter(k => args[k] !== undefined);
+      for (const k of names) if (!(k in sig)) throw new RpcError(fn, `unknown argument ${k}`);
+      const params = names.map(k => (sig[k] === 'jsonb' ? JSON.stringify(args[k]) : args[k]));
+      const list = names.map((k, i) => `${k} => $${i + 1}::${sig[k]}`).join(', ');
+      try {
+        const res = await db.query<{ r: T }>(`select public.${fn}(${list}) as r`, params);
+        return res.rows[0]?.r as T;
+      } catch (e) {
+        throw new RpcError(fn, (e as Error).message);
+      }
+    },
+    async signIn(userId) {
+      const claims = userId ? JSON.stringify({ sub: userId, role: 'authenticated' }) : '';
+      await db.query(`select set_config('request.jwt.claims', $1, false)`, [claims]);
+    },
+  };
+}

@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.4** (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M0** · Next task: **M0.5** (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -107,7 +107,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 - **Acceptance:** `pnpm check` runs typecheck, lint and Vitest across workspaces through Turbo.
 - **Done when:** `pnpm i && pnpm check` → exit 0, 1 test passed.
 
-#### [ ] M0.4 Bring in the tested research packages `[pilot]`
+#### [x] M0.4 Bring in the tested research packages `[pilot]`
 - **Goal:** `packages/shared` (money, slots, cart, i18n) and `packages/api` (RpcPort, adapters, discovery) come from `docs/research/impl/` with their 22 tests.
 - **Files:** + `packages/shared/src/{money,slots,cart}.ts`, + `packages/shared/src/i18n/{ta,en}.json` and `i18n/index.ts` (kit rule: strings in JSON; convert the research `i18n.ts` object), + `packages/api/src/{port,types,discovery,index}.ts`, + `packages/api/src/adapters/{supabase,pglite}.ts`, + both `test/` folders.
 - **Depends on:** D-005, D-006; `docs/research/90-test-report.md`; `docs/research/impl/README` notes.
