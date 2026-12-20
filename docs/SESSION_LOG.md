@@ -55,3 +55,5 @@ Decisions taken alone (Krishna away 3 h): picker sees Picking only, billing sees
 Not run (no Docker/Deno): all SQL/pgTAP, Edge Functions. Gated.tsx was written together with its test, not run red first.
 Open: OQ-21..25 provisional. Tamil strings written by me need a Tamil reader.
 Next: M5.4a unit-price, M5.2, M5.3a/b UI parts, then tasks that need no DB; DB tasks after Docker (D-010).
+Later in the run: M5.4a product page + unit-price (shared), M7.1 cart store (zustand, D-013) + useQuote + cart handlers wired into Home and Product. Tests: shared 92, mobile 146, admin 26, api 7 (+13 skipped). Last commit f863810.
+Next: M7.2 cart screen, M5.2 categories/listing, M5.3a/b search, M5.4b size sheet (UI part), then admin M4.x UI parts; every SQL/Edge task waits for Docker/Deno (D-010). Product detail fields/gallery: OQ-26.
