@@ -165,5 +165,12 @@
     "browse": "Browse items",
     "retry": "Try again",
     "quoteFailed": "We couldn't get the prices"
+  },
+  "listing": {
+    "sort": "Sort",
+    "emptyTitle": "Nothing in this section yet",
+    "emptyBody": "Try another section",
+    "loadFailed": "We couldn't load this list",
+    "categoriesTitle": "All categories"
   }
 }

@@ -421,7 +421,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** first paint under 2 s on slow 4G with cache warm.
 - **Done when:** `pnpm --filter mobile test home` → pass.
 
-#### [ ] M5.2 All categories and category listing (designs 8, 9) `[pilot]`
+#### [x] M5.2 All categories and category listing (designs 8, 9) `[pilot]`
 - **Goal:** Category grid, then a listing with a left rail of sub-categories, 2-column grid, sort and chips.
 - **Files:** + `apps/mobile/app/(customer)/categories.tsx`, + `apps/mobile/app/(customer)/category/[id].tsx` + tests.
 - **Depends on:** `category_listing` RPC; design research row "Left rail kept, 2-column grid, sort, brand and On offer chips".
