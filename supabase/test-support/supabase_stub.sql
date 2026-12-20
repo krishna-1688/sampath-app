@@ -16,3 +16,7 @@ create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(auth.jwt()->>'sub','')::uuid $$;
 grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
+-- the role Supabase Auth uses to call auth hooks
+do $$ begin
+  if not exists (select 1 from pg_roles where rolname='supabase_auth_admin') then create role supabase_auth_admin nologin; end if;
+end $$;

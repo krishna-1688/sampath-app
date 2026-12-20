@@ -27,7 +27,7 @@ beforeAll(async () => {
   await loadDemoDatabase(db, (p) => readFile(SQL_DIR + p, 'utf8'));
   for (const [id, role, ph] of [[C1, 'customer', '+919222200001'], [C2, 'customer', '+919222200002'], [OWN, 'owner', '+919222200003']]) {
     await db.query(`insert into auth.users (id, phone) values ($1,$2)`, [id, ph]);
-    await db.query(`insert into profiles (id, phone, role) values ($1,$2,$3)`, [id, ph, role]);
+    await db.query(`insert into profiles (id, phone, role) values ($1,$2,$3) on conflict (id) do update set role = $3`, [id, ph, role]);
   }
   const p = (await db.query<{ id: string }>(`insert into products (name_ta,name_en,in_delivery) values ('s','s',true) returning id`)).rows[0]!.id;
   variant = (await db.query<{ id: string }>(`insert into variants (product_id,size_label,mrp,price,stock) values ($1,'1',10,9,10) returning id`, [p])).rows[0]!.id;

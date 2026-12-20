@@ -249,7 +249,7 @@ Branch: `m2-database`. Module goal: every table from the spec exists with RLS an
 - **Acceptance:** changing one side without the other fails a test.
 - **Done when:** `pnpm --filter @sampath/shared test order-status && supabase test db` → pass.
 
-#### [ ] M2.4 Role claim in the JWT `[pilot]`
+#### [x] M2.4 Role claim in the JWT `[pilot]` (verified in PGlite; hook config in config.toml; `supabase start` check pending Docker)
 - **Goal:** Custom access token hook copies `profiles.role` into `user_role`; a new auth user gets a `profiles` row.
 - **Files:** + `supabase/migrations/0005_auth_hooks.sql`, ~ `supabase/config.toml` (enable hook), + `supabase/tests/auth_hook.test.sql`.
 - **Depends on:** ARCHITECTURE §7; Supabase docs for "custom access token hook" (look up the current signature, do not guess).
