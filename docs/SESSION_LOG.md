@@ -48,3 +48,10 @@ Done: M2.3 order status table (TS + generated SQL + pgTAP file; OQ-22 roles prov
 Tests: `pnpm check` ✅ (shared 79, api 7 (+13 skipped), mobile 66, admin 8 passed) · supabase test db not run (Docker still off: BIOS virtualization disabled)
 Open issues: same as the entry above, plus OQ-22, OQ-23. M2.3 SQL test and M0.5/M0.8/Gate M0/Gate M1 wait for Docker.
 Next: M3.4 phone and OTP screens (designs 2, 3), then M3.5/M3.6; M2.1+ and M4+ need the database.
+
+## 2026-12-20 (autonomous run) · m1-design-system
+Done: M3.4 phone+OTP screens (name 2–40 required), M3.5 guard/session/return-to/tablet+blocked screens, M3.6 admin login + role guard + per-role menu, M5.1 home + slot header (header text uses Latin "4 – 7 PM" in both languages; OQ not raised).
+Decisions taken alone (Krishna away 3 h): picker sees Picking only, billing sees board/phoneOrder/lists/picking (OQ-25); name field required on OTP screen until M3.5 profile lookup exists; i18n key for home page strings is `homePage` (top-level `home` is the nav label); hello screen replaced by Home (index test rewritten for Home).
+Not run (no Docker/Deno): all SQL/pgTAP, Edge Functions. Gated.tsx was written together with its test, not run red first.
+Open: OQ-21..25 provisional. Tamil strings written by me need a Tamil reader.
+Next: M5.4a unit-price, M5.2, M5.3a/b UI parts, then tasks that need no DB; DB tasks after Docker (D-010).
