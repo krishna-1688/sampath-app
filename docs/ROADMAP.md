@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.5 then M0.8 (blocked: Supabase CLI + Docker not installed); M0.1 manual** (M0.5 waits for Supabase CLI + Docker) (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.2** · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -162,7 +162,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 ## M1 · Design system and base components (18–19 Dec)
 Branch: `m1-design-system`. Module goal: every shared UI piece from the designs exists, tested, in both apps' tokens.
 
-#### [ ] M1.1 Tokens `[pilot]`
+#### [x] M1.1 Tokens `[pilot]`
 - **Goal:** Colours, radii, spacing and type sizes from the design page as one source of truth.
 - **Files:** + `packages/shared/src/tokens.ts`, + `packages/shared/test/tokens.test.ts`, ~ `apps/mobile/tailwind.config.js`, ~ `apps/admin/tailwind.config.ts` (both import tokens).
 - **Depends on:** design "The Sampath look": shop green #0B6B3A, header green #0A5C33, turmeric #FFD45C, kumkum red #C2272D (offers and errors only), festival brown #7B2A12, page #F5F6F4; card radius 16–18; chip fully round; tap targets ≥ 44 px.

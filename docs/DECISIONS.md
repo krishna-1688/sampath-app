@@ -66,3 +66,8 @@ What:
 Why: Krishna asked Claude to decide (20 Dec 2026). Chosen for a small shop where a short bill or a few swaps are normal, so only real typing mistakes get flagged.
 Affects: ROADMAP M9.5, M11.4.
 
+
+## D-010 · 2026-12-20 · Docker deferred; M1 and later UI work continue
+What: Krishna said to continue with other tasks and do the Docker / Supabase local stack later (virtualization is off in the laptop BIOS). M0.5 and M0.8 stay open. Gate M0 and the "previous gate must pass" rule are suspended by Krishna for tasks that do not touch the database; anything needing `supabase start` waits.
+Why: Time to the 3 Jan pilot. Tasks M1 (UI) need no database.
+Affects: ROADMAP order; M2 onward cannot be verified until Docker runs.
