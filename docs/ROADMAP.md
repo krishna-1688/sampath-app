@@ -288,7 +288,7 @@ Branch: `m3-auth`. Module goal: each role signs in with a phone number and lands
 - **Acceptance:** secrets read from function env only.
 - **Done when:** `deno test supabase/functions/sms-hook` → pass.
 
-#### [ ] M3.2 Phone and OTP helpers `[pilot]`
+#### [x] M3.2 Phone and OTP helpers `[pilot]` (RESEND_SECONDS = 30 provisional, OQ-23)
 - **Goal:** Typed sign-in wrappers and phone validation shared by app and admin.
 - **Files:** + `packages/shared/src/phone.ts` + test, + `packages/api/src/auth.ts` + test.
 - **Depends on:** design 2 ("10 digits · Indian numbers only for now"), design 3 (6-digit code, resend timer, "get the code by a call").

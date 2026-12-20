@@ -5,3 +5,4 @@ export * from './cart';
 export * from './i18n';
 export * from './tokens';
 export * from './order-status';
+export * from './phone';
