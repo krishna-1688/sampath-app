@@ -1,7 +1,7 @@
-// Calls the live project the way the app does, as the test customer. Run: node scripts/smoke-live.mjs (reads apps/mobile/.env.local)
+// Calls the live project the way the app does, as the test customer. Run: cd apps/mobile && node scripts/smoke-live.mjs (reads .env.local)
 import { readFileSync } from 'node:fs';
-import { createClient } from '../apps/mobile/node_modules/@supabase/supabase-js/dist/index.mjs';
-const env = Object.fromEntries(readFileSync('apps/mobile/.env.local', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(/=(.*)/s).slice(0, 2)));
+import { createClient } from '@supabase/supabase-js';
+const env = Object.fromEntries(readFileSync('.env.local', 'utf8').split(/\r?\n/).filter(Boolean).map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const sb = createClient(env.EXPO_PUBLIC_SUPABASE_URL, env.EXPO_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } });
 const show = (name, r) => console.log(name.padEnd(22), r.error ? `ERROR ${r.error.message}` : `ok ${JSON.stringify(r.data).slice(0, 90)}`);
 
