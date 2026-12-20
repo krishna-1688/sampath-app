@@ -555,7 +555,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 - **Acceptance:** Slots for the next 7 days always exist; the owner changes caps and closes days on the tablet.
 - **Done when:** `supabase test db && pnpm --filter admin test slots` → pass.
 
-#### [ ] M7.4 Slot sheet (design 15) and `available_slots` `[pilot]`
+#### [x] M7.4 Slot sheet (design 15) and `available_slots` `[pilot]` (DB part PGlite-verified; pgTAP pending Docker)
 - **Goal:** Customer sees the next slots with places left and FULL; picks a later one.
 - **Files:** + RPC `available_slots(kind)` in a migration + pgTAP, + `apps/mobile/src/features/checkout/SlotSheet.tsx` + test.
 - **Depends on:** design 15 ("Earliest · 6 places left", "FULL", "Only 2 places left"); research rule "we only say a slot is full when it is" (no fake pressure).

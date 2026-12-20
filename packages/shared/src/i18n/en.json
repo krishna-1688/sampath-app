@@ -205,5 +205,20 @@
     "sendList": "Send a photo of your list",
     "loginToAsk": "Log in to ask",
     "failed": "Couldn't search"
+  },
+  "slotSheet": {
+    "title": "Choose a delivery time",
+    "morning": "10 AM – 1 PM",
+    "evening": "4 – 7 PM",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "earliest": "Earliest",
+    "left": "{n} places left",
+    "onlyLeft": "Only {n} places left",
+    "full": "FULL",
+    "closed": "Closed",
+    "confirm": "Choose",
+    "movedTitle": "Time changed",
+    "movedBody": "The time you picked filled up. New time:"
   }
 }
