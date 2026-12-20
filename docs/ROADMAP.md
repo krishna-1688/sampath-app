@@ -257,7 +257,7 @@ Branch: `m2-database`. Module goal: every table from the spec exists with RLS an
 - **Acceptance:** works with `supabase start` locally.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M2.5 Seed data `[pilot]`
+#### [x] M2.5 Seed data `[pilot]` (verified in PGlite; `db reset` pending Docker; zone values are the research placeholders, OQ-05)
 - **Goal:** Local/staging seed: zones, categories with sub-categories, the research products, one user per role.
 - **Files:** + `supabase/seed.sql` (from `docs/research/impl/supabase/seed_discovery.sql` + users), + `supabase/tests/seed.test.sql`.
 - **Depends on:** OQ-05 (zone values; seed values are local only), OQ-06 (slot capacity placeholder).

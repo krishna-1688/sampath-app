@@ -1728,3 +1728,21 @@ insert into order_items (order_id,variant_id,qty,price) values (192,'c330f911-dc
 insert into order_items (order_id,variant_id,qty,price) values (192,'96542248-1e11-5ae3-9189-32196b056cb2',2,48);
 select setval('orders_id_seq', 193);
 refresh materialized view product_stats; refresh materialized view product_pairs;
+
+-- ───────────────── one local user per role (M2.5) ─────────────────
+-- LOCAL / STAGING ONLY. These phone numbers are test numbers: supabase/config.toml [auth.sms.test_otp] maps each to the fixed code 123456,
+-- so no SMS is sent. Never create these users in production.
+insert into auth.users (id, phone) values
+  ('a0000000-0000-4000-8000-000000000001', '+919999900001'),
+  ('a0000000-0000-4000-8000-000000000002', '+919999900002'),
+  ('a0000000-0000-4000-8000-000000000003', '+919999900003'),
+  ('a0000000-0000-4000-8000-000000000004', '+919999900004'),
+  ('a0000000-0000-4000-8000-000000000005', '+919999900005')
+on conflict (id) do nothing;
+insert into profiles (id, phone, name, role) values
+  ('a0000000-0000-4000-8000-000000000001', '+919999900001', 'Test Customer', 'customer'),
+  ('a0000000-0000-4000-8000-000000000002', '+919999900002', 'Test Rider',    'rider'),
+  ('a0000000-0000-4000-8000-000000000003', '+919999900003', 'Test Picker',   'picker'),
+  ('a0000000-0000-4000-8000-000000000004', '+919999900004', 'Test Billing',  'billing'),
+  ('a0000000-0000-4000-8000-000000000005', '+919999900005', 'Test Owner',    'owner')
+on conflict (id) do update set name = excluded.name, role = excluded.role, phone = excluded.phone;

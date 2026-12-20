@@ -12,3 +12,11 @@ sql_paths = ["./seed.sql"]
 [auth.hook.custom_access_token]
 enabled = true
 uri = "pg-functions://postgres/public/custom_access_token_hook"
+
+# Fixed OTPs for the five seed users (local/staging only, no SMS is sent).
+[auth.sms.test_otp]
+919999900001 = "123456"
+919999900002 = "123456"
+919999900003 = "123456"
+919999900004 = "123456"
+919999900005 = "123456"
