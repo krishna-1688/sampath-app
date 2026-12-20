@@ -147,6 +147,34 @@ describe('otp screen', () => {
   });
 });
 
+describe('return to where the customer was (D-008)', () => {
+  it('phone screen passes returnTo on to the OTP screen', async () => {
+    mockParams = { returnTo: '/cart' };
+    await render(<PhoneScreen />);
+    await fireEvent.changeText(screen.getByLabelText(ta.phone.label), '9842156730');
+    await fireEvent.press(screen.getByRole('button', { name: ta.phone.send }));
+    await waitFor(() =>
+      expect(mockPush).toHaveBeenCalledWith({ pathname: '/(auth)/otp', params: { phone: '+919842156730', returnTo: '/cart' } }),
+    );
+  });
+  const signIn = async () => {
+    await render(<OtpScreen />);
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.codeLabel), '482015');
+    await fireEvent.changeText(screen.getByLabelText(ta.otp.nameLabel), 'Lakshmi');
+    await fireEvent.press(screen.getByRole('button', { name: ta.otp.confirm }));
+  };
+  it('after sign-in goes back to returnTo', async () => {
+    mockParams = { phone: '+919842156730', returnTo: '/cart' };
+    await signIn();
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/cart'));
+  });
+  it('ignores an outside returnTo', async () => {
+    mockParams = { phone: '+919842156730', returnTo: 'https://evil.example' };
+    await signIn();
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
+  });
+});
+
 describe('otp resend', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());

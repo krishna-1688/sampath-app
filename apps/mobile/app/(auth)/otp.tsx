@@ -6,12 +6,13 @@ import { AppText } from '../../src/ui/Text';
 import { Button } from '../../src/ui/Button';
 import { useStrings } from '../../src/i18n';
 import { getAuthService } from '../../src/authService';
+import { loginTarget } from '../../src/auth/guard';
 
 const DIGITS = 6;
 
 export default function OtpScreen() {
   const s = useStrings().auth.otp;
-  const { phone } = useLocalSearchParams<{ phone?: string }>();
+  const { phone, returnTo } = useLocalSearchParams<{ phone?: string; returnTo?: string }>();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,7 +42,7 @@ export default function OtpScreen() {
     try {
       await getAuthService().verifyCode(phone, code);
       // TODO(M3.5): save cleanName on the profile (first time only; skip when the profile has one) and route by role / to the location step.
-      router.replace('/' as never);
+      router.replace(loginTarget(returnTo ?? '/').params.returnTo as never);
     } catch (e) {
       setError((e as { code?: string }).code === 'server' || (e as { code?: string }).code === 'invalid_code' ? 'wrong' : 'failed');
     } finally {

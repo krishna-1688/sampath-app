@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
-import { Stack } from 'expo-router';
-import { loadLang } from '../src/i18n';
+import { useEffect, useState } from 'react';
+import { Stack, router } from 'expo-router';
+import { isLangChosen, loadLang } from '../src/i18n';
+import { landingRoute } from '../src/auth/guard';
+import { useSession } from '../src/auth/session';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { Catamaran_800ExtraBold } from '@expo-google-fonts/catamaran';
@@ -11,9 +13,19 @@ void SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Catamaran_800ExtraBold, HindMadurai_400Regular, HindMadurai_600SemiBold });
 
+  const session = useSession();
+  const [langReady, setLangReady] = useState(false);
+
   useEffect(() => {
-    void loadLang();
+    void loadLang().then(() => setLangReady(true));
   }, []);
+
+  // One guard decides where the user belongs (M3.5); '/' (browsing) is left alone.
+  useEffect(() => {
+    if (!langReady) return;
+    const to = landingRoute({ langChosen: isLangChosen(), session });
+    if (to !== '/') router.replace(to as never);
+  }, [langReady, session]);
 
   useEffect(() => {
     // Hide the splash once fonts are ready; on a font error still show the app with system fonts.

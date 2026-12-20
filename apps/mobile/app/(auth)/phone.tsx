@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { colors, formatPhone, normalisePhone, radii, tap } from '@sampath/shared';
 import { AppText } from '../../src/ui/Text';
 import { Button } from '../../src/ui/Button';
@@ -15,6 +15,7 @@ function groupDigits(raw: string): string {
 
 export default function PhoneScreen() {
   const s = useStrings().auth.phone;
+  const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -26,7 +27,7 @@ export default function PhoneScreen() {
     setFailed(false);
     try {
       const sent = await getAuthService().sendCode(phone);
-      router.push({ pathname: '/(auth)/otp', params: { phone: sent } } as never);
+      router.push({ pathname: '/(auth)/otp', params: returnTo ? { phone: sent, returnTo } : { phone: sent } } as never);
     } catch {
       setFailed(true);
     } finally {

@@ -90,5 +90,12 @@
       "wrongCode": "That code is wrong or has expired.",
       "failed": "We couldn't check the code just now. Please try again."
     }
+  },
+  "gate": {
+    "tabletTitle": "This app is for customers and riders",
+    "tabletBody": "Shop staff, please use the shop tablet.",
+    "blockedTitle": "This account has been stopped",
+    "blockedBody": "Please contact the shop.",
+    "signOut": "Sign out"
   }
 }

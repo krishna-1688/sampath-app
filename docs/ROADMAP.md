@@ -312,7 +312,7 @@ Branch: `m3-auth`. Module goal: each role signs in with a phone number and lands
 - **Acceptance:** whole flow works with a Supabase test number on the phone.
 - **Done when:** `pnpm --filter mobile test auth` → pass; `[manual]` sign in on the phone.
 
-#### [ ] M3.5 Role routing, session and login at checkout `[pilot]`
+#### [x] M3.5 Role routing, session and login at checkout `[pilot]`
 - **Goal:** One guard decides: no session → customer browsing (signed out, D-008); customer → customer tabs; rider → rider screens; session survives restarts; sign out. Login (phone → OTP → name) opens only when an action needs it and returns to where the customer was.
 - **Files:** + `apps/mobile/src/auth/guard.ts` + test, ~ `apps/mobile/app/_layout.tsx`.
 - **Depends on:** D-008 (browse first, log in at checkout); ARCHITECTURE §3 route groups; M3.3 language screen stays the very first screen.
