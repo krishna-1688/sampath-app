@@ -1,2 +1,12 @@
 @import "tailwindcss";
 @config "../tailwind.config.ts";
+
+body {
+  font-family: 'Hind Madurai', system-ui, sans-serif;
+}
+h1,
+h2,
+h3 {
+  font-family: 'Catamaran', 'Hind Madurai', sans-serif;
+  font-weight: 800;
+}

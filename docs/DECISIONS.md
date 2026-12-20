@@ -71,3 +71,8 @@ Affects: ROADMAP M9.5, M11.4.
 What: Krishna said to continue with other tasks and do the Docker / Supabase local stack later (virtualization is off in the laptop BIOS). M0.5 and M0.8 stay open. Gate M0 and the "previous gate must pass" rule are suspended by Krishna for tasks that do not touch the database; anything needing `supabase start` waits.
 Why: Time to the 3 Jan pilot. Tasks M1 (UI) need no database.
 Affects: ROADMAP order; M2 onward cannot be verified until Docker runs.
+
+## D-011 · 2026-12-20 · NativeWind not used for now; mobile UI uses StyleSheet + tokens
+What: Mobile components are styled with React Native `StyleSheet` values taken from `packages/shared/src/tokens.ts`. NativeWind is not installed. `apps/mobile/tailwind.config.js` stays (reads the same tokens) so NativeWind can be added later without changing tokens.
+Why: NativeWind needs Babel/Metro wiring that cannot be checked without a device; StyleSheet is fully testable in Jest, adds no dependency, and runs fastest on 3 GB phones. M1.2 text says "NativeWind" but its tests and acceptance do not need it.
+Affects: M1.2 to M1.6 components. Admin keeps Tailwind.

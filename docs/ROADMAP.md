@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.2** · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.3** · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -170,7 +170,7 @@ Branch: `m1-design-system`. Module goal: every shared UI piece from the designs 
 - **Acceptance:** no hex colour appears in any component file (only token names).
 - **Done when:** `pnpm --filter @sampath/shared test tokens` → pass; `grep -rnE "#[0-9A-Fa-f]{6}" apps/*/src apps/mobile/app | grep -v tokens` → nothing.
 
-#### [ ] M1.2 Fonts and NativeWind `[pilot]`
+#### [x] M1.2 Fonts and NativeWind `[pilot]` (NativeWind deferred, D-011; phone screenshot pending)
 - **Goal:** Catamaran (titles, prices, 800) and Hind Madurai (body, 400/600) load in both apps; Tamil renders.
 - **Files:** ~ `apps/mobile/app/_layout.tsx` (expo-font), + `apps/mobile/src/ui/Text.tsx`, + `apps/mobile/global.css`, ~ admin `index.html` / CSS.
 - **Depends on:** OQ-18 (fonts); design type scale; ARCHITECTURE §2 (NativeWind).

@@ -72,12 +72,27 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@expo-google-fonts/catamaran':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@expo-google-fonts/hind-madurai':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@sampath/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
       expo:
         specifier: 58.1.4
         version: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.1(react@19.3.0))(react-native-worklets@0.14.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react-server-dom-webpack@19.3.0(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(webpack@5.114.1))(react@19.3.0)(typescript@6.0.3)
+      expo-font:
+        specifier: 58.0.12
+        version: 58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0)
       expo-router:
         specifier: 58.1.1
         version: 58.1.1(57cac1bff5e93674fe3193363e2e4b7e)
+      expo-splash-screen:
+        specifier: 58.0.15
+        version: 58.0.15(expo@58.1.4)(typescript@6.0.3)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -686,6 +701,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@expo-google-fonts/catamaran@0.4.1':
+    resolution: {integrity: sha512-6lROj+7ld8aEVLWKItLgmF3yrZORqiQonwaYt9h3V8tscAesrhLIgyZFx8HT6F1neyHyi0oou9JvzG18PIoAuA==}
+
+  '@expo-google-fonts/hind-madurai@0.4.1':
+    resolution: {integrity: sha512-zD7BiLElz1MlqXeXGvYp6p3I63kvnIA6Toxz6OgxiYa8BSBGEJZls2oAyb9zkzDtkVs0YiJyRG/wxuJR2m+DTg==}
 
   '@expo/cli@58.1.26':
     resolution: {integrity: sha512-RjJS4DdZyaZUYOuukWvIYM4eJxZoRwjpBk+L7yGex70VBuOeaCMKz4aGaUF5VcNKi9X8ePksRMcMbt7HmolkQg==}
@@ -2960,6 +2981,11 @@ packages:
   expo-server@58.1.2:
     resolution: {integrity: sha512-scpiqNAaRtWYfLIgRPECPg5qsclbLZrdGyVCZH7yFZPZBA1jEwxswyOqo6cNUlr0kfjL/4RpENldrvxYqvrJIg==}
     engines: {node: ^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0}
+
+  expo-splash-screen@58.0.15:
+    resolution: {integrity: sha512-yPgRWGhmhdbvF7kVPOymQXtiB6l3yuDYaGM24wQY39QYPDXk004CZul2f0DWZxJwgKcmPKC65LbBrcosqnmmxQ==}
+    peerDependencies:
+      expo: '*'
 
   expo-status-bar@58.0.6:
     resolution: {integrity: sha512-gIIWZtPJlLmVBpsEfNxVZ+w0K0vahcVUxtqEt+JyaZ62hONFljnNVf4OCGUPu6dEaR+Tur9/EkkfYf+Gwynuag==}
@@ -5728,6 +5754,10 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
+  '@expo-google-fonts/catamaran@0.4.1': {}
+
+  '@expo-google-fonts/hind-madurai@0.4.1': {}
+
   '@expo/cli@58.1.26(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-constants@58.0.16)(expo-font@58.0.12(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(expo-router@58.1.1)(expo@58.1.4)(react-dom@19.3.1(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react-server-dom-webpack@19.3.0(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(webpack@5.114.1))(react@19.3.0)(typescript@6.0.3)':
     dependencies:
       2g: 1.0.1(typescript@6.0.3)
@@ -8235,6 +8265,16 @@ snapshots:
       - '@types/react-dom'
 
   expo-server@58.1.2: {}
+
+  expo-splash-screen@58.0.15(expo@58.1.4)(typescript@6.0.3):
+    dependencies:
+      '@expo/config-plugins': 58.0.14(typescript@6.0.3)
+      '@expo/image-utils': 0.12.7(typescript@6.0.3)
+      expo: 58.1.4(@babel/core@7.29.21)(@expo/dom-webview@58.0.2)(@expo/metro-runtime@58.0.19)(expo-router@58.1.1)(react-dom@19.3.1(react@19.3.0))(react-native-worklets@0.14.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0))(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react-server-dom-webpack@19.3.0(react-dom@19.3.1(react@19.3.0))(react@19.3.0)(webpack@5.114.1))(react@19.3.0)(typescript@6.0.3)
+      xml2js: 0.6.0
+    transitivePeerDependencies:
+      - supports-color
+      - typescript
 
   expo-status-bar@58.0.6(expo@58.1.4)(react-native@0.88.2(@babel/core@7.29.21)(@react-native/metro-config@0.89.1(@babel/core@7.29.21))(@types/react@19.3.4)(react@19.3.0))(react@19.3.0):
     dependencies:
