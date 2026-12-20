@@ -8,6 +8,8 @@ import { HomeView } from '../src/features/home/HomeView';
 import { SlotHeader } from '../src/features/home/SlotHeader';
 import { useLang } from '../src/i18n';
 import { useSession } from '../src/auth/session';
+import { useCart } from '../src/stores/cart';
+import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
 
 // Home (design 7). Works signed out (D-008): no address yet, so the header says "Set your location".
@@ -23,8 +25,18 @@ export default function Home() {
     d.homeFeed().then(setSections).catch(() => setOffline(true));
   }, []);
 
-  // TODO(M7): cart store; for now nothing is in the cart and add/steppers do nothing.
+  const cart = useCart((c) => c.cart);
   const noop = () => {};
+  const handlers = makeCartHandlers((variantId) => {
+    for (const sec of sections) {
+      if (sec.kind === 'banner_carousel' || sec.kind === 'category_grid' || sec.kind === 'kit_rail' || sec.kind === 'list_photo_cta') continue;
+      for (const it of sec.items) {
+        const v = it.variants.find((x) => x.id === variantId);
+        if (v) return { productId: it.id, maxQty: v.max_qty };
+      }
+    }
+    return undefined;
+  });
   return (
     <View style={styles.screen}>
       <AppText variant="title" color={colors.white} style={styles.brand}>Sampath Super Market</AppText>
@@ -34,14 +46,14 @@ export default function Home() {
         lang={lang}
         signedIn={!!session && !session.expired}
         offline={offline}
-        qtyOf={() => 0}
+        qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
         onOpenCategory={(id) => router.push(`/category/${id}` as never)}
         onOpenProduct={(id) => router.push(`/product/${id}` as never)}
         onSearch={() => router.push('/search' as never)}
         onSendList={() => router.push('/list-photo' as never)}
-        onAdd={noop}
-        onChange={noop}
-        onRemove={noop}
+        onAdd={handlers.onAdd}
+        onChange={handlers.onChange}
+        onRemove={handlers.onRemove}
         onOpenSizes={noop}
         onNotify={noop}
       />

@@ -4,9 +4,11 @@ import type { Item } from '@sampath/api';
 import { ProductView } from '../../src/features/product/ProductView';
 import { slotText } from '../../src/features/home/SlotHeader';
 import { useLang } from '../../src/i18n';
+import { useCart } from '../../src/stores/cart';
+import { makeCartHandlers } from '../../src/stores/cartActions';
 import { getDiscoveryService } from '../../src/discoveryService';
 
-// Product page (design 12). Cart wiring arrives with M7.1, so add/stepper are inert until then.
+// Product page (design 12).
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lang = useLang();
@@ -25,21 +27,30 @@ export default function ProductScreen() {
     d.similar(id).then(setSimilar).catch(() => {});
   }, [id]);
 
+  const cart = useCart((c) => c.cart);
   if (!item) return null;
   const noop = () => {};
+  const handlers = makeCartHandlers((variantId) => {
+    for (const it of [item, ...similar]) {
+      const v = it.variants.find((x) => x.id === variantId);
+      if (v) return { productId: it.id, maxQty: v.max_qty };
+    }
+    return undefined;
+  });
+  const qtyOf = (v: string) => cart.find((l) => l.variantId === v)?.qty ?? 0;
   return (
     <ProductView
       item={item}
       lang={lang}
       selectedId={selected}
-      qty={0}
+      qty={qtyOf(selected)}
       similar={similar}
       arrives={slotText(new Date(), lang)}
-      qtyOf={() => 0}
+      qtyOf={qtyOf}
       onSelect={setSelected}
-      onAdd={noop}
-      onChange={noop}
-      onRemove={noop}
+      onAdd={handlers.onAdd}
+      onChange={handlers.onChange}
+      onRemove={handlers.onRemove}
       onOpenCart={() => router.push('/cart' as never)}
       onBack={() => router.back()}
       onOpenProduct={(pid) => router.push(`/product/${pid}` as never)}

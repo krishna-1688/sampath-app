@@ -531,7 +531,7 @@ Branch: `m6-address`. Module goal: the server, not the phone, decides distance, 
 ## M7 · Cart, slots, checkout, place_order (25–26 Dec)
 Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today evening and at 13:00 in tomorrow morning, priced by the server.
 
-#### [ ] M7.1 Cart store and quote `[pilot]`
+#### [x] M7.1 Cart store and quote `[pilot]`
 - **Goal:** Persisted Zustand cart (variant ids + qty only) and `cart_quote` on cart open and before placing.
 - **Files:** + `apps/mobile/src/stores/cart.ts` + test (from research `cart-store.ts`), + `apps/mobile/src/features/cart/useQuote.ts` + test.
 - **Depends on:** D-005; `docs/research/32-api.md` `cart_quote` response.

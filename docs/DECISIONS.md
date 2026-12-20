@@ -81,3 +81,7 @@ Affects: M1.2 to M1.6 components. Admin keeps Tailwind.
 What: `Sheet` is built on RN `Modal` (back button and backdrop tap close it) instead of `@gorhom/bottom-sheet`; skeleton pulse uses RN `Animated`; `EmptyState` has no Lottie animation. Reanimated and gesture-handler are not used yet; the cart bar slide-in (M1.6) also uses RN Animated and is skipped under reduced motion.
 Why: fewer native dependencies on 3 GB phones, fully testable in Jest, same behaviour for M1.5 tests. Can be swapped later behind the same `Sheet` props.
 Affects: M1.5, later sheets (size sheet, slot sheet).
+
+## D-013 · 2026-12-20 · Zustand for the cart store
+What: added zustand 5.1.0 to apps/mobile for the persisted cart (roadmap M7.1 names it).
+Why: 1 KB, works with AsyncStorage persist, tests can reset it; the research cart-store already uses it. Nothing else in the app uses it.
