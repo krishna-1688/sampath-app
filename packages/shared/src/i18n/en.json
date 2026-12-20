@@ -172,5 +172,14 @@
     "emptyBody": "Try another section",
     "loadFailed": "We couldn't load this list",
     "categoriesTitle": "All categories"
+  },
+  "searchPage": {
+    "placeholder": "Search paal, rice, maggi…",
+    "recent": "Recent searches",
+    "clear": "Clear",
+    "products": "Products",
+    "categories": "Categories",
+    "back": "Back",
+    "failed": "Couldn't search"
   }
 }

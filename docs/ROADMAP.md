@@ -429,7 +429,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** Sub-category rail and sort work on a 3 GB RAM phone without dropped frames (FlashList).
 - **Done when:** `pnpm --filter mobile test category` → pass.
 
-#### [ ] M5.3a Search with suggestions (design 10) `[pilot]`
+#### [x] M5.3a Search with suggestions (design 10) `[pilot]`
 - **Goal:** Live suggestions while typing; recent searches.
 - **Files:** + `apps/mobile/app/(customer)/search.tsx` + test (adapt research `search.tsx`).
 - **Depends on:** D-002; `search_suggest`; research 30-architecture "one search keystroke" (debounce 250 ms).
