@@ -306,5 +306,32 @@
       "returned": "Returned",
       "cancelled": "Cancelled"
     }
+  },
+  "orderPage": {
+    "title": "Order #{n}",
+    "arrives": "Arrives",
+    "step": {
+      "placed": "Order placed",
+      "picking": "Picking",
+      "packed": "Packed and billed",
+      "out": "Out for delivery",
+      "delivered": "Delivered"
+    },
+    "returned": "Order returned",
+    "cancelled": "Order cancelled",
+    "reason": "Reason",
+    "itemsTitle": "Items",
+    "picked": "Picked",
+    "outOfStock": "Out of stock",
+    "swapped": "Swapped: {name}",
+    "waiting": "Waiting for your reply",
+    "rider": "Delivery by {name}",
+    "callRider": "Call",
+    "callShop": "Call the shop",
+    "edit": "Change / cancel",
+    "editNote": "You can change this until we start picking.",
+    "pickingNote": "We have started picking. Call the shop to change anything.",
+    "error": "Couldn't load the order.",
+    "retry": "Try again"
   }
 }

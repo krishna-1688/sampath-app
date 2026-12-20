@@ -16,6 +16,11 @@ export interface PlacedOrder {
 export interface SlotOption { day: string; part: 'morning' | 'evening'; left: number; full: boolean; closed: boolean; earliest: boolean }
 
 export interface OrderRow { id: number; kind: string; status: string; slot_day: string | null; slot_part: 'morning' | 'evening' | null; total: number | null; bill_no: string | null; created_at: string; item_count: number }
+export interface OrderDetail {
+  order: { id: number; kind: string; status: string; slot_day: string | null; slot_part: 'morning' | 'evening' | null; total: number | null; bill_no: string | null; missing_rule: string | null; created_at: string; rider_name: string | null; rider_phone: string | null; shop_phone: string | null };
+  items: { variant_id: string; name_ta: string; name_en: string; size: string; qty: number; picked_qty: number | null; line_status: 'ok' | 'missing' | 'swapped' | 'waiting_customer'; price: number; swap_name_ta: string | null; swap_name_en: string | null }[];
+  events: { status: string; reason: string | null; at: string }[];
+}
 export const ORDERS_PAGE = 20;
 
 export type OrderErrorCode =
@@ -61,6 +66,7 @@ export function ordersApi(port: RpcPort) {
     /** My orders (kind 'items') or my lists (kind 'list'), newest first; pass the last row to get the next page. */
     myOrders: (kind: 'items' | 'list', after?: Pick<OrderRow, 'created_at' | 'id'>) =>
       port.rpc<OrderRow[]>('my_orders', { p_kind: kind, p_limit: ORDERS_PAGE, p_before: after?.created_at, p_before_id: after?.id }),
+    orderDetail: (id: number) => port.rpc<OrderDetail>('order_detail', { p_order_id: id }),
     availableSlots: (kind: 'cart' | 'list' = 'cart') => port.rpc<SlotOption[]>('available_slots', { p_kind: kind }),
   };
 }

@@ -609,7 +609,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 - **Acceptance:** The customer sees every order and list with its live status.
 - **Done when:** `pnpm --filter mobile test orders` → pass.
 
-#### [ ] M8.3 Order status and live picking (designs 17, 18) `[pilot]` (step names: OQ-17)
+#### [x] M8.3 Order status and live picking (designs 17, 18) `[pilot]` (step names: OQ-17)
 - **Goal:** Timeline with times; while picking, each item ticks as picked or out of stock; when out: rider name and Call.
 - **Files:** + `apps/mobile/app/(customer)/order/[id].tsx` + test, + `apps/mobile/src/features/order/Timeline.tsx` + test.
 - **Depends on:** designs 17, 18; OQ-17; Realtime on `order_items` for this order.

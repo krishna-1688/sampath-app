@@ -9,3 +9,4 @@ export * from './phone';
 export * from './unit-price';
 export * from './schemas/address';
 export * from './order-chip';
+export * from './timeline';
