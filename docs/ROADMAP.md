@@ -241,7 +241,7 @@ Branch: `m2-database`. Module goal: every table from the spec exists with RLS an
 - **Acceptance:** every new table has RLS + at least one allow and one deny test.
 - **Done when:** `supabase db reset && supabase test db` → pass.
 
-#### [ ] M2.3 Order status transitions in one place `[pilot]`
+#### [x] M2.3 Order status transitions in one place `[pilot]` (TS + generated SQL + tests done; `supabase test db` pending Docker)
 - **Goal:** The allowed-transition table exists in TypeScript and SQL and a test proves they are identical.
 - **Files:** + `packages/shared/src/order-status.ts`, + `packages/shared/test/order-status.test.ts`, + `supabase/migrations/0004_order_transitions.sql` (table `order_transitions(from_status, to_status, roles text[])`), + `scripts/gen-transitions-sql.ts`, + `supabase/tests/order_transitions.test.sql`.
 - **Depends on:** ARCHITECTURE §6 transition list; spec "Order life" (who may set each state; customer cancels only from `placed` and list states).

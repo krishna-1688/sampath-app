@@ -4,3 +4,4 @@ export * from './slots';
 export * from './cart';
 export * from './i18n';
 export * from './tokens';
+export * from './order-status';
