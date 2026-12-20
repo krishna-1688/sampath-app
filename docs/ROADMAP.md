@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.4** · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M1** (M0 gate open: M0.1, M0.5, M0.8; see D-010) · Next task: **M1.5** · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -186,7 +186,7 @@ Branch: `m1-design-system`. Module goal: every shared UI piece from the designs 
 - **Acceptance:** works with TalkBack labels in Tamil and English.
 - **Done when:** `pnpm --filter mobile test ui` → all pass.
 
-#### [ ] M1.4 Product card (ItemCard) `[pilot]`
+#### [x] M1.4 Product card (ItemCard) `[pilot]`
 - **Goal:** The card used on home, listing, search and cart rows.
 - **Files:** + `apps/mobile/src/ui/ItemCard.tsx` + test; adapt `docs/research/impl/apps/mobile/src/components/ProductCard.tsx`.
 - **Depends on:** design "Product card" rules; research `Item` shape (`docs/research/32-api.md`).
