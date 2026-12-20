@@ -5,4 +5,5 @@ export default tseslint.config(
   { ignores: ['**/node_modules/**', '**/dist/**', '**/.expo/**', 'docs/**', 'supabase/**'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  { files: ['**/jest.config.js'], languageOptions: { globals: { module: 'readonly' } } },
 );

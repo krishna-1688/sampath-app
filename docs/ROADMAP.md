@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.5** (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M0** · Next task: **M0.7** (M0.5 waits for Supabase CLI + Docker) (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -123,7 +123,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 - **Acceptance:** `supabase db reset` and `supabase test db` work on an empty schema.
 - **Done when:** `supabase start && supabase test db` → `All tests successful`.
 
-#### [ ] M0.6 Expo app skeleton with a test runner `[pilot]`
+#### [x] M0.6 Expo app skeleton with a test runner `[pilot]` (automated part done; phone check by Krishna pending)
 - **Goal:** `apps/mobile` (Expo Router, TypeScript) opens a hello screen; Jest (`jest-expo` + React Native Testing Library) runs.
 - **Files:** + `apps/mobile/{app.config.ts,eas.json,package.json,tsconfig.json,jest.config.js}`, + `apps/mobile/app/_layout.tsx`, + `apps/mobile/app/index.tsx`, + `apps/mobile/__tests__/index.test.tsx`.
 - **Depends on:** ARCHITECTURE §2, §3, §10 (EAS profiles); D-001 (fill versions in M0.9).
