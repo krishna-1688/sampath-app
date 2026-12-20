@@ -114,3 +114,19 @@ describe('zone_for_pin (M6.2 live line)', () => {
     await expect(zfp(95, 78)).rejects.toMatchObject({ message: expect.stringContaining('bad_pin') });
   });
 });
+
+describe('my_addresses (M7.6)', () => {
+  const mine = (sub: string) => asUser(sub, async () => (await db.query<{ r: { id: string; label: string; zone: string; village: string }[] }>(`select public.my_addresses() r`)).rows[0]!.r);
+  it('returns only the caller\'s addresses, newest first, with zone', async () => {
+    const a = await save(U1, 11.01, 78.0);
+    const b = await save(U1, 11.02, 78.0);
+    const rows = await mine(U1);
+    expect(rows.map((r) => r.id)).toEqual([b.address_id, a.address_id, ...rows.slice(2).map((r) => r.id)].slice(0, rows.length));
+    expect(rows[0]).toMatchObject({ zone: expect.any(String), village: 'Village' });
+    const other = await mine(U2);
+    expect(other.every((r) => !rows.some((x) => x.id === r.id))).toBe(true);
+  });
+  it('signed out gets login_required', async () => {
+    await expect(asUser(null, () => db.query(`select public.my_addresses()`))).rejects.toMatchObject({ message: expect.stringContaining('login_required') });
+  });
+});

@@ -86,3 +86,19 @@ describe('PlacedView', () => {
     expect(props.onHome).toHaveBeenCalled();
   });
 });
+
+describe('usePlaceOrder with a late address', () => {
+  it('place(addressId) uses that address when none was known at render time', async () => {
+    const placeOrder = jest.fn().mockResolvedValue(ok);
+    const { result } = await renderHook(() => usePlaceOrder({ api: { placeOrder } as never, addressId: null, missingRule: 'call', payMode: 'cash' }));
+    await act(async () => { await result.current.place('addr-9'); });
+    expect(placeOrder.mock.calls[0]![0].addressId).toBe('addr-9');
+  });
+  it('without any address it does not call the server', async () => {
+    const placeOrder = jest.fn();
+    const { result } = await renderHook(() => usePlaceOrder({ api: { placeOrder } as never, addressId: null, missingRule: 'call', payMode: 'cash' }));
+    await act(async () => { await result.current.place(); });
+    expect(placeOrder).not.toHaveBeenCalled();
+    expect(result.current.errorCode).toBe('bad_address');
+  });
+});

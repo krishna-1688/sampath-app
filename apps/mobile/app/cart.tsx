@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { View } from 'react-native';
 import { router } from 'expo-router';
-import type { Item } from '@sampath/api';
+import type { Item, SlotOption } from '@sampath/api';
+import { nextSlot, t } from '@sampath/shared';
 import { CartView, type MissingChoice } from '../src/features/cart/CartView';
 import { useQuote } from '../src/features/cart/useQuote';
 import { slotText } from '../src/features/home/SlotHeader';
@@ -10,8 +12,24 @@ import { useLang } from '../src/i18n';
 import { useCart } from '../src/stores/cart';
 import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
+import { getAddressService } from '../src/addressService';
+import { getOrdersService } from '../src/ordersService';
+import { usePlaceOrder } from '../src/features/checkout/usePlaceOrder';
+import { PlacedView } from '../src/features/checkout/PlacedView';
+import { SlotSheet, type SlotChoice } from '../src/features/checkout/SlotSheet';
+import { Sheet } from '../src/ui/Sheet';
+import { AppText } from '../src/ui/Text';
+import { Button } from '../src/ui/Button';
+import type { OrderErrorCode } from '@sampath/api';
 
-// Cart (designs 14, 14b). Placing the order is wired in M7.6.
+const NO_ORDERS = { placeOrder: () => Promise.reject(new Error('no orders service')) };
+const errorText = (lang: 'ta' | 'en', c: OrderErrorCode): string => {
+  const p = t(lang).placed;
+  return ({ unavailable: p.errUnavailable, max_qty: p.errMaxQty, below_min: p.errBelowMin, first_order_call: p.errFirstOrder, no_slot: p.errNoSlot, blocked: p.errBlocked } as Partial<Record<OrderErrorCode, string>>)[c] ?? p.errUnknown;
+};
+
+// Cart (designs 14, 14b) and placing the order (M7.6). Payment is taken at the door, so the order is sent as 'cash'
+// and the rider records the real UPI/cash split (OQ-33).
 export default function CartScreen() {
   const lang = useLang();
   const session = useSession();
@@ -20,6 +38,28 @@ export default function CartScreen() {
   const [missing, setMissing] = useState<MissingChoice | null>('call'); // design 14 preselects "Call me"
   const [note, setNote] = useState('');
   const [suggestions, setSuggestions] = useState<Item[]>([]);
+  const [slots, setSlots] = useState<SlotOption[]>([]);
+  const [slotOpen, setSlotOpen] = useState(false);
+  const [slot, setSlot] = useState<SlotChoice | null>(null);
+  const today = useMemo(() => nextSlot(new Date()).date, []);
+  const flow = usePlaceOrder({ api: getOrdersService() ?? NO_ORDERS, addressId: null, missingRule: missing ?? 'call', payMode: 'cash', slot: slot ?? undefined });
+
+  const place = async () => {
+    const addresses = getAddressService();
+    if (!addresses) return;
+    try {
+      const mine = await addresses.mine();
+      if (mine.length === 0) return router.push('/address/pin' as never);
+      await flow.place(mine[0]!.id);
+    } catch {
+      router.push('/address/pin' as never);
+    }
+  };
+  const openSlots = async () => {
+    const o = getOrdersService();
+    if (!o) return;
+    try { setSlots(await o.availableSlots('cart')); setSlotOpen(true); } catch { /* the sheet simply does not open; the server still picks the earliest slot */ }
+  };
 
   useEffect(() => {
     const d = getDiscoveryService();
@@ -38,7 +78,11 @@ export default function CartScreen() {
   });
   const noop = () => {};
 
+  if (flow.order && flow.state === 'done')
+    return <PlacedView lang={lang} order={flow.order} today={today} payMode="cash" missingRule={missing ?? 'call'} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
+
   return (
+    <View style={{ flex: 1 }}>
     <CartView
       quote={quote}
       empty={cart.length === 0}
@@ -55,10 +99,10 @@ export default function CartScreen() {
       onChange={handlers.onChange}
       onRemove={handlers.onRemove}
       onAdd={handlers.onAdd}
-      onPlace={noop /* TODO(M7.6): place_order */}
+      onPlace={() => void place()}
       onLogin={() => router.push(loginTarget('/cart') as never)}
       onRetry={() => void refresh()}
-      onChangeSlot={noop /* TODO(M7.4): slot sheet */}
+      onChangeSlot={() => void openSlots()}
       onAddMore={() => router.push('/' as never)}
       onAddList={() => router.push('/list-photo' as never)}
       onBrowse={() => router.push('/' as never)}
@@ -66,5 +110,16 @@ export default function CartScreen() {
       onOpenSizes={noop}
       onNotify={noop}
     />
+    <SlotSheet visible={slotOpen} lang={lang} today={today} slots={slots} selected={slot} onClose={() => setSlotOpen(false)} onSelect={(c) => { setSlot(c); setSlotOpen(false); }} />
+    <Sheet visible={flow.state === 'moved'} onClose={flow.acceptMove} title={t(lang).placed.movedTitle}>
+      <AppText variant="body">{t(lang).placed.movedBody}</AppText>
+      {flow.order ? <AppText variant="bodyStrong">{flow.order.slot_day} · {flow.order.slot_part === 'morning' ? t(lang).slotSheet.morning : t(lang).slotSheet.evening}</AppText> : null}
+      <Button label={t(lang).placed.ok} onPress={flow.acceptMove} />
+    </Sheet>
+    <Sheet visible={flow.state === 'error' && flow.errorCode !== 'bad_address'} onClose={flow.dismiss} title={t(lang).placed.retry}>
+      <AppText variant="body">{errorText(lang, flow.errorCode ?? 'unknown')}</AppText>
+      <Button label={t(lang).placed.retry} onPress={() => void place()} />
+    </Sheet>
+    </View>
   );
 }

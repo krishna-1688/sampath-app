@@ -14,6 +14,8 @@ export type PinZone =
   | { status: 'ok'; zone: string; km: number; fee: number; min_order: number; free_above: number }
   | { status: 'not_serviceable'; km: number };
 
+export interface SavedAddress { id: string; label: string; village: string; landmark: string; zone: string; km: number; fee: number; min_order: number }
+
 export interface SaveAddressInput { label: string; village: string; landmark: string; lat: number; lng: number; altPhone?: string }
 
 export function addressApi(port: RpcPort) {
@@ -25,6 +27,8 @@ export function addressApi(port: RpcPort) {
     }
   };
   return {
+    /** The signed-in customer's saved addresses, newest first. */
+    mine: () => wrap(() => port.rpc<SavedAddress[]>('my_addresses', {})),
     /** Live zone and fee for a pin; saves nothing. */
     zoneForPin: (lat: number, lng: number) => wrap(() => port.rpc<PinZone>('zone_for_pin', { p_lat: lat, p_lng: lng })),
     /** Distance, zone and fee are decided by the server from the pin: the phone sends none of them. */

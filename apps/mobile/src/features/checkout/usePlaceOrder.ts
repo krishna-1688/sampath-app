@@ -6,7 +6,7 @@ type State = 'idle' | 'sending' | 'moved' | 'done' | 'error';
 
 export interface PlaceOrderDeps {
   api: { placeOrder: (i: PlaceOrderInput) => Promise<PlacedOrder> };
-  addressId: string;
+  addressId: string | null;
   missingRule: PlaceOrderInput['missingRule'];
   payMode: PlaceOrderInput['payMode'];
   slot?: PlaceOrderInput['slot'];
@@ -23,15 +23,17 @@ export function usePlaceOrder(d: PlaceOrderDeps) {
   const busy = useRef(false);
   const key = useRef<string | null>(null);
 
-  const place = useCallback(async () => {
+  const place = useCallback(async (addressOverride?: string) => {
     if (busy.current) return;
+    const addressId = addressOverride ?? d.addressId;
+    if (!addressId) { setErrorCode('bad_address'); setState('error'); return; }
     busy.current = true;
     setState('sending');
     setErrorCode(null);
     key.current ??= newIdempotencyKey();
     try {
       const cart = useCart.getState().cart;
-      const placed = await d.api.placeOrder({ addressId: d.addressId, cart, missingRule: d.missingRule, payMode: d.payMode, slot: d.slot, key: key.current });
+      const placed = await d.api.placeOrder({ addressId, cart, missingRule: d.missingRule, payMode: d.payMode, slot: d.slot, key: key.current });
       useCart.getState().clear(); // the order exists now
       key.current = null;
       setOrder(placed);
@@ -47,5 +49,6 @@ export function usePlaceOrder(d: PlaceOrderDeps) {
   }, [d.api, d.addressId, d.missingRule, d.payMode, d.slot]);
 
   const acceptMove = useCallback(() => setState('done'), []);
-  return { place, state, order, errorCode, acceptMove };
+  const dismiss = useCallback(() => setState('idle'), []);
+  return { place, state, order, errorCode, acceptMove, dismiss };
 }

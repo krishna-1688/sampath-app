@@ -579,7 +579,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 - **Acceptance:** this is the module's "done when" from the old roadmap.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M7.6 Checkout wiring and Order placed (design 16) `[pilot]`
+#### [x] M7.6 Checkout wiring and Order placed (design 16) `[pilot]`
 - **Goal:** Place order calls the RPC, handles `moved_from` with a confirm, then shows the placed screen in Tamil and English.
 - **Files:** + `packages/api/src/orders.ts` + test, + `apps/mobile/app/(customer)/order/placed.tsx` + test.
 - **Depends on:** design 16 (order number, slot in both languages, to pay, address, missing rule, "you can add items, change or cancel until we start picking").
