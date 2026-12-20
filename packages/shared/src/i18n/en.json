@@ -32,5 +32,27 @@
     "price_high": "Price ↓",
     "discount": "Discount",
     "new": "New"
+  },
+  "admin": {
+    "signedInAs": "Signed in as",
+    "roles": {
+      "owner": "Owner",
+      "picker": "Picker",
+      "billing": "Billing"
+    },
+    "menu": {
+      "board": "Today board",
+      "phoneOrder": "New phone order",
+      "lists": "Lists to bill",
+      "picking": "Picking",
+      "products": "Products",
+      "suppliers": "Suppliers",
+      "slots": "Slots",
+      "zones": "Zones and fees",
+      "customers": "Customers",
+      "riders": "Riders and cash",
+      "banners": "Banners and kits",
+      "reports": "Reports"
+    }
   }
 }

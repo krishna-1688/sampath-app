@@ -44,3 +44,6 @@ it is only what Claude may build **behind the question** (for example a placehol
 - OQ-19 → D-004 · 2026-12-20 · Home banners and kits live in `home_sections`; no separate `banners` table.
 - OQ-03 → D-008 · 2026-12-20 · Browse first; log in with phone OTP at checkout (or when ordering a list, asking the shop, or opening Orders).
 - OQ-09 → D-007 · 2026-12-20 · No longer needed: the app prints no bill, so GSTIN is the billing software's job.
+
+## Added 2026-12-20
+| OQ-21 | **Which admin menu items may picker and billing staff see?** | Docs only say the owner alone changes prices, zones, roles, suppliers and settles cash. The 12-item menu has no role list. | M1.7, M3, M9 | Provisional in `Shell.tsx`: owner-only = Suppliers, Zones and fees, Riders and cash, Banners and kits, Reports. Tamil menu labels are also unchecked by a Tamil reader. |
