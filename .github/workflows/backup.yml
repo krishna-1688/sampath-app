@@ -1,0 +1,43 @@
+# Nightly backup of the production Supabase database + keep-alive.
+# Note: pg_dump must be the same major version as the server or newer. If the dump step fails with
+# "server version mismatch", install the matching client from the PostgreSQL apt repo (PGDG).
+# Secrets needed (GitHub repo settings > Secrets and variables > Actions):
+#   PROD_DB_URL        Postgres connection string (Supabase > Project settings > Database > Session pooler URI)
+#   BACKUP_REPO        owner/name of a separate PRIVATE repo for dumps, e.g. krishna/sampath-backups
+#   BACKUP_REPO_TOKEN  fine-grained token with Contents: read/write on BACKUP_REPO only
+name: nightly-backup
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 21:00 UTC = 02:30 IST
+  workflow_dispatch: {}
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install Postgres client
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y postgresql-client
+      - name: Keep-alive query
+        run: psql "${{ secrets.PROD_DB_URL }}" -c "select now();"
+      - name: Dump database
+        run: |
+          mkdir -p out
+          STAMP=$(date -u +%Y-%m-%d)
+          pg_dump "${{ secrets.PROD_DB_URL }}" --no-owner --no-privileges -Fc -f "out/prod-$STAMP.dump"
+          ls -lh out
+      - name: Push to backup repo, keep last 30
+        env:
+          TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+          REPO: ${{ secrets.BACKUP_REPO }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" backups
+          cp out/*.dump backups/
+          cd backups
+          ls -1 prod-*.dump | sort | head -n -30 | xargs -r git rm -q
+          git config user.name "backup-bot"
+          git config user.email "backup-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "backup $(date -u +%F)" || echo "nothing to commit"
+          git push

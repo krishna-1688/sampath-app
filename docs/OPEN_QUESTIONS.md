@@ -1,0 +1,46 @@
+# OPEN QUESTIONS
+
+Things the sources do not settle, or where they disagree. **Claude Code must not guess an answer to any of these.**
+When a task depends on an open question, stop at that point, quote the question, and ask Krishna.
+When Krishna answers: add a `docs/DECISIONS.md` entry, mark the question `ANSWERED → D-NNN` here (never delete it), then go on.
+
+Sources compared (17 Dec 2026):
+- **Spec**: MVP spec page, https://claude.ai/artifact/7hieMxfK3o4ukNUWYU1iWu
+- **Designs**: screen designs, https://claude.ai/artifact/QczoC2tL3Ah4F4BrW5ihYk (25 customer, 4 rider, 5 shop tablet screens)
+- **Kit**: `CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`
+- **Research**: `docs/research/` (quick-commerce study, proposed D-002…D-006, tested SQL and TypeScript in `docs/research/impl/`)
+
+"Blocks" lists the roadmap tasks that cannot finish until the question is answered. Where a "Safe default" is given,
+it is only what Claude may build **behind the question** (for example a placeholder value in seed data); it is not a decision.
+
+| ID | Question | Why it is open | Blocks | Safe default until answered |
+|---|---|---|---|---|
+| OQ-01 | ~~ANSWERED → D-007~~ **Billing: does the app make its own bills, or are bills made in the shop's billing software?** | Spec: the app makes its own bill (series like SD-0001) from picked quantities, prints it, lowers stock. Designs ("Before these go to a developer" note, Picking A3, Bill a list A2, product form "Billing software code"): "Bills come from your billing software"; for a list photo the app keeps only bill number, total and staff note. | M9.5, M9.6, M10.2 (Done picking), M11.4, M11.5, M8.6 | Build picking and statuses; stop before any bill number or bill total logic. |
+| OQ-02 | ~~ANSWERED → D-007~~ **List orders: item lines or total only?** Follows from OQ-01. Spec: staff search and add each product line, customer can edit lines before approving. Designs: staff type bill no., amount, number of items, note; customer sees only the total. | Two different `price_list_order` / `approve_list_order` shapes. | M11.4, M11.5 | None. |
+| OQ-03 | ~~ANSWERED → D-008~~ **Login first, or browse first and log in at checkout?** | Designs number Language → Phone → OTP → Pin → Address before Home (login first). Research (50-plan §1, 30-architecture) proposes browse without login, login only at checkout. | M3.5, M5.1 | Build screens so the order can change; route guard in one file. |
+| OQ-04 | ~~ANSWERED → D-002…D-006~~ **Accept research decisions D-002…D-006?** (Postgres search; rules + co-purchase recs; server-driven home feed; `cart_quote` is the only pricing; ports and adapters with PGlite in tests) | Written as proposals in `docs/research/60-decisions-proposed.md`; not yet in DECISIONS. Most module plans below assume yes. | M0.4, M2.6, M5.1, M5.3a, M5.6, M7.1, M7.5a | Plan as if accepted, but do not copy research code into the repo until answered. |
+| OQ-05 | **Zone values.** Seed has A ≤3 km min ₹300 fee ₹10 free ≥₹500 (matches the designs); B ≤6 km ₹400/₹25/₹800; C ≤10 km ₹500/₹40/₹1,200. | Only zone A appears in the designs. B and C come from research seed data. | M2.5 (prod seed), M14.4 | Use the seed values in local/staging only. |
+| OQ-06 | **Slot capacities and closed days.** Designs show morning 25, evening 30. Spec mentions lower caps on Monday and Friday and closed/holiday days, with no numbers. | No numbers for Mon/Fri caps or which days are closed. | M7.3 | 25/30 every day, nothing closed, in local seed only. |
+| OQ-07 | **Scan-to-check picking in the pilot?** | Spec: scan barcode, red on mismatch; also says "if it slips, drop scan-to-check to v1.1". Designs (A3) show tick / out of stock only, no scanning. Kit M5.1 has scanning. | M10.4 | Build tick-only (designs) first; scanning task stays unchecked. |
+| OQ-08 | **UPI at the door: one static shop QR image, or a QR with the amount filled in?** And the shop's UPI ID (VPA). | Designs R3 show a QR with "₹752 … Order #1042". Needs a VPA and payee name; not in any source. | M12.4 | Placeholder QR from a test VPA string in dev only. |
+| OQ-09 | ~~ANSWERED → D-007~~ **Is the shop GST-registered? What goes on the bill header?** | Spec: put GSTIN and tax lines if registered, check with the auditor. Design bill shows "GSTIN ———". | M9.6 | Leave GSTIN line empty. |
+| OQ-10 | **Pilot scope for 3 Jan.** | Spec build plan lists what must be ready by 3 Jan (browse, search, cart, pin, place_order, list upload, admin board, products, lists to price, phone orders, picking, billing, rider run and cash, Tamil pass). Rate, notify-me, monthly-list reminder, CSV import, reports, kits are MVP features but not in that list. Roadmap tags these `[pilot+]` (can follow by EAS Update during the pilot). Confirm. | Order of modules M8–M13 | Follow the `[pilot]` / `[pilot+]` tags. |
+| OQ-11 | **Web link for Pongal orders** (spec decision 5: "same code also runs as a web link"). | Not in the kit roadmap. Needs Expo web export and hosting. | M14.6 | Not built. |
+| OQ-12 | **List orders "trust limit".** Design shows "Skip my approval if the total is under ₹3,000". Is ₹3,000 a fixed rule, a default the customer can change, or one of several choices? | Spec says "under their limit" with no number. | M11.3 | ₹3,000 as a placeholder constant in one place. |
+| OQ-13 | **Notify me (sold-out items): push only, or SMS too? Who triggers it?** | Spec and designs show "Notify me"; no table or channel is defined. | M5.4b, M13.4 | Store the request; send nothing. |
+| OQ-14 | **GitHub repository** name, owner, and whether CI may open pull requests (`gh` installed and logged in on Krishna's machine?). | Needed for "commit and push every session". | M0.2 | Commit locally; push once the remote exists. |
+| OQ-15 | **Customer can choose a swap during picking** (design 17: "Take a similar one / Remove it" buttons while the picker waits). Does the picker wait for the tap, or follow the order's missing-item rule after N minutes? | Designs show the buttons; no timeout is given. | M10.3 | Picker follows the order's rule; customer tap overrides if it arrives first. |
+| OQ-16 | **Rider "loaded" tick and status `out`**: per crate (spec) or one "All crates loaded" button (design R1)? | Both appear. | M12.2 | Per-order tick plus an "all loaded" shortcut. |
+| OQ-17 | **Customer-facing status names.** Spec: Placed, Packing, Packed, Billed, Out, Delivered. Designs: Order placed, Picking, Packed and billed (one step), Out for delivery, Delivered. | Changes the timeline and i18n keys. | M8.3 | Show the design's 5 steps; DB keeps all statuses. |
+| OQ-18 | **Fonts.** Kit says "e.g. Noto Sans Tamil + Inter"; designs and spec use Catamaran (titles, prices) + Hind Madurai (body). | Kit gave an example only. Confirm the design fonts. | M1.2 | Use the design fonts. |
+| OQ-19 | ~~ANSWERED → D-004~~ **Banners**: separate `banners` table (spec, kit §5) or `home_sections` (research D-004)? | Depends on OQ-04. | M2.2, M5.6 | Do not create `banners` until answered. |
+| OQ-20 | **Rider location for the shop during a run.** Spec rider section suggests it for the MVP; kit ROADMAP lists it under Later. | Sources disagree. | none (kept in Later) | Not built. |
+
+## Answered
+(Rows stay in the table above, marked ANSWERED. One line each here: `OQ-NN → D-NNN · date · one line`.)
+- OQ-01 → D-007 · 2026-12-20 · Bills are made only in the billing software; the app shows prices as an estimate and the final amount is the billing software's.
+- OQ-02 → D-007 · 2026-12-20 · Follows from OQ-01: list orders are billed in the software; the app keeps bill number, amount, item count and note (as the designs show). Krishna can overrule.
+- OQ-04 → D-002…D-006 · 2026-12-20 · Krishna asked Claude to decide; all five research proposals accepted.
+- OQ-19 → D-004 · 2026-12-20 · Home banners and kits live in `home_sections`; no separate `banners` table.
+- OQ-03 → D-008 · 2026-12-20 · Browse first; log in with phone OTP at checkout (or when ordering a list, asking the shop, or opening Orders).
+- OQ-09 → D-007 · 2026-12-20 · No longer needed: the app prints no bill, so GSTIN is the billing software's job.

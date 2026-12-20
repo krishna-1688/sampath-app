@@ -1,0 +1,21 @@
+// Loads the real migrations and seed into an in-process Postgres (PGlite) for tests and the browser demo.
+// Order matters: the stub stands in for Supabase's auth schema and roles; it is never applied to Supabase.
+export const DEMO_SQL_FILES = [
+  'test-support/supabase_stub.sql',
+  'migrations/0001_init.sql',
+  'migrations/0002_discovery.sql',
+  'seed_discovery.sql',
+] as const;
+
+interface ExecLike { exec(sql: string): Promise<unknown> }
+
+/** readFile gets a path from DEMO_SQL_FILES (relative to supabase/) and returns its text. */
+export async function loadDemoDatabase(db: ExecLike, readFile: (path: string) => Promise<string>, onStep?: (path: string) => void) {
+  for (const f of DEMO_SQL_FILES) {
+    onStep?.(f);
+    let sql = await readFile(f);
+    // gen_random_uuid() is built into Postgres 13+, so the demo skips the pgcrypto extension (saves 1.1 MB in the browser).
+    sql = sql.replace(/create extension if not exists pgcrypto;/gi, '');
+    await db.exec(sql);
+  }
+}

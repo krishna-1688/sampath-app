@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "skipLibCheck": true,
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@sampath/shared": ["packages/shared/src/index.ts"],
+      "@sampath/api": ["packages/api/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "apps/demo-web/src"]
+}

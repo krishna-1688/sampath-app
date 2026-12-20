@@ -1,0 +1,22 @@
+begin;
+select plan(10);
+-- RLS: who can see and change what
+set local role anon;
+select is((select count(*) from search_log)::int, 0, 'anon cannot read the search log');
+select throws_ok($$ insert into promotions (kind,title_ta,title_en,params) values ('category_percent','x','x','{}') $$, '42501', null, 'anon cannot create promotions');
+select throws_ok($$ select public.request_product('karupatti') $$, '42501', null, 'anon cannot file product requests (login first)');
+reset role;
+select set_config('request.jwt.claims', json_build_object('sub', (select id from profiles order by phone limit 1), 'role','authenticated')::text, true);
+set local role authenticated;
+select lives_ok($$ select public.request_product('karupatti') $$, 'customer can ask the shop for a missing product');
+select is((select count(*) from product_requests)::int, 1, 'customer sees only their own request');
+with x as (update promotions set active=false returning 1) select is((select count(*) from x)::int, 0, 'customer cannot change promotions (RLS hides them from update)');
+select ok(not exists (select 1 from jsonb_array_elements(public.home_feed()) x where jsonb_array_length(x->'items')=0 and x->>'kind' <> 'list_photo_cta'), 'home feed hides empty sections');
+select ok(not exists (select 1 from jsonb_array_elements(public.home_feed('A')) x where x->>'title_en'='For Perambalur town'), 'zone-targeted section hidden in zone A');
+select ok(exists (select 1 from jsonb_array_elements(public.home_feed('C')) x where x->>'title_en'='For Perambalur town'), 'zone-targeted section shown in zone C');
+reset role;
+update home_sections set ends_at = now() - interval '1 minute' where kind='offers_rail';
+set local role authenticated;
+select ok(not exists (select 1 from jsonb_array_elements(public.home_feed()) x where x->>'kind'='offers_rail'), 'expired section disappears without an app update');
+select * from finish();
+rollback;

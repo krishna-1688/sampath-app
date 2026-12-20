@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampath app demo</title>
+<meta name="claude:search" content="A clickable phone mock-up of a Tamil and English grocery delivery app for a village supermarket, running its real Postgres search, recommendation and cart-pricing SQL in the browser. You search in Tanglish or Tamil, browse categories, open products, fill a cart and see delivery fees, promotions and slots worked out live. A side panel shows which SQL functions ran, how long they took and how search scored each result. Like a quick-commerce grocery app prototype.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;800&family=Hind+Madurai:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5b41a,#1c0b09);--ink:light-dark(#2a0c08,#fbe9d0);--ph:light-dark(#fff,#120807);--pink:light-dark(#fff7ea,#241210);--line:light-dark(#efe2cf,#3a221d);--mar:#7a1424;--mar2:light-dark(#7a1424,#f08a7a);--acc:#d7263d;--mute:light-dark(#6d5547,#c7ab95);--ok:#1d7a46;--pan:light-dark(#5c0f1b,#2b0f0d);--panink:#fde9d4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Madurai","Noto Sans Tamil",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Baloo Thambi 2","Hind Madurai",system-ui,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px) 0;max-width:1240px;margin:auto}
+.band h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+.band p{max-width:68ch;margin:.6em 0 0;font-size:17px}
+main{max-width:1240px;margin:auto;padding:24px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--ph);border-radius:34px;border:10px solid #2a0c08;height:min(780px,calc(100dvh - 40px));min-height:560px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 0 -12px rgba(42,12,8,.25);position:relative}
+.top{background:var(--mar);color:#fff;padding:12px 14px 10px}
+.top .r{display:flex;align-items:center;gap:8px}
+.top h2{font-size:24px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .pill{font-size:13px;border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:6px 10px;min-height:36px}
+#slot{font-size:14px;margin:4px 0 8px;color:#ffe3a6}
+.sbtn[hidden]{display:none}.sbtn{display:flex;width:100%;background:#fff;color:#6d5547;border-radius:12px;padding:10px 12px;min-height:44px;align-items:center;font-size:15px}
+#backb{font-size:24px;width:36px;height:36px}
+#scr{flex:1;overflow:auto;padding:12px 12px 20px;overscroll-behavior:contain}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--ph)}
+nav button{padding:10px 4px;min-height:52px;font-size:14px;color:var(--mute);position:relative}
+nav button.on{color:var(--mar2);font-weight:600}
+#cartn{position:absolute;top:4px;margin-left:4px;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 6px}
+#cartn:empty{display:none}
+#boot{margin:auto;padding:40px 20px;text-align:center;color:var(--mute)}
+.tile{--h:40;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;background:light-dark(hsl(var(--h) 80% 84%),hsl(var(--h) 38% 22%));color:light-dark(hsl(var(--h) 60% 22%),hsl(var(--h) 80% 85%));font:800 28px/1 "Baloo Thambi 2",sans-serif}
+.tile.big{font-size:84px;width:min(220px,60%);margin:4px auto 12px}
+.sec{margin:18px 0 6px}.sec h3{font-size:20px;margin-bottom:8px}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:128px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.rail>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;background:var(--ph)}
+.card.dim{opacity:.55}
+.open{display:flex;flex-direction:column;text-align:start;gap:2px;position:relative}
+.off{position:absolute;top:4px;left:4px;background:var(--acc);color:#fff;font:600 12px/1 "Hind Madurai",sans-serif;padding:4px 6px;border-radius:6px;font-style:normal}
+.nm{font-weight:600;font-size:14px;line-height:1.25;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.sz{font-size:13px;color:var(--mute)}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:auto;flex-wrap:wrap}
+.pr{font-weight:600;font-size:15px;display:flex;flex-direction:column;line-height:1.15}
+.pr s{font-weight:400;font-size:13px;color:var(--mute)}
+.add{border:1.5px solid var(--mar2);color:var(--mar2);border-radius:10px;padding:6px 12px;min-height:38px;font-weight:600;font-size:14px}
+.step{display:inline-flex;align-items:center;background:var(--mar);color:#fff;border-radius:10px;min-height:38px}
+.step button{width:32px;height:38px;font-size:20px}.step b{min-width:18px;text-align:center}
+.oos{font-size:13px;color:var(--acc)}
+.banners{display:grid;grid-auto-flow:column;grid-auto-columns:86%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}
+.banner{scroll-snap-align:start;border-radius:16px;min-height:120px;padding:16px;text-align:start;display:flex;flex-direction:column;justify-content:space-between;color:#fff;font:800 24px/1.1 "Baloo Thambi 2",sans-serif}
+.banner small{font:400 13px "Hind Madurai",sans-serif;opacity:.9}
+.b0{background:linear-gradient(135deg,#b3261e,#7a1424)}.b1{background:linear-gradient(135deg,#d98a00,#a35400)}.b2{background:linear-gradient(135deg,#1d6b53,#0f4a39)}
+.cta{display:block;width:100%;text-align:start;margin-top:14px;border:2px dashed var(--mar2);border-radius:14px;padding:12px 14px;background:var(--pink)}
+.cta b{display:block;font-size:17px;color:var(--mar2)}.cta span{font-size:14px;color:var(--mute)}
+.cats,.catlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cats button,.catlist button{display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.2;text-align:center}
+.cats .tile,.catlist .tile{font-size:24px}
+.sbox{position:relative}
+.sbox input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--pink);color:var(--ink);min-height:48px}
+.sugg{position:absolute;left:0;right:0;top:52px;z-index:5;background:var(--ph);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden}
+.sugg button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:start;padding:10px 14px;min-height:44px;border-bottom:1px solid var(--line)}
+.sugg small{color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:38px;font-size:14px;background:var(--pink)}
+.chip.on{background:var(--mar);border-color:var(--mar);color:#fff}
+.hint{color:var(--mute);font-size:14px;margin:10px 0}
+.empty{text-align:center;padding:36px 12px}.empty b{font-size:20px;display:block}
+.primary{background:var(--mar);color:#fff;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:600;margin-top:10px}
+.primary[disabled]{opacity:.45;cursor:not-allowed}.primary.wide{width:100%}
+.pdp{text-align:center}.pdp h2{font-size:26px}.sub{color:var(--mute);margin:4px 0 12px;font-size:14px}
+.sizes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.size{border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;min-width:84px;display:flex;flex-direction:column;font-size:14px;position:relative}
+.size.on{border-color:var(--mar2);background:var(--pink)}.size.na{opacity:.45}
+.size i{font-style:normal;color:var(--acc);font-size:12px}
+.buy.big{justify-content:space-between;margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:14px;text-align:start}
+.bar{background:var(--pink);border-radius:12px;padding:10px 12px;position:relative;overflow:hidden}
+.bar p{margin:0;position:relative;font-size:15px}
+.bar i{position:absolute;left:0;bottom:0;height:4px;background:var(--ok)}
+.lines{list-style:none;margin:12px 0;padding:0}
+.lines li{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.lines li.dim{opacity:.6}.lines .tile{font-size:18px;border-radius:8px}
+.ln{display:flex;flex-direction:column;line-height:1.2}.ln small{color:var(--mute);font-size:13px}.ln em{color:var(--acc);font-style:normal}
+.lt{font-weight:600;min-width:52px;text-align:end}
+.nudge{margin:6px 0;padding:8px 12px;border-radius:10px;background:var(--pink);border-left:4px solid var(--acc);font-size:14px}
+.nudge.ok{border-color:var(--ok)}
+.bill{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:12px}
+.row{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.row.save span:last-child{color:var(--ok)}.row.tot{font-weight:600;font-size:17px;border-top:1px dashed var(--line);margin-top:6px;padding-top:8px}
+.slot{font-size:14px;color:var(--mute);margin:8px 0 0}.warn{color:var(--acc);font-size:14px;margin:6px 0 0}
+#toast{position:absolute;left:16px;right:16px;bottom:70px;background:#2a0c08;color:#fff;border-radius:12px;padding:12px 14px;font-size:14px}
+.side{background:var(--pan);color:var(--panink);border-radius:22px;padding:clamp(18px,3vw,28px)}
+.side h2{font-size:28px;margin-bottom:8px}
+.side h4{font-size:18px;margin:16px 0 6px;color:#ffc24d}
+.side p{margin:0 0 6px}
+.side .small{font-size:14px;opacity:.85}
+#ready{font-size:14px;color:#ffc24d;margin-bottom:10px}
+.log{list-style:none;padding:0;margin:0;font-size:14px}
+.log li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(253,233,212,.15)}
+.log code{font-size:14px;overflow-wrap:anywhere}
+.scores{list-style:none;padding:0;margin:0}
+.scores li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;padding:3px 0}
+.scores span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scores i{height:12px;background:#ffc24d;border-radius:3px}
+.scores b{text-align:end;font-weight:600}
+.facts{max-width:1240px;margin:auto;padding:8px max(5vw,16px) 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.facts div{background:var(--ph);border-radius:18px;padding:18px}
+.facts h3{font-size:22px;margin-bottom:6px;color:var(--mar2)}
+.facts ul{margin:0;padding-left:1.1em}
+.facts li{margin:4px 0}
+footer{max-width:1240px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:14px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Sampath Super Market app, working demo</h1>
+  <p>Tap through search, categories, products and the cart. Every screen runs the project's real Postgres functions inside this page, so search, suggestions, prices and delivery fees are worked out live, not mocked.</p>
+</header>
+<main>
+  <div class="phone">
+    <div class="top">
+      <div class="r"><button id="backb" data-act="back" aria-label="Back" hidden>‹</button><h2 id="ttl">Sampath</h2>
+        <button class="pill" id="zone" data-act="zone" title="Change delivery zone">Zone A</button><button class="pill" id="lang" data-act="lang" aria-label="Switch language">EN</button></div>
+      <p id="slot">&nbsp;</p>
+      <button class="sbtn" id="sbtn" data-act="search">⌕&nbsp; பால், அரிசி, maggi… / Search</button>
+    </div>
+    <div id="scr"><p id="boot">Starting…</p></div>
+    <nav>
+      <button data-act="go" data-s="home">முகப்பு<br>Home</button>
+      <button data-act="go" data-s="search">தேடல்<br>Search</button>
+      <button data-act="go" data-s="cats">வகைகள்<br>Categories</button>
+      <button data-act="go" data-s="cart">கூடை<span id="cartn"></span><br>Cart</button>
+    </nav>
+    <div id="toast" role="status" hidden></div>
+  </div>
+  <aside class="side">
+    <h2>Under the hood</h2>
+    <p id="ready">Loading the database (about 13 MB the first time)…</p>
+    <div id="how"></div>
+  </aside>
+</main>
+<section class="facts">
+  <div><h3>Borrowed from the big apps</h3><ul><li>Results while you type, typo fixes, “Showing results for”</li><li>Similar items and “often bought together”</li><li>A free-delivery bar with items that close the gap</li><li>A home screen the shop changes without an app update</li></ul></div>
+  <div><h3>Tuned for Siruvachur</h3><ul><li>Tamil first; finds paal, nallenai, thuvaram</li><li>Two slots a day, not 10 minutes; fee by distance zone</li><li>Photo of a handwritten list as an order</li><li>“Ask the shop” turns a missing item into a stock request</li></ul></div>
+  <div><h3>How it is built</h3><ul><li>Postgres functions with row-level security, 39 pgTAP tests</li><li>Typed API with Supabase and PGlite adapters, 22 Vitest tests</li><li>This page: the same SQL in PGlite (Postgres in WebAssembly)</li></ul></div>
+</section>
+<footer>Sample catalogue, illustrative prices and synthetic past orders. Nothing you do here is sent anywhere.</footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

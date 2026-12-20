@@ -1,0 +1,67 @@
+# DECISIONS
+
+Newest at the bottom. Never delete an entry; if reversed, add a new entry that says so.
+
+Format:
+```
+## D-NNN · YYYY-MM-DD · Title
+What: …
+Why: …
+Affects: spec sections / ROADMAP tasks / files
+```
+
+---
+
+## D-000 · 2026-12-13 · Starting decisions
+What:
+- App-first launch, no WhatsApp catalogue. Ordering: cart, photo of list, or call the shop (staff enter phone orders).
+- Fully standalone: own catalogue, variants (sizes), prices, stock, suppliers and bills. No Bpartner integration for now.
+- Products have sizes (variants) and at least 2 photos.
+- Suppliers stored per product; "supplier delayed" marks their items sold out in one tap.
+- Stack: Expo React Native (customer + rider in one app by role), Vite React admin on Cloudflare Pages, Supabase (free plan, Mumbai), product photos on Cloudflare R2, list photos on Supabase Storage.
+- Two slots: order before 1 PM → 4–7 PM same day; after → 10 AM–1 PM next day. List orders cut off at 11 AM.
+- Payment at the door (UPI QR or cash) in v1; prepaid later.
+- Nightly pg_dump backup via GitHub Actions; also keeps the free project from pausing.
+Why: decided with Krishna on 12–13 Dec 2026; see the spec page.
+Affects: everything.
+
+## D-001 · YYYY-MM-DD · Versions pinned
+What: Expo SDK __, React Native __, React __, Supabase CLI __, Node __, pnpm __.
+Why: recorded at scaffold time (ROADMAP task M0.9; was M0.5 in the old roadmap).
+Affects: package.json files.
+
+## D-002…D-006 · 2026-12-20 · Research decisions accepted
+Krishna asked Claude to decide ("do what is best for our position"). Claude accepted the five proposals in `docs/research/60-decisions-proposed.md`, because they were built and tested against this app's own SQL (39 database and 22 TypeScript tests passing, search about 0.1 s at 2,000 products) and add no new service or bill:
+- **D-002** Search runs in Postgres (pg_trgm + Tamil/Tanglish synonyms), not OpenSearch or Algolia. Revisit above ~10,000 products or if p95 search passes 300 ms.
+- **D-003** Recommendations are owner rules plus co-purchase counts (refreshed nightly), no ML. Revisit after six months of orders.
+- **D-004** The server lays out the home screen (`home_feed` with sections, zones and date windows). Banners and kits are `home_sections`; there is no separate `banners` table (answers OQ-19).
+- **D-005** The phone never prices a cart. `cart_quote` is the only place prices, offers, fees and the free-delivery gap are worked out, and `place_order` uses the same code. With D-007 these are the estimate; the bill amount is final.
+- **D-006** Ports and adapters: screens call `@sampath/api` through an `RpcPort`; Supabase in the app, PGlite in tests, so the real SQL is tested without Docker.
+Affects: OQ-04, OQ-19; ROADMAP M0.4, M2.1, M2.6, M5.1, M5.6, M7.1.
+
+## D-007 · 2026-12-20 · Bills come from the billing software only
+What:
+- The shop's billing software makes every bill. The app makes no bill numbers and prints no bills.
+- The app shows prices (catalogue, cart, `cart_quote`, `place_order`) as an **estimate**. The **final amount is the one the billing software gives**; staff type its bill number and amount on the tablet (`record_bill`), and that amount is what the customer sees and the rider collects.
+- List-photo orders: staff bill the list in the software and enter bill number, amount, number of items and a note (`price_list_order`). The app keeps no item lines for lists; the customer approves the total (design A2, 22).
+- Picking still happens in the app and still lowers the app's stock (`record_pick`); "Done picking" sets `packed`, then the order waits for the bill.
+- Replaces the spec's "the app makes its own delivery bill (SD-0001)", ARCHITECTURE §6 `bill_order`, and the spec edge case "charge the lower of order price and bill price".
+Why: Krishna, 20 Dec 2026, answering OQ-01 ("billing will be in software only … final bill amount is what the billing software tells"). Matches the screen designs.
+Affects: OQ-01, OQ-02, OQ-09; ROADMAP M4.4, M8.4, M8.6, M9.5 (now `record_bill`), M9.6 (removed), M10.2, M11.4, M11.5, M11.6; ARCHITECTURE §6 and §8 (update the `bill_order` row and the cart-order flow when M9.5 starts).
+
+## D-008 · 2026-12-20 · Browse first, log in at checkout
+What:
+- After the language screen, customers land on Home signed out and can browse, search, see prices and fill a cart without a phone number.
+- Phone + OTP login (designs 2–3) opens only when needed: Place order, Send a list photo, Ask the shop, Notify me, Orders and Account. After login the customer returns to the same screen with the cart unchanged; the address (designs 4–5) is asked next if there is none.
+- Riders and staff still log in first.
+- Changes the screen order in the designs (1 → 2 → 3 → 4 → 5 → 7 becomes 1 → 7, with 2–5 at checkout). The screens themselves do not change.
+Why: Krishna, 20 Dec 2026, answering OQ-03 ("okay proceed" to: browse first like Blinkit and Zepto, so new village customers see products and prices before being asked for anything; phone number and address are still taken before every order). Matches research 50-plan §1.
+Affects: OQ-03; ROADMAP M3.5, M5.1, M7.1, M7.2; RLS: catalogue, search, home feed and `cart_quote` must stay readable by `anon` (already so in the research SQL).
+
+## D-009 · 2026-12-20 · Two small billing limits
+What:
+- **Bill vs estimate:** the tablet flags a billed order when the bill amount differs from the app's estimate by more than ₹50 or 10% of the estimate, whichever is larger. It is only a flag for a second look; the bill amount is still final (D-007). One named constant.
+- **List bill under the ₹500 list minimum:** allowed, but staff must tick "send anyway" after a warning. The shop knows its customer; a hard block would only make staff call back. The ₹500 rule the customer sees in the app does not change.
+Why: Krishna asked Claude to decide (20 Dec 2026). Chosen for a small shop where a short bill or a few swaps are normal, so only real typing mistakes get flagged.
+Affects: ROADMAP M9.5, M11.4.
+
