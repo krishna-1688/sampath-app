@@ -71,6 +71,7 @@ export function ordersApi(port: RpcPort) {
     /** Replace the lines of an order that is still 'placed'; the server reprices. */
     editOrder: (id: number, cart: Cart) => port.rpc<{ order_id: number; total: number; fee: number }>('edit_order', { p_order_id: id, p_items: toQuoteItems(cart) }),
     cancel: (id: number, reason: string) => port.rpc<string>('set_order_status', { p_order_id: id, p_to: 'cancelled', p_reason: reason }),
+    rateOrder: (id: number, stars: number, tags: string[], comment: string | null) => port.rpc<null>('rate_order', { p_order_id: id, p_stars: stars, p_tags: tags, p_comment: comment }),
     orderDetail: (id: number) => port.rpc<OrderDetail>('order_detail', { p_order_id: id }),
     availableSlots: (kind: 'cart' | 'list' = 'cart') => port.rpc<SlotOption[]>('available_slots', { p_kind: kind }),
   };

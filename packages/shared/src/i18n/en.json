@@ -396,5 +396,34 @@
     "callShop": "Something wrong? Call the shop",
     "error": "Couldn't load the bill.",
     "retry": "Try again"
+  },
+  "ratePage": {
+    "later": "Later",
+    "title": "How was today's order?",
+    "delivered": "Delivered",
+    "stars": {
+      "1": "Poor",
+      "2": "Not good",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "star": "{n} stars",
+    "wentWell": "What went well?",
+    "tag": {
+      "on_time": "On time",
+      "well_packed": "Well packed",
+      "fresh_vegetables": "Fresh vegetables",
+      "polite_rider": "Polite rider",
+      "fair_prices": "Fair prices",
+      "swap_fine": "The swap was fine"
+    },
+    "better": "Anything we should do better?",
+    "optional": "optional",
+    "placeholder": "Tamil or English, whatever is easy",
+    "send": "Send rating",
+    "thanks": "Thank you! We got your rating.",
+    "error": "Couldn't send. Please try again.",
+    "tooLong": "The comment must be within 500 characters."
   }
 }

@@ -641,7 +641,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 - **Acceptance:** The customer always pays exactly the amount the billing software printed.
 - **Done when:** `pnpm --filter mobile test bill` → pass.
 
-#### [ ] M8.7 Rate the order (design 19) `[pilot+]`
+#### [x] M8.7 Rate the order (design 19) `[pilot+]`
 - **Goal:** 1–5 stars, quick tags, optional comment, after delivery.
 - **Files:** + `apps/mobile/app/(customer)/order/rate.tsx` + test; RPC `rate_order` + pgTAP.
 - **Depends on:** design 19; spec 'Rate the order (1 to 5 and a comment)'; M2.2 `ratings`.

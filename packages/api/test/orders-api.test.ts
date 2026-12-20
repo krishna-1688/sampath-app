@@ -98,3 +98,11 @@ describe('editOrder and cancel (M8.4)', () => {
     expect(orderErrorCode(new RpcError('edit_order', 'no_such_order'))).toBe('no_such_order');
   });
 });
+
+describe('rateOrder (M8.7)', () => {
+  it('sends stars, tags and comment', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    await ordersApi(port((n, a) => (calls.push([n, a]), null))).rateOrder(5, 4, ['on_time'], 'Good');
+    expect(calls[0]).toEqual(['rate_order', { p_order_id: 5, p_stars: 4, p_tags: ['on_time'], p_comment: 'Good' }]);
+  });
+});
