@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.7** (M0.5 waits for Supabase CLI + Docker) (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M0** · Next task: **M0.8** (M0.5 waits for Supabase CLI + Docker) (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -131,7 +131,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 - **Acceptance:** dev build opens on Krishna's Android phone.
 - **Done when:** `pnpm --filter mobile test` → 1 passed; `[manual]` phone shows the hello screen.
 
-#### [ ] M0.7 Admin skeleton with a test runner `[pilot]`
+#### [x] M0.7 Admin skeleton with a test runner `[pilot]`
 - **Goal:** `apps/admin` (Vite + React + TanStack Router + Tailwind + shadcn/ui) opens; Vitest + Testing Library (jsdom) runs.
 - **Files:** + `apps/admin/{package.json,vite.config.ts,index.html,tailwind.config.ts}`, + `apps/admin/src/{main.tsx,routes/__root.tsx,routes/index.tsx}`, + `apps/admin/src/routes/index.test.tsx`.
 - **Depends on:** ARCHITECTURE §2, §3.

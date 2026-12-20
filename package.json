@@ -5,6 +5,7 @@
   "packageManager": "pnpm@10.30.3",
   "engines": { "node": ">=24" },
   "scripts": {
+    "dev": "pnpm --filter admin dev",
     "check": "turbo run typecheck lint test",
     "gate:task": "echo \"gate:task is added in M0.8\" && exit 1",
     "gate:module": "echo \"gate:module is added in M0.8\" && exit 1",
