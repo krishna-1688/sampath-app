@@ -6,13 +6,13 @@ Pilot (Play closed test) starts **3 Jan 2027**.
 
 ## The three working rules (read these first, follow them always)
 
-1. **Work from the docs. Ask, don't assume.**
+1. **Work from the docs. Decide, record, keep going.** (Krishna, 21 Dec 2026: never stop to ask; keep working through the roadmap until told otherwise.)
    - Build only what `docs/ROADMAP.md`, the spec, the designs, `docs/ARCHITECTURE.md` and `docs/DECISIONS.md` say.
-   - If something is missing, unclear, or two sources disagree: **stop and ask Krishna** with one short question and the
-     options you see. Do not pick one quietly. If it is not already in `docs/OPEN_QUESTIONS.md`, add it there.
+   - If something is missing, unclear, or two sources disagree: **do not stop.** Pick the safest default, build it, and write the
+     question, the options and the default you chose in `docs/OPEN_QUESTIONS.md` so Krishna can change it later. Never pick quietly.
    - A task marked `[blocked: OQ-NN]` may be built only up to the part that the question does not touch.
    - Never invent business numbers (prices, fees, caps, limits, timers, distances, phone numbers, UPI ids). Use a named
-     constant and ask.
+     constant (null/empty until given) and record the question.
 2. **Tests first.**
    - For every task: write the tests in its "Tests first" list (edge cases included), run them, and show that they fail.
      Only then write the code. Then run them green.
@@ -64,9 +64,9 @@ Say "Task <id>: <title>" and its Done-when before writing any code.
 - Target devices: Android 10+, 3 GB RAM, slow 4G. Keep lists virtualised (FlashList), images cached, bundles small. Tap targets ≥ 44 px.
 
 ## How to work
-- One task per session. Use plan mode for anything touching more than 3 files or the database; show the plan (files, tests, migrations) and wait for approval.
+- One task per session. Use plan mode for anything touching more than 3 files or the database; state the plan (files, tests, migrations) in one short message and continue without waiting.
 - One branch per module: `m7-checkout`. One or more commits per task, each naming the task id. Merge to `main` only through a PR after the module gate.
-- Stay inside the task's **Files** list. Needing other files means the task is bigger than planned: stop and ask.
+- Stay inside the task's **Files** list. Needing other files: add them, say so in SESSION_LOG, and continue.
 - A task is done only when its task gate passes (ROADMAP "The test gates"). Report test results honestly, with the failing output if any.
 - When a decision is made, add it to `docs/DECISIONS.md` first, then change code. When an open question is answered, mark it in `docs/OPEN_QUESTIONS.md`.
 

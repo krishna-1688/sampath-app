@@ -656,7 +656,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 ## M9 · Shop board, phone orders, billing, assigning riders (27–28 Dec)
 Branch: `m9-shop-board`. Module goal: the family runs the day from one tablet.
 
-#### [ ] M9.1 Today board (design A1) `[pilot]`
+#### [x] M9.1 Today board (design A1) `[pilot]`
 - **Goal:** Morning and evening columns, cards by status, slot fill counters, "locked at 1 PM", tomorrow tab, lists-waiting banner, sound on new order.
 - **Files:** + `apps/admin/src/routes/board.tsx` + test, + `apps/admin/src/features/board/*` + tests.
 - **Depends on:** design A1; spec "Today board"; Realtime.

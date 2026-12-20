@@ -25,6 +25,7 @@ export const tags = {
   free: { bg: '#E3F2E8', fg: '#0B6B3A' },
   full: { bg: '#FDE8E8', fg: '#A31D22' },
   swapped: { bg: '#FFF4D1', fg: '#7A5A00' },
+  phone: { bg: '#E8EEF8', fg: '#2C4A7A' },
 } as const;
 
 export const radii = {

@@ -88,6 +88,36 @@
       "empty": "No deliveries on this day.",
       "badAmount": "That amount is not right.",
       "already": "This day is already settled."
+    },
+    "boardPage": {
+      "title": "Today board",
+      "morning": "Morning",
+      "evening": "Evening",
+      "morningTime": "10 AM – 1 PM",
+      "eveningTime": "4 – 7 PM",
+      "locked": "LOCKED AT 1 PM",
+      "booked": "{booked} of {cap} places booked",
+      "tomorrow": "Tomorrow",
+      "today": "Today",
+      "phoneOrder": "Phone order",
+      "col": {
+        "placed": "NEW",
+        "picking": "PICKING",
+        "packed": "PACKED",
+        "billed": "BILLED",
+        "out": "OUT",
+        "delivered": "DELIVERED"
+      },
+      "items": "{n} items",
+      "listsWaiting": "{n} lists waiting for a bill amount.",
+      "billNow": "Bill now",
+      "none": "—",
+      "soundOn": "New order sound",
+      "loadError": "Couldn't load the board.",
+      "retry": "Try again",
+      "more": "+ {n} more",
+      "startPicking": "Start picking",
+      "flagged": "Check the bill amount"
     }
   },
   "language": {

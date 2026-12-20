@@ -1,0 +1,98 @@
+import { BOARD_COLUMNS, badgesFor, colors, eveningLocked, fillPct, groupBoard, rupees, t, tags, type BoardOrder, type Lang } from '@sampath/shared';
+import type { BoardData } from '../features/board/useBoard';
+
+export interface BoardPageProps {
+  lang: Lang;
+  /** The day shown, YYYY-MM-DD (IST). Today and Tomorrow buttons are relative to `now`. */
+  day: string;
+  now: Date;
+  data: BoardData | null;
+  error: boolean;
+  onDay: (day: string) => void;
+  onRetry: () => void;
+  onBillLists: () => void;
+}
+
+const SHOWN = 3;
+const istDay = (d: Date, plus = 0) => new Date(d.getTime() + 330 * 60_000 + plus * 86_400_000).toISOString().slice(0, 10);
+const BADGE_STYLE: Record<string, { bg: string; fg: string }> = { PHONE: tags.phone, LIST: tags.swapped, '1ST ORDER': tags.full, CASH: { bg: colors.chipBg, fg: colors.textMuted }, UPI: tags.free };
+
+function Card({ o, lang }: { o: BoardOrder; lang: Lang }) {
+  const s = t(lang).admin.boardPage;
+  return (
+    <div data-card className="rounded-image bg-white p-2 text-small shadow-sm">
+      <div className="flex justify-between font-bold"><span>{`#${o.id}`}</span><span>{rupees(o.total)}</span></div>
+      <div><b>{o.customer_name ?? ''}</b>{o.village ? ` · ${o.village}` : ''}</div>
+      <div className="text-textMuted">{s.items.replace('{n}', String(o.items))}</div>
+      {o.bill_no ? <div>{o.bill_no}</div> : null}
+      {o.bill_flag ? <div className="font-bold text-kumkum">{s.flagged}</div> : null}
+      <div className="mt-1 flex flex-wrap gap-1">
+        {badgesFor(o).map((b) => <span key={b} className="rounded-tag px-1.5 py-0.5 text-[11px] font-bold" style={{ background: BADGE_STYLE[b]?.bg, color: BADGE_STYLE[b]?.fg }}>{b}</span>)}
+      </div>
+    </div>
+  );
+}
+
+export function BoardPage({ lang, day, now, data, error, onDay, onRetry, onBillLists }: BoardPageProps) {
+  const s = t(lang).admin.boardPage;
+  const lanes = groupBoard(data?.orders ?? []);
+  const today = istDay(now);
+  const tab = (label: string, d: string) => (
+    <button type="button" aria-pressed={day === d} className={`min-h-tap rounded-button border border-shopGreen px-3 font-semibold ${day === d ? 'bg-shopGreen text-white' : 'text-shopGreen'}`} onClick={() => onDay(d)}>{label}</button>
+  );
+  return (
+    <section>
+      <header className="flex items-center gap-3">
+        <h1 className="text-title font-extrabold">{s.title}</h1>
+        <span className="text-textMuted">{day}</span>
+        <div className="ml-auto flex gap-2">{tab(s.today, today)}{tab(s.tomorrow, istDay(now, 1))}</div>
+      </header>
+
+      {error ? (
+        <div className="mt-3"><p>{s.loadError}</p><button type="button" className="min-h-tap rounded-button border border-shopGreen px-3 font-semibold text-shopGreen" onClick={onRetry}>{s.retry}</button></div>
+      ) : null}
+
+      {data && data.lists_waiting.count > 0 ? (
+        <div className="mt-3 flex items-center gap-3 rounded-image p-3" style={{ background: tags.swapped.bg }} role="status">
+          <span className="flex-1"><b>{s.listsWaiting.replace('{n}', String(data.lists_waiting.count))}</b></span>
+          <button type="button" className="min-h-tap rounded-button bg-shopGreen px-3 font-semibold text-white" onClick={onBillLists}>{s.billNow}</button>
+        </div>
+      ) : null}
+
+      {data ? (['morning', 'evening'] as const).map((part) => {
+        const slot = data.slots.find((x) => x.part === part);
+        const locked = part === 'evening' && eveningLocked(now, day);
+        return (
+          <section key={part} aria-label={part === 'morning' ? s.morning : s.evening} className="mt-3 rounded-card bg-chipBg p-3">
+            <div className="mb-2 flex items-center gap-3">
+              <h2 className="text-section font-extrabold">{part === 'morning' ? s.morning : s.evening}</h2>
+              <span className="text-small text-textMuted">{part === 'morning' ? s.morningTime : s.eveningTime}</span>
+              {locked ? <span className="rounded-tag bg-text px-2 py-0.5 text-[11px] font-bold text-white">{s.locked}</span> : null}
+              {slot ? (
+                <div className="ml-auto flex items-center gap-2 text-small">
+                  <span>{s.booked.replace('{booked}', String(slot.booked)).replace('{cap}', String(slot.capacity))}</span>
+                  <span aria-hidden className="h-2 w-28 overflow-hidden rounded-full bg-chipBorder"><span className="block h-full bg-shopGreen" style={{ width: `${fillPct(slot.booked, slot.capacity)}%` }} /></span>
+                </div>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-6 gap-2">
+              {BOARD_COLUMNS.map((c) => {
+                const cards = lanes[part][c];
+                return (
+                  <div key={c} role="group" aria-label={s.col[c]}>
+                    <div className="mb-1 flex justify-between text-[11px] font-bold tracking-wide text-textMuted"><span>{s.col[c]}</span><span data-testid="count">{cards.length}</span></div>
+                    <div className="flex flex-col gap-1.5">
+                      {cards.length === 0 ? <div className="rounded-image border border-dashed border-chipBorder p-2 text-center text-small text-textMuted">{s.none}</div> : null}
+                      {cards.slice(0, SHOWN).map((o) => <Card key={o.id} o={o} lang={lang} />)}
+                      {cards.length > SHOWN ? <div className="text-center text-small font-bold text-textMuted">{s.more.replace('{n}', String(cards.length - SHOWN))}</div> : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      }) : null}
+    </section>
+  );
+}

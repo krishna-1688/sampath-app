@@ -10,3 +10,4 @@ export * from './status';
 export * from './address';
 export * from './rider';
 export * from './cash';
+export * from './board';
