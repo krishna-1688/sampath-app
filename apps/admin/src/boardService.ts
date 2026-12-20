@@ -1,4 +1,4 @@
-import type { boardApi, staffApi } from '@sampath/api';
+import type { boardApi, pickApi, staffApi } from '@sampath/api';
 
 export type BoardService = ReturnType<typeof boardApi>;
 let service: BoardService | null = null;
@@ -14,3 +14,8 @@ export type StaffService = ReturnType<typeof staffApi>;
 let staff: StaffService | null = null;
 export const setStaffService = (s: StaffService | null) => void (staff = s);
 export const getStaffService = (): StaffService | null => staff;
+
+export type PickService = ReturnType<typeof pickApi>;
+let pick: PickService | null = null;
+export const setPickService = (s: PickService | null) => void (pick = s);
+export const getPickService = (): PickService | null => pick;

@@ -3,13 +3,14 @@ import { createRoot } from 'react-dom/client';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { Route as rootRoute } from './routes/__root';
 import { Route as indexRoute } from './routes/index';
+import { Route as pickRoute } from './routes/pick.$id';
 import { supabase } from './supabase';
 import { wireAdmin } from './wire';
 import './index.css';
 
 if (supabase) void wireAdmin(supabase as never);
 
-const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute]) });
+const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, pickRoute]) });
 
 declare module '@tanstack/react-router' {
   interface Register {

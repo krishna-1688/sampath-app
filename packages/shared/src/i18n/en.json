@@ -143,7 +143,52 @@
         "err": "Could not assign. Check that every order is billed.",
         "select": "Select"
       },
-      "enterBill": "Enter bill"
+      "enterBill": "Enter bill",
+      "pickLink": "Pick"
+    },
+    "pickPage": {
+      "title": "Picking #{id} · {name}, {village}",
+      "progress": "{picked} of {total} picked",
+      "sorted": "Sorted by shelf",
+      "shelf": "SHELF {shelf}",
+      "noShelf": "NO SHELF",
+      "shelfDone": "{done} of {total}",
+      "shelfOut": "{n} out of stock",
+      "picked": "Picked",
+      "out": "Out of stock",
+      "outBadge": "OUT OF STOCK",
+      "swapped": "Swapped",
+      "waiting": "Waiting for the customer",
+      "tick": "Tick {name} as picked",
+      "outBtn": "Out of stock",
+      "undo": "Undo",
+      "swapPick": "Choose a similar item",
+      "noAlt": "No similar item in stock",
+      "start": "Start picking",
+      "done": "Done picking",
+      "doneHelp": "Resolve every line first",
+      "next": "Then bill it in your software",
+      "customer": "Customer",
+      "call": "Call",
+      "ifOut": "If out of stock",
+      "pays": "Pays",
+      "note": "Note",
+      "rule": {
+        "remove": "Remove it",
+        "replace": "Replace with similar",
+        "call": "Call me first"
+      },
+      "pay": {
+        "cod": "Cash at the door",
+        "upi": "UPI at the door",
+        "online": "Paid online"
+      },
+      "sees": "What the customer sees",
+      "seesPicked": "{n} picked",
+      "seesOut": "{n} out",
+      "error": "Couldn't save. Please try again.",
+      "loadError": "Couldn't load.",
+      "retry": "Try again"
     }
   },
   "language": {

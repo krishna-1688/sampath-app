@@ -117,3 +117,15 @@ describe('BoardPage actions (M9.4, M9.5)', () => {
     expect(screen.queryByRole('button', { name: new RegExp(s.enterBill) })).toBeNull();
   });
 });
+
+describe('BoardPage pick links (M10.2)', () => {
+  it('placed and picking cards link to the picking screen when a link builder is given', () => {
+    setup(data([ord(1, 'placed', 'evening'), ord(2, 'picking', 'evening'), ord(3, 'packed', 'evening')]), { pickHref: (o: { id: number }) => `/pick/${o.id}` });
+    const links = screen.getAllByRole('link', { name: new RegExp(s.pickLink) });
+    expect(links.map((a) => a.getAttribute('href')).sort()).toEqual(['/pick/1', '/pick/2']);
+  });
+  it('no link builder means no pick links', () => {
+    setup(data([ord(1, 'placed', 'evening')]));
+    expect(screen.queryAllByRole('link')).toHaveLength(0);
+  });
+});

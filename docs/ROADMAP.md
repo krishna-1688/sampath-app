@@ -714,7 +714,7 @@ Branch: `m10-picking`. Module goal: picking lowers stock, out-of-stock reaches t
 - **Acceptance:** Every pick is recorded in `stock_moves` with who and when.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M10.2 Picking screen (design A3) `[pilot]`
+#### [x] M10.2 Picking screen (design A3) `[pilot]`
 - **Goal:** Lines sorted by shelf, picked / out of stock / undo, customer panel (call, missing rule, pays, note), live "what the customer sees" box, Done picking enabled only when every line is resolved.
 - **Files:** + `apps/admin/src/routes/pick.$id.tsx` + test.
 - **Depends on:** design A3 ("Then bill it in your software"); D-007: Done picking sets `packed` and the card waits on the board for M9.5.
