@@ -13,6 +13,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0009_save_address.sql',
   'migrations/0010_record_bill.sql',
   'migrations/0011_record_pick.sql',
+  'migrations/0012_rider_cash_supplier.sql',
   'seed.sql',
 ] as const;
 
