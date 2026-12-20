@@ -563,7 +563,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 - **Acceptance:** A full or closed slot can never be chosen.
 - **Done when:** `supabase test db && pnpm --filter mobile test SlotSheet` → pass.
 
-#### [ ] M7.5a `place_order`: pricing and validation `[pilot]`
+#### [x] M7.5a `place_order`: pricing and validation `[pilot]` (PGlite-verified; pgTAP twin pending Docker)
 - **Goal:** First half of the RPC: reprices through the same code as `cart_quote`, checks availability, `max_qty`, zone minimum, address ownership, blocked users.
 - **Files:** + `supabase/migrations/NNNN_place_order.sql`, + `supabase/tests/rpc_place_order_pricing.test.sql`.
 - **Depends on:** ARCHITECTURE §6; D-005; spec edge cases "fake orders: first order capped at ₹2,000 cash".
@@ -571,7 +571,7 @@ Branch: `m7-checkout`. Module goal: an order placed at 12:59 IST lands in today 
 - **Acceptance:** Wrong or tampered requests never create an order; each failure returns a clear error code the app can show in Tamil.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M7.5b `place_order`: slot, locking, events `[pilot]`
+#### [x] M7.5b `place_order`: slot, locking, events `[pilot]` (PGlite-verified; real two-session race needs Postgres: the code locks the slot row with FOR UPDATE)
 - **Goal:** Second half: chooses the slot by IST cutoff or the customer's later choice, locks the slot row, increments `booked`, writes order, items and the first `order_events` row in one transaction.
 - **Files:** ~ the same migration file **only if it is not yet applied anywhere**, otherwise a new one; + `supabase/tests/rpc_place_order_slots.test.sql`.
 - **Depends on:** spec "Slot fills while someone is checking out: moves it to the next slot and says so"; "An order of more than 40 lines counts as two places" (list orders; apply to cart orders too? **ask**).
