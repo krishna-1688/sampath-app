@@ -484,7 +484,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 ## M6 · Addresses, zones, outside-10-km leads (24 Dec)
 Branch: `m6-address`. Module goal: the server, not the phone, decides distance, zone and fee for every address.
 
-#### [ ] M6.1 `save_address` RPC `[pilot]`
+#### [x] M6.1 `save_address` RPC `[pilot]` (PGlite-verified; shop pin unset until Krishna gives it, OQ-31; pgTAP twin pending Docker)
 - **Goal:** Server computes km from the shop and the zone; outside 10 km saves a lead and returns `not_serviceable`.
 - **Files:** + `supabase/migrations/NNNN_save_address.sql`, + `supabase/tests/rpc_save_address.test.sql`, + `packages/api/src/address.ts` + test.
 - **Depends on:** spec "Sign-up and address"; zones table; shop coordinates (**ask Krishna for the exact shop pin**; not in any source); OQ-05.

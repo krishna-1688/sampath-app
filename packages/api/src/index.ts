@@ -7,3 +7,4 @@ export { loadDemoDatabase, DEMO_SQL_FILES } from './demo-db';
 export * from './auth';
 export * from './orders';
 export * from './status';
+export * from './address';
