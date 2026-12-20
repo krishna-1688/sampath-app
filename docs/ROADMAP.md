@@ -738,7 +738,7 @@ Branch: `m10-picking`. Module goal: picking lowers stock, out-of-stock reaches t
 - **Acceptance:** A wrong item can't be ticked by scanning.
 - **Done when:** `pnpm --filter admin test Scanner` → pass.
 
-#### [ ] M10.5 Stock in, low stock, auto sold-out `[pilot]`
+#### [x] M10.5 Stock in, low stock, auto sold-out `[pilot]`
 - **Goal:** `stock_in(supplier_id, lines)` screen; low-stock list; variant turns unavailable at `low_at` and available again after stock in.
 - **Files:** + migration (`stock_in`) + pgTAP, + `apps/admin/src/routes/stock.tsx` + test.
 - **Depends on:** spec "Stock without a full stock system" (weekly count; 3 misses in a week flags an item without a count).

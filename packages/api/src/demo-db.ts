@@ -30,6 +30,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0027_assign_riders.sql',
   'migrations/0028_pick_order.sql',
   'migrations/0029_pick_undo.sql',
+  'migrations/0030_stock_rules.sql',
   'seed.sql',
 ] as const;
 

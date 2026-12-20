@@ -189,6 +189,25 @@
       "error": "Couldn't save. Please try again.",
       "loadError": "Couldn't load.",
       "retry": "Try again"
+    },
+    "stockPage": {
+      "title": "Stock",
+      "help": "Low items and items to count",
+      "empty": "Nothing is low on stock.",
+      "flagged": "Count it",
+      "low": "Low",
+      "hidden": "Hidden in the app",
+      "stock": "Stock {n}",
+      "noFigure": "No count yet",
+      "missed": "Missing {n} times in 7 days",
+      "qty": "Quantity",
+      "add": "Add stock",
+      "count": "Set as count",
+      "bad": "Enter a valid number.",
+      "error": "Couldn't save. Please try again.",
+      "loadError": "Couldn't load.",
+      "retry": "Try again",
+      "saved": "Saved"
     }
   },
   "language": {
