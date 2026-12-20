@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.1** · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M0** · Next task: **M0.3** (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -91,7 +91,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 - **Acceptance:** Google Play Console (personal), Expo, Supabase staging + prod projects (Mumbai), Cloudflare (R2 bucket + Pages), GitHub private repo + private backup repo, Sentry, MSG91 with DLT registration **started**, Google Maps API key (Android, restricted).
 - **Done when:** each item ticked in the session log; DLT application id noted.
 
-#### [ ] M0.2 Git repository and first push `[pilot]`
+#### [x] M0.2 Git repository and first push `[pilot]`
 - **Goal:** The kit is the first commit of the real repo, pushed to GitHub.
 - **Files:** + `.gitignore` (node_modules, .env*, .expo, dist, supabase/.temp, *.keystore), + `.editorconfig`, + `.nvmrc`, kit files as they are.
 - **Depends on:** OQ-14 (repo name and remote URL from Krishna).
