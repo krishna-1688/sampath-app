@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Current module: **M0** · Next task: **M0.3** (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
+**Status:** Current module: **M0** · Next task: **M0.4** (M0.1 manual, pending) · Last gate passed: none · Last updated: 2026-12-17
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -99,7 +99,7 @@ Branch: `m0-setup`. Module goal: a fresh clone runs every kind of test with one 
 - **Acceptance:** `main` exists on GitHub with the kit; branch `m0-setup` created.
 - **Done when:** `git remote -v && git log --oneline -1 && git check-ignore .env.local` → remote shown, one commit, `.env.local` printed.
 
-#### [ ] M0.3 Monorepo scaffold `[pilot]`
+#### [x] M0.3 Monorepo scaffold `[pilot]`
 - **Goal:** pnpm workspaces + Turborepo with strict TypeScript, ESLint, Prettier and empty packages.
 - **Files:** + `package.json` (scripts `check`, `gate:task`, `gate:module`, `gen:types`), + `pnpm-workspace.yaml`, + `turbo.json`, + `tsconfig.base.json` (strict, noUncheckedIndexedAccess), + `eslint.config.js`, + `.prettierrc`, + `packages/shared/{package.json,src/index.ts}`, + `packages/api/{package.json,src/index.ts}`.
 - **Depends on:** CLAUDE.md "Repo"; ARCHITECTURE §2, §3.

@@ -1,0 +1,4 @@
+
+> @sampath/shared@0.0.0 typecheck C:\Users\poong\Desktop\sampath-app\packages\shared
+> tsc -p tsconfig.json
+
