@@ -617,7 +617,7 @@ Branch: `m8-orders`. Module goal: the customer always sees the true state of the
 - **Acceptance:** The customer watches items being picked and sees out-of-stock lines as they happen (design 17).
 - **Done when:** `pnpm --filter mobile test order` → pass.
 
-#### [ ] M8.4 Cancel and edit until picking `[pilot]`
+#### [x] M8.4 Cancel and edit until picking `[pilot]`
 - **Goal:** Customer cancels, or adds/changes items, while status is `placed`.
 - **Files:** + RPC `edit_order(order_id, items)` migration + pgTAP, ~ `order/[id].tsx`.
 - **Depends on:** spec "Edit or cancel only until packing starts"; design 16 copy; D-005 (reprice on edit).

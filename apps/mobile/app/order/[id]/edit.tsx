@@ -1,0 +1,34 @@
+import { useEffect } from 'react';
+import { Linking } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import type { OrderDetail } from '@sampath/api';
+import { t } from '@sampath/shared';
+import { EditOrderView } from '../../../src/features/order/EditOrderView';
+import { useEditOrder } from '../../../src/features/order/useEditOrder';
+import { useOrderDetail } from '../../../src/features/order/useOrderDetail';
+import { getOrdersService } from '../../../src/ordersService';
+import { useLang } from '../../../src/i18n';
+
+const NONE = { orderDetail: () => Promise.reject(new Error('no orders service')), editOrder: () => Promise.reject(new Error('x')), cancel: () => Promise.reject(new Error('x')) };
+
+function Editor({ detail }: { detail: OrderDetail }) {
+  const lang = useLang();
+  const e = useEditOrder({ api: getOrdersService() ?? NONE, orderId: detail.order.id, items: detail.items, cancelReason: t(lang).editOrder.cancelReason });
+  useEffect(() => {
+    if (e.state === 'cancelled') router.replace('/orders' as never);
+    if (e.state === 'saved') router.back();
+  }, [e.state]);
+  return (
+    <EditOrderView lang={lang} orderId={detail.order.id} state={e.state} errorCode={e.errorCode} dirty={e.dirty}
+      lines={e.lines.map((l) => ({ variantId: l.variantId, name: lang === 'ta' ? l.name_ta : l.name_en, size: l.size, qty: l.qty }))}
+      onQty={e.setQty} onRemove={e.remove} onSave={() => void e.save()} onCancel={() => void e.cancel()}
+      onShopCall={() => detail.order.shop_phone && void Linking.openURL(`tel:${detail.order.shop_phone}`)} />
+  );
+}
+
+// Change or cancel an order until picking starts (M8.4).
+export default function EditOrderScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { detail } = useOrderDetail({ api: getOrdersService() ?? NONE, id: Number(id) });
+  return detail ? <Editor detail={detail} /> : null;
+}

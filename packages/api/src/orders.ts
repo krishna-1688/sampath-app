@@ -25,9 +25,9 @@ export const ORDERS_PAGE = 20;
 
 export type OrderErrorCode =
   | 'login_required' | 'blocked' | 'empty_cart' | 'bad_qty' | 'bad_address' | 'no_zone' | 'unavailable' | 'max_qty'
-  | 'below_min' | 'first_order_call' | 'no_slot' | 'bad_missing_rule' | 'bad_pay_mode' | 'unknown';
+  | 'not_editable' | 'no_such_order' | 'below_min' | 'first_order_call' | 'no_slot' | 'bad_missing_rule' | 'bad_pay_mode' | 'unknown';
 
-const CODES: OrderErrorCode[] = ['login_required', 'blocked', 'empty_cart', 'bad_qty', 'bad_address', 'no_zone', 'unavailable', 'max_qty', 'below_min', 'first_order_call', 'no_slot', 'bad_missing_rule', 'bad_pay_mode'];
+const CODES: OrderErrorCode[] = ['login_required', 'blocked', 'empty_cart', 'bad_qty', 'bad_address', 'no_zone', 'unavailable', 'max_qty', 'below_min', 'first_order_call', 'no_slot', 'bad_missing_rule', 'bad_pay_mode', 'not_editable', 'no_such_order'];
 
 /** Turns a failed place_order into a code the app maps to a Tamil/English message. */
 export function orderErrorCode(e: unknown): OrderErrorCode {
@@ -66,6 +66,9 @@ export function ordersApi(port: RpcPort) {
     /** My orders (kind 'items') or my lists (kind 'list'), newest first; pass the last row to get the next page. */
     myOrders: (kind: 'items' | 'list', after?: Pick<OrderRow, 'created_at' | 'id'>) =>
       port.rpc<OrderRow[]>('my_orders', { p_kind: kind, p_limit: ORDERS_PAGE, p_before: after?.created_at, p_before_id: after?.id }),
+    /** Replace the lines of an order that is still 'placed'; the server reprices. */
+    editOrder: (id: number, cart: Cart) => port.rpc<{ order_id: number; total: number; fee: number }>('edit_order', { p_order_id: id, p_items: toQuoteItems(cart) }),
+    cancel: (id: number, reason: string) => port.rpc<string>('set_order_status', { p_order_id: id, p_to: 'cancelled', p_reason: reason }),
     orderDetail: (id: number) => port.rpc<OrderDetail>('order_detail', { p_order_id: id }),
     availableSlots: (kind: 'cart' | 'list' = 'cart') => port.rpc<SlotOption[]>('available_slots', { p_kind: kind }),
   };

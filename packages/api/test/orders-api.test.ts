@@ -80,3 +80,21 @@ describe('myOrders', () => {
     expect(calls[1]).toMatchObject({ p_kind: 'list', p_before: '2027-01-01T00:00:00+00:00', p_before_id: 9 });
   });
 });
+
+describe('editOrder and cancel (M8.4)', () => {
+  it('editOrder sends ids and quantities only', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const api = ordersApi(port((n, a) => (calls.push([n, a]), { order_id: 5, total: 300, fee: 0 })));
+    await api.editOrder(5, [{ variantId: 'v1', productId: 'p1', qty: 3 }]);
+    expect(calls[0]).toEqual(['edit_order', { p_order_id: 5, p_items: [{ variant_id: 'v1', qty: 3 }] }]);
+  });
+  it('cancel goes through set_order_status with a reason', async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    await ordersApi(port((n, a) => (calls.push([n, a]), 'cancelled'))).cancel(5, 'changed my mind');
+    expect(calls[0]).toEqual(['set_order_status', { p_order_id: 5, p_to: 'cancelled', p_reason: 'changed my mind' }]);
+  });
+  it('not_editable is a known error code', () => {
+    expect(orderErrorCode(new RpcError('edit_order', 'not_editable'))).toBe('not_editable');
+    expect(orderErrorCode(new RpcError('edit_order', 'no_such_order'))).toBe('no_such_order');
+  });
+});

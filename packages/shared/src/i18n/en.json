@@ -333,5 +333,22 @@
     "pickingNote": "We have started picking. Call the shop to change anything.",
     "error": "Couldn't load the order.",
     "retry": "Try again"
+  },
+  "editOrder": {
+    "title": "Change order #{n}",
+    "save": "Save changes",
+    "cancel": "Cancel order",
+    "cancelAsk": "Cancel this order?",
+    "cancelYes": "Yes, cancel",
+    "cancelNo": "No, keep it",
+    "cancelReason": "Cancelled by customer",
+    "total": "New estimate",
+    "saved": "Changes saved.",
+    "tooLate": "We have started picking, so it can no longer be changed. Please call the shop.",
+    "errUnavailable": "An item is not available now.",
+    "errMaxQty": "An item quantity is too high.",
+    "errBelowMin": "Your order is below the minimum.",
+    "errEmpty": "You removed every item. Cancel the order instead.",
+    "errUnknown": "Couldn't save. Please try again."
   }
 }

@@ -25,6 +25,7 @@ export const SIGNATURES: Record<string, Record<string, string>> = {
   available_slots: { p_kind: 'text' },
   place_order: { p_address_id: 'uuid', p_items: 'jsonb', p_missing_rule: 'text', p_pay_mode: 'text', p_slot_day: 'date', p_slot_part: 'text', p_key: 'text' },
   my_addresses: {},
+  edit_order: { p_order_id: 'bigint', p_items: 'jsonb' },
   order_detail: { p_order_id: 'bigint' },
   my_orders: { p_kind: 'text', p_limit: 'int', p_before: 'timestamptz', p_before_id: 'bigint' },
   zone_for_pin: { p_lat: 'float8', p_lng: 'float8' },
