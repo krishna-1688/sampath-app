@@ -78,3 +78,37 @@ describe('OrderStatusView', () => {
     expect(base.onRetry).toHaveBeenCalled();
   });
 });
+
+// M14.7h (design 17): header with item count and placed time, green status card, step details, final bill card.
+describe('OrderStatusView matches design 17', () => {
+  const ev = (status: string, at: string) => ({ status, at, reason: null });
+  it('the header says how many items and when it was placed', async () => {
+    await render(<OrderStatusView {...base} detail={mk('placed', {}, [item('Rice'), item('Dal')])} />);
+    expect(screen.getByText(`${en.itemCount.replace('{n}', '2')} · ${en.placedAt.replace('{day}', t('en').slotSheet.today).replace('{time}', '10:30 AM')}`)).toBeTruthy();
+  });
+  it('the green card names the status and when it arrives', async () => {
+    await render(<OrderStatusView {...base} detail={mk('picking')} />);
+    expect(screen.getByText(t('en').ordersPage.chip.picking)).toBeTruthy();
+    expect(screen.getByText(en.arrivingToday.replace('{time}', '7 PM'))).toBeTruthy();
+  });
+  it('out for delivery: rider name, "your rider" line and Call inside the green card', async () => {
+    await render(<OrderStatusView {...base} detail={mk('out', { rider_name: 'Murugan', rider_phone: '+919000000001' })} />);
+    expect(screen.getByText('Murugan')).toBeTruthy();
+    expect(screen.getByText('M')).toBeTruthy();
+  });
+  it('steps carry their details: the bill number once packed, the rider once out', async () => {
+    const d = mk('out', { bill_no: 'SD-0418', rider_name: 'Murugan' }, [], [ev('placed', '2027-01-04T06:12:00Z'), ev('picking', '2027-01-04T07:50:00Z'), ev('billed', '2027-01-04T08:35:00Z'), ev('out', '2027-01-04T10:50:00Z')]);
+    await render(<OrderStatusView {...base} detail={d} />);
+    expect(screen.getByText(`2:05 PM · ${en.billNo.replace('{no}', 'SD-0418')}`)).toBeTruthy();
+    expect(screen.getByText(`4:20 PM · ${en.withRider.replace('{name}', 'Murugan')}`)).toBeTruthy();
+    expect(screen.getByText(en.payThenRate)).toBeTruthy();
+  });
+  it('once billed: a Final bill card with the estimate struck and See full bill', async () => {
+    const onBill = jest.fn();
+    await render(<OrderStatusView {...base} onBill={onBill} detail={mk('billed', { bill_no: 'SD-1', final_total: 752, est_total: 764, total: 752 })} />);
+    expect(screen.getByText(en.finalBill)).toBeTruthy();
+    expect(screen.getByText(en.estimate.replace('{amount}', '₹764'))).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: en.seeFullBill }));
+    expect(onBill).toHaveBeenCalled();
+  });
+});

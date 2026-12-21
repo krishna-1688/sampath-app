@@ -91,3 +91,31 @@ describe('OrdersView', () => {
     expect(onOpen).toHaveBeenCalledWith(5);
   });
 });
+
+// M14.7h (design 23): ON THE WAY / EARLIER sections, a progress bar, arrival line, dated history.
+describe('OrdersView matches design 23', () => {
+  const now = new Date('2027-01-04T06:00:00Z'); // 11:30 IST
+  it('splits orders into On the way and Earlier', async () => {
+    await render(<OrdersView {...base} now={now} rows={[row(9, 'out'), row(8, 'delivered')]} />);
+    expect(screen.getByText(en.onTheWay)).toBeTruthy();
+    expect(screen.getByText(en.earlier)).toBeTruthy();
+  });
+  it('an active order shows items, total and day, a 5-step bar and when it arrives', async () => {
+    await render(<OrdersView {...base} now={now} rows={[row(9, 'out', { item_count: 4, total: 752 })]} />);
+    expect(screen.getByText(`${en.items.replace('{n}', '4')} · ₹752 · ${t('en').slotSheet.today}`)).toBeTruthy();
+    expect(screen.getByLabelText(en.progress.replace('{n}', '4'))).toBeTruthy();
+    expect(screen.getByText(en.arrivingBy.replace('{time}', '7 PM'))).toBeTruthy();
+  });
+  it('a priced list says the bill is ready and asks for approval', async () => {
+    await render(<OrdersView {...base} now={now} tab="list" rows={[row(9, 'priced', { kind: 'list', total: 2340 })]} />);
+    expect(screen.getByText(en.billReady.replace('{amount}', '₹2,340'))).toBeTruthy();
+  });
+  it('delivered orders show the day they came', async () => {
+    await render(<OrdersView {...base} now={now} rows={[row(8, 'delivered', { slot_day: '2026-12-02', item_count: 12, total: 1180 })]} />);
+    expect(screen.getByText(`${en.deliveredOn.replace('{date}', '2 Dec')} · ${en.items.replace('{n}', '12')} · ₹1,180`)).toBeTruthy();
+  });
+  it('cancelled orders show the day they were cancelled', async () => {
+    await render(<OrdersView {...base} now={now} rows={[row(7, 'cancelled', { created_at: '2026-11-09T05:00:00+00:00' })]} />);
+    expect(screen.getByText(en.cancelledOn.replace('{date}', '9 Nov'))).toBeTruthy();
+  });
+});

@@ -21,6 +21,7 @@ export default function OrderScreen() {
   const approve = useApproveList({ api: getListsService()?.api ?? { approve: () => Promise.reject(new Error('no lists service')) }, orderId: Number(id), reload, labels: { error: copy.listApproveError, approved: copy.listApproved } });
   return (
     <OrderStatusView onApprove={() => void approve.approve()} approving={approve.approving} approveNote={approve.note} onAnswer={(v, c) => void ans.answer(v, c)} answering={ans.answering} answerNote={ans.note} lang={lang} detail={detail} error={error} today={nextSlot(new Date()).date}
-      onRetry={() => void reload()} onCall={(p) => void Linking.openURL(`tel:${p}`)} onEdit={() => router.push(`/order/${id}/edit` as never)} />
+      onRetry={() => void reload()} onCall={(p) => void Linking.openURL(`tel:${p}`)} onEdit={() => router.push(`/order/${id}/edit` as never)}
+      onBill={() => router.push(`/order/${id}/bill` as never)} onBack={() => (router.canGoBack?.() ? router.back() : router.replace('/orders' as never))} />
   );
 }

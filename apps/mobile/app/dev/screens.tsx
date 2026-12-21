@@ -2,18 +2,44 @@ import { useLocalSearchParams } from 'expo-router';
 import { useLang } from '../../src/i18n';
 import { PlacedView } from '../../src/features/checkout/PlacedView';
 import { SlotSheet } from '../../src/features/checkout/SlotSheet';
+import { OrdersView } from '../../src/features/orders/OrdersView';
+import type { OrderDetail, OrderRow } from '@sampath/api';
+import { OrderStatusView } from '../../src/features/order/OrderStatusView';
 
 // Hidden developer preview (M14.7): signed-in screens with sample props, so they can be compared with the
 // designs on the emulator without signing in to the hosted project. Renders nothing outside dev builds.
 // Open with exp://127.0.0.1:8081/--/dev/screens?s=<name>.
 const noop = () => {};
 const today = '2027-01-04';
+const row = (id: number, status: string, o: Partial<OrderRow> = {}): OrderRow =>
+  ({ id, kind: 'items', status, slot_day: today, slot_part: 'evening', total: 752, bill_no: null, created_at: '2027-01-04T04:12:00Z', item_count: 4, ...o });
 
 export default function DevScreens() {
   const lang = useLang();
   const { s } = useLocalSearchParams<{ s?: string }>();
   if (!__DEV__) return null;
+  const ev = (status: string, at: string) => ({ status, at, reason: null });
+  const it = (n: string, ta: string, line: OrderDetail['items'][number]['line_status'] = 'ok', swap: string | null = null): OrderDetail['items'][number] =>
+    ({ variant_id: n, name_en: n, name_ta: ta, size: '1 kg', qty: 1, picked_qty: 1, line_status: line, price: 100, swap_name_en: swap, swap_name_ta: swap });
+  const detail: OrderDetail = {
+    order: { id: 1042, kind: 'items', status: 'out', slot_day: today, slot_part: 'evening', total: 752, bill_no: 'SD-0418', missing_rule: 'call', created_at: '2027-01-04T06:12:00Z',
+      rider_name: 'Murugan', rider_phone: '+910000000000', shop_phone: '+910000000000', est_total: 764, final_total: 752, fee: 0, paid_upi: null, paid_cash: null, pay_mode: 'upi',
+      list_note: null, billed_at: '2027-01-04T08:35:00Z', packed_by: null, customer_name: null, village: '12, Amman Kovil Street, Melur', rating: null },
+    items: [it('Toor dal', 'துவரம் பருப்பு', 'swapped', 'Toor dal (Gold)'), it('Rice', 'அரிசி'), it('Sugar', 'சர்க்கரை'), it('Salt', 'உப்பு')],
+    events: [ev('placed', '2027-01-04T06:12:00Z'), ev('picking', '2027-01-04T07:50:00Z'), ev('billed', '2027-01-04T08:35:00Z'), ev('out', '2027-01-04T10:50:00Z')],
+  };
   switch (s) {
+    case 'tracking':
+      return <OrderStatusView lang={lang} detail={detail} error={false} today={today} onRetry={noop} onCall={noop} onEdit={noop} onBill={noop} onBack={noop} />;
+    case 'orders':
+      return (
+        <OrdersView lang={lang} tab="items" loading={false} error={false} hasMore={false} now={new Date('2027-01-04T06:00:00Z')}
+          onTab={noop} onLoadMore={noop} onRetry={noop} onOpen={noop} onRepeat={noop} onBill={noop} onBack={noop}
+          rows={[row(1042, 'out'), row(212, 'priced', { kind: 'list', total: 2340, item_count: 0 }),
+            row(1031, 'delivered', { slot_day: '2026-12-02', item_count: 12, total: 1180, bill_no: 'SD-1031' }),
+            row(1018, 'delivered', { kind: 'list', slot_day: '2026-11-18', item_count: 41, total: 2215, bill_no: 'SD-1018' }),
+            row(1007, 'cancelled', { created_at: '2026-11-09T05:00:00Z' })]} />
+      );
     case 'slots':
       return (
         <SlotSheet visible lang={lang} today={today} cutoff="1 PM" selected={null} onSelect={noop} onClose={noop}
