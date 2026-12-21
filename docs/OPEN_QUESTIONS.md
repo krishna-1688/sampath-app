@@ -136,3 +136,10 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **"Today's vegetable prices" with "▼ ₹4 since yesterday"**: nothing stores yesterday's price. **Default chosen:** the block is left out. Options: keep a daily price history for loose vegetables.
 - **Ready kits** (designs 7 and 8): kits are not sold yet. **Default chosen:** left out of both screens until kits are built.
 - **Banner tag and description** (design 7: "PRE-ORDER", the line of ingredients): banners have only a title and a link. **Default chosen:** the title, its other-language line and a "See more" button.
+
+## OQ-52 · Search blocks with no data source (M14.7e, designs 10, 11 and 11b)
+- **"Often bought this week"** chips (design 10): no weekly best-seller list exists. **Default chosen:** left out. Options: a `popular_searches` or top-sellers RPC over the last 7 days of orders.
+- **Sub-category chips on results** ("All, Toor, Urad…", design 11): needs the category tree (OQ-27). **Default chosen:** left out.
+- **"search that instead"** link after a typo correction (design 11): the search RPC has no "search exactly what I typed" switch. **Default chosen:** we show "You typed …" without the link.
+- **"Did you mean"** chips on no results (design 11b): no source for near matches when nothing matched. **Default chosen:** left out; "Send a photo of your list" stays as the second way out.
+- **Mic button** (designs 7, 10): voice search is not built. **Default chosen:** the mic is drawn; pressing it does nothing beyond focusing search.

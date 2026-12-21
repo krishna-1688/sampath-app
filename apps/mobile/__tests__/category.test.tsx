@@ -63,7 +63,7 @@ describe('useCategoryListing', () => {
 });
 
 const noop = () => {};
-const v = { lang: 'en' as const, sort: 'popular' as const, loading: false, error: false, qtyOf: () => 0, onSort: noop, onEnd: noop, onOpenProduct: noop, onAdd: noop, onChange: noop, onRemove: noop, onOpenSizes: noop, onNotify: noop, onRetry: noop };
+const v = { lang: 'en' as const, sort: 'popular' as const, loading: false, error: false, qtyOf: () => 0, onSort: noop, onEnd: noop, onOpenProduct: noop, onAdd: noop, onChange: noop, onRemove: noop, onOpenSizes: noop, onNotify: noop, onRetry: noop, category: null, onBack: noop, onSearch: noop };
 describe('CategoryView', () => {
   it('shows an empty state for an empty sub-category', async () => {
     await render(<CategoryView {...v} items={[]} />);
@@ -80,3 +80,23 @@ describe('CategoryView', () => {
     expect(onSort).toHaveBeenCalledWith('price_low');
   });
 });
+
+// M14.7d (design 9): header with back, both names and search; chips in one row.
+describe('CategoryView matches design 9', () => {
+  it('shows the category name, its other-language name, back and search', async () => {
+    const onBack = jest.fn();
+    const onSearch = jest.fn();
+    await render(<CategoryView {...v} items={[item('a')]} category={{ name_ta: 'பருப்பு', name_en: 'Dal and pulses' }} onBack={onBack} onSearch={onSearch} />);
+    expect(screen.getByText('Dal and pulses')).toBeTruthy();
+    expect(screen.getByText('பருப்பு')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('en').shell.back }));
+    await fireEvent.press(screen.getByRole('button', { name: t('en').searchHint }));
+    expect(onBack).toHaveBeenCalled();
+    expect(onSearch).toHaveBeenCalled();
+  });
+  it('still works before the category name is known', async () => {
+    await render(<CategoryView {...v} items={[item('a')]} category={null} onBack={noop} onSearch={noop} />);
+    expect(screen.getByRole('button', { name: t('en').shell.back })).toBeTruthy();
+  });
+});
+

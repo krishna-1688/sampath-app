@@ -11,7 +11,7 @@ import { useQuote } from '../features/cart/useQuote';
 const ROUTES: Record<NavKey, string> = { home: '/', categories: '/categories', orders: '/orders', account: '/account' };
 
 /** Cart bar over the bottom bar (designs 7, 8, 9: component "cart bar"). Shown only while the cart has items. */
-function ShellCartBar() {
+export function ShellCartBar() {
   const lang = useLang();
   const s = t(lang).shell.cart;
   const count = useCart((c) => c.cart.reduce((n, l) => n + l.qty, 0));

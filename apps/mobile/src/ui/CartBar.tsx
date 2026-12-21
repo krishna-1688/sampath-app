@@ -51,7 +51,7 @@ export function CartBar({ itemCount, total, freeDeliveryGap, labels, onOpenCart 
       >
         <View style={styles.row}>
           <View style={styles.texts}>
-            <AppText variant="price" color={colors.white} style={styles.count}>
+            <AppText variant="price" color={colors.white} style={styles.count} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
               {total === null ? labels.items(itemCount) : `${labels.items(itemCount)} · ${rupees(total)}`}
             </AppText>
             {known ? (
@@ -61,7 +61,7 @@ export function CartBar({ itemCount, total, freeDeliveryGap, labels, onOpenCart 
             ) : null}
           </View>
           <View style={styles.view}>
-            <AppText variant="price" color={colors.white}>{labels.viewCart} ›</AppText>
+            <AppText variant="price" color={colors.white} numberOfLines={1}>{labels.viewCart} ›</AppText>
           </View>
         </View>
         <View style={styles.track}>

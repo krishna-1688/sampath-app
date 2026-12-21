@@ -10,6 +10,9 @@ import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
 import { knownItems, searchCached } from '../src/lib/query';
+import { colors } from '@sampath/shared';
+import { Screen } from '../src/ui/Screen';
+import { ShellCartBar } from '../src/ui/TabShell';
 
 const asked = new Set<string>(); // texts asked in this app run; the server also de-dupes per user per day (DB task pending Docker)
 
@@ -45,14 +48,17 @@ export default function SearchResults() {
     void getDiscoveryService()?.requestProduct(text).then(() => setAsk('sent')).catch(() => asked.delete(key));
   };
   return (
+    <Screen background={colors.white}>
     <SizeSheetHost items={result.items} lang={lang} onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove}>
       {(sz) => (
     <ResultsView result={result} lang={lang} query={q ?? ''} signedIn={!!session && !session.expired} askState={ask}
       qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
       onAsk={onAsk} onLogin={() => router.push(loginTarget(`/search-results?q=${encodeURIComponent(q ?? '')}`) as never)}
       onSendList={() => router.push('/list-photo' as never)} onOpenProduct={(id) => router.push(`/product/${id}` as never)}
-      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify} onBack={() => router.back()} />
+      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify} onBack={() => router.back()} onEdit={() => router.back()} />
       )}
     </SizeSheetHost>
+    <ShellCartBar />
+    </Screen>
   );
 }

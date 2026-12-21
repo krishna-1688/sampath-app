@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../src/ui/Screen';
-import { TabShell } from '../src/ui/TabShell';
+import { ShellCartBar, TabShell } from '../src/ui/TabShell';
 import { useCart } from '../src/stores/cart';
 import { setDiscoveryService } from '../src/discoveryService';
 import { t } from '@sampath/shared';
@@ -90,6 +90,14 @@ describe('TabShell', () => {
     await render(<TabShell active="home" cartBar><Text>body</Text></TabShell>);
     expect(await screen.findByText(/₹488/)).toBeTruthy();
     expect(screen.queryByText(t('ta').shell.cart.free)).toBeNull();
+  });
+
+  // M14.7d (design 9): the listing has the cart bar without the bottom bar.
+  it('the cart bar can stand alone (listing screens)', async () => {
+    useCart.setState({ cart: [{ variantId: 'v1', productId: 'p1', qty: 2 }] });
+    await render(<ShellCartBar />);
+    expect(await screen.findByText(/₹488/)).toBeTruthy();
+    expect(screen.queryByTestId('tab-label-home')).toBeNull();
   });
 
   it('uses Tamil labels by default', async () => {

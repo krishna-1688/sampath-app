@@ -47,3 +47,30 @@ describe('ResultsView', () => {
     expect(onAsk).not.toHaveBeenCalled();
   });
 });
+
+// M14.7e (designs 11 and 11b): the search field stays on top; counts; editable request.
+describe('ResultsView matches designs 11 and 11b', () => {
+  it('keeps the query in a field at the top; ✕ goes back to edit it', async () => {
+    const onEdit = jest.fn();
+    await render(<ResultsView {...base} result={res({ count: 14 })} onEdit={onEdit} />);
+    expect(screen.getByText('choclate')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('en').searchPage.clear }));
+    expect(onEdit).toHaveBeenCalled();
+  });
+  it('says how many items were found', async () => {
+    await render(<ResultsView {...base} result={res({ count: 14 })} onEdit={noop} />);
+    expect(screen.getByText(en.count.replace('{n}', '14'))).toBeTruthy();
+  });
+  it('after a correction, also says what was typed', async () => {
+    await render(<ResultsView {...base} result={res({ corrected: true, showing_for: 'chocolate', count: 3 })} onEdit={noop} />);
+    expect(screen.getByText(en.youTyped.replace('{q}', 'choclate'))).toBeTruthy();
+  });
+  it('no results: names the item, and the request text can be changed before sending', async () => {
+    const onAsk = jest.fn();
+    await render(<ResultsView {...base} query="kambu maavu" result={res({ items: [] })} onAsk={onAsk} onEdit={noop} />);
+    expect(screen.getByText(en.noneTitle.replace('{q}', 'kambu maavu'))).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText(en.askTitle), 'Kambu maavu, 1 kg');
+    await fireEvent.press(screen.getByRole('button', { name: en.ask }));
+    expect(onAsk).toHaveBeenCalledWith('Kambu maavu, 1 kg');
+  });
+});

@@ -1,7 +1,8 @@
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii, t, tap, type Lang } from '@sampath/shared';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { colors, pickName, t, tags, tap, type Lang } from '@sampath/shared';
 import type { Item, SortKey } from '@sampath/api';
-import { AppText } from '../../ui/Text';
+import { AppText, FONT } from '../../ui/Text';
+import { Icon } from '../../ui/Icon';
 import { EmptyState } from '../../ui/EmptyState';
 import { ItemCard } from '../../ui/ItemCard';
 import { itemLabels } from '../../ui/itemLabels';
@@ -24,25 +25,56 @@ export interface CategoryViewProps {
   onRemove: (variantId: string) => void;
   onOpenSizes: (productId: string) => void;
   onNotify: (productId: string) => void;
+  /** Null until the name is known (it comes from the cached home feed). */
+  category: { name_ta: string; name_en: string } | null;
+  onBack: () => void;
+  onSearch: () => void;
 }
 
 export function CategoryView(p: CategoryViewProps) {
   const s = t(p.lang);
   const labels = itemLabels(p.lang);
-  const header = (
-    <View style={styles.chips}>
-      {SORTS.map((k) => (
-        <Pressable key={k} accessibilityRole="button" accessibilityLabel={s.sort[k]} accessibilityState={{ selected: p.sort === k }} onPress={() => p.onSort(k)}
-          style={[styles.chip, p.sort === k ? styles.chipOn : styles.chipOff]}>
-          <AppText variant="small" color={p.sort === k ? colors.white : colors.textChip}>{s.sort[k]}</AppText>
-        </Pressable>
-      ))}
+  const name = p.category ? pickName(p.category, p.lang) : '';
+  const other = p.category ? pickName(p.category, p.lang === 'ta' ? 'en' : 'ta') : '';
+  // Design 9 top bar: back, the category in both languages, search.
+  const top = (
+    <View style={styles.top}>
+      <Pressable accessibilityRole="button" accessibilityLabel={s.shell.back} onPress={p.onBack} style={styles.iconBtn}>
+        <Icon name="back" size={22} strokeWidth={2.2} />
+      </Pressable>
+      <View style={styles.titles}>
+        <AppText accessibilityRole="header" style={styles.title} numberOfLines={1}>{name}</AppText>
+        {other && other !== name ? <AppText style={styles.sub} numberOfLines={1}>{other}</AppText> : null}
+      </View>
+      <Pressable accessibilityRole="button" accessibilityLabel={s.searchHint} onPress={p.onSearch} style={styles.iconBtn}>
+        <Icon name="search" size={22} />
+      </Pressable>
     </View>
   );
+  const header = (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      {SORTS.map((k) => {
+        const on = p.sort === k;
+        return (
+          <Pressable key={k} accessibilityRole="button" accessibilityLabel={s.sort[k]} accessibilityState={{ selected: on }} onPress={() => p.onSort(k)}
+            hitSlop={4} style={[styles.chip, on && styles.chipOn]}>
+            <AppText style={[styles.chipText, on && styles.chipTextOn]}>{s.sort[k]}</AppText>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
   if (p.error && p.items.length === 0) {
-    return <EmptyState title={s.listing.loadFailed} actionLabel={s.cartPage.retry} onAction={p.onRetry} />;
+    return (
+      <View style={styles.screen}>
+        {top}
+        <EmptyState title={s.listing.loadFailed} actionLabel={s.cartPage.retry} onAction={p.onRetry} />
+      </View>
+    );
   }
   return (
+    <View style={styles.screen}>
+    {top}
     <FlatList
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -61,16 +93,23 @@ export function CategoryView(p: CategoryViewProps) {
         </View>
       )}
     />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.page },
-  content: { padding: 8, paddingBottom: 96 },
+  screen: { flex: 1, backgroundColor: colors.white },
+  top: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 4, borderBottomWidth: 1, borderBottomColor: colors.divider },
+  iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
+  titles: { flex: 1 },
+  title: { fontFamily: FONT.title, fontSize: 18, lineHeight: 21 },
+  sub: { fontSize: 12, lineHeight: 15, color: colors.textMuted },
+  content: { paddingHorizontal: 8, paddingBottom: 120 },
   col: { gap: 8 },
   cell: { flex: 1, marginBottom: 8 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 8 },
-  chip: { minHeight: tap.min, paddingHorizontal: 14, borderRadius: radii.chip, justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.shopGreen },
-  chipOff: { backgroundColor: colors.chipBg, borderWidth: 1, borderColor: colors.chipBorder },
+  chips: { gap: 6, paddingVertical: 10 },
+  chip: { height: 36, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white, justifyContent: 'center' },
+  chipOn: { backgroundColor: tags.free.bg, borderColor: colors.shopGreen },
+  chipText: { fontSize: 13, lineHeight: 17, fontWeight: '600', color: colors.text },
+  chipTextOn: { color: colors.shopGreen },
 });

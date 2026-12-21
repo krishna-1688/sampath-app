@@ -42,7 +42,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, testID, 
 }
 
 const styles = StyleSheet.create({
-  base: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, flexDirection: 'row', gap: 8 },
+  base: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 8, flexDirection: 'row', gap: 8 },
   primary: { minHeight: tap.button, borderRadius: radii.button, backgroundColor: colors.shopGreen },
   secondary: {
     minHeight: tap.buttonSecondary,
@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
     borderColor: colors.shopGreen,
   },
   disabled: { opacity: 0.45 },
-  label: { fontSize: 17 },
+  label: { fontSize: 17, textAlign: 'center', flexShrink: 1 },
 });

@@ -754,24 +754,31 @@
     "categoriesTitle": "All categories"
   },
   "searchPage": {
-    "placeholder": "Search paal, rice, maggi…",
+    "placeholder": "Tamil, English or how you say it",
     "recent": "Recent searches",
     "clear": "Clear",
     "products": "Products",
     "categories": "Categories",
     "back": "Back",
-    "failed": "Couldn't search"
+    "failed": "Couldn't search",
+    "hint": "Type the way you say it: paal, பால் or milk all find the same thing.",
+    "lastOrder": "From your last order",
+    "cantFind": "Can't find something?",
+    "cantFindBody": "Photograph your list, or call and we'll add it for you."
   },
   "results": {
     "showingFor": "Showing results for “{q}”",
-    "noneTitle": "We don't have this yet",
-    "noneBody": "Ask the shop to stock it, or send a photo of your list",
-    "ask": "Ask the shop to stock it",
+    "noneTitle": "We don't stock “{q}” yet",
+    "noneBody": "Tell us and the shop will try to bring it in. We message you when it arrives.",
+    "ask": "Send request",
     "asked": "Sent to the shop",
     "alreadyAsked": "You already asked for this",
     "sendList": "Send a photo of your list",
     "loginToAsk": "Log in to ask",
-    "failed": "Couldn't search"
+    "failed": "Couldn't search",
+    "askTitle": "Ask the shop for this",
+    "count": "{n} items",
+    "youTyped": "You typed “{q}”"
   },
   "slotSheet": {
     "title": "Choose a delivery time",
