@@ -6,6 +6,7 @@ import { loginTarget } from '../src/auth/guard';
 import { useSession } from '../src/auth/session';
 import { useLang } from '../src/i18n';
 import { useCart } from '../src/stores/cart';
+import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
 
@@ -32,7 +33,6 @@ export default function SearchResults() {
     }
     return undefined;
   });
-  const noop = () => {};
   const onAsk = (text: string) => {
     const key = text.trim().toLowerCase();
     if (asked.has(key)) return setAsk('duplicate');
@@ -40,10 +40,14 @@ export default function SearchResults() {
     void getDiscoveryService()?.requestProduct(text).then(() => setAsk('sent')).catch(() => asked.delete(key));
   };
   return (
+    <SizeSheetHost items={result.items} lang={lang} onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove}>
+      {(sz) => (
     <ResultsView result={result} lang={lang} query={q ?? ''} signedIn={!!session && !session.expired} askState={ask}
       qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
       onAsk={onAsk} onLogin={() => router.push(loginTarget(`/search-results?q=${encodeURIComponent(q ?? '')}`) as never)}
       onSendList={() => router.push('/list-photo' as never)} onOpenProduct={(id) => router.push(`/product/${id}` as never)}
-      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={noop} onNotify={noop} onBack={() => router.back()} />
+      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify} onBack={() => router.back()} />
+      )}
+    </SizeSheetHost>
   );
 }

@@ -9,6 +9,7 @@ import { SlotHeader } from '../src/features/home/SlotHeader';
 import { useLang } from '../src/i18n';
 import { useSession } from '../src/auth/session';
 import { useCart } from '../src/stores/cart';
+import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
 
@@ -26,7 +27,7 @@ export default function Home() {
   }, []);
 
   const cart = useCart((c) => c.cart);
-  const noop = () => {};
+  const homeItems = sections.flatMap((sec) => (sec.kind === 'banner_carousel' || sec.kind === 'category_grid' || sec.kind === 'kit_rail' || sec.kind === 'list_photo_cta' ? [] : sec.items));
   const handlers = makeCartHandlers((variantId) => {
     for (const sec of sections) {
       if (sec.kind === 'banner_carousel' || sec.kind === 'category_grid' || sec.kind === 'kit_rail' || sec.kind === 'list_photo_cta') continue;
@@ -41,6 +42,8 @@ export default function Home() {
     <View style={styles.screen}>
       <AppText variant="title" color={colors.white} style={styles.brand}>Sampath Super Market</AppText>
       <SlotHeader now={new Date()} lang={lang} address={null} />
+      <SizeSheetHost items={homeItems} lang={lang} onAdd={handlers.onAdd} onChange={handlers.onChange} onRemove={handlers.onRemove}>
+      {(sz) => (
       <HomeView
         sections={sections}
         lang={lang}
@@ -54,9 +57,11 @@ export default function Home() {
         onAdd={handlers.onAdd}
         onChange={handlers.onChange}
         onRemove={handlers.onRemove}
-        onOpenSizes={noop}
-        onNotify={noop}
+        onOpenSizes={sz.onOpenSizes}
+        onNotify={sz.onNotify}
       />
+      )}
+      </SizeSheetHost>
     </View>
   );
 }

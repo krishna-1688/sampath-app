@@ -5,6 +5,7 @@ import { CategoryView } from '../../src/features/category/CategoryView';
 import { useCategoryListing } from '../../src/features/category/useCategoryListing';
 import { useLang } from '../../src/i18n';
 import { useCart } from '../../src/stores/cart';
+import { SizeSheetHost } from '../../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../../src/stores/cartActions';
 
 // Category listing (design 9). The sub-category rail waits for a category-tree RPC (OQ-27).
@@ -21,12 +22,15 @@ export default function CategoryScreen() {
     }
     return undefined;
   });
-  const noop = () => {};
   return (
+    <SizeSheetHost items={items} lang={lang} onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove}>
+      {(sz) => (
     <CategoryView items={items} lang={lang} sort={sort} loading={loading} error={error}
       qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
       onSort={setSort} onEnd={() => void loadMore()} onRetry={() => void loadMore()}
       onOpenProduct={(pid) => router.push(`/product/${pid}` as never)}
-      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={noop} onNotify={noop} />
+      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify} />
+      )}
+    </SizeSheetHost>
   );
 }

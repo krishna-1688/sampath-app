@@ -45,6 +45,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0043_catalogue_reads.sql',
   'migrations/0044_product_images.sql',
   'migrations/0045_photo_count.sql',
+  'migrations/0046_stock_alert_rpc.sql',
   'seed.sql',
 ] as const;
 

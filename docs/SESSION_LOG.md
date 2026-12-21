@@ -111,3 +111,9 @@ Done: M4.2-M4.9 screens and hooks (products list, product form, PhotoUploader, c
 Tests: admin, api and shared suites green (see pnpm check below). pgTAP and deno not run (no Docker, D-010).
 Open issues: OQ-44 (R2 secrets and CORS), OQ-45 (import supplier). The customer home does not yet show "prices set at" (M4.9 customer side).
 Next: M5.4b / M5.5 / M5.6, address screens check, M14.2.
+
+## 2026-12-21 (later) · m1-design-system
+Done: M5.4b size sheet and Notify me (migration 0046 `request_stock_alert`, applied live; `SizeSheet`, `useSizeSheet`, `SizeSheetHost`, wired into home, category and search results). Ticked M12.1, M6.2, M6.4, which already existed with tests (rider_run in rider-cash-supplier tests; address pin and outside screens).
+Tests: pnpm check 12/12. pgTAP twin for 0046 not run (no Docker); same four cases run in PGlite.
+Open issues: the "back on <date>" line in design 13 has no data source (no restock date exists), so only Sold out and Notify me are shown. Sending the alert is M13.4 (OQ-13). The product page's inline size list still has no sheet (it already shows all sizes).
+Next: M5.5 offline cache, M5.6 admin home sections, M6.5, M14.2.

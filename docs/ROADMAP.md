@@ -453,7 +453,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** Product page shows both photos, all sizes with unit prices and the 'same price as the counter' line from design 12.
 - **Done when:** `pnpm --filter @sampath/shared test unit-price && pnpm --filter mobile test product` → pass.
 
-#### [ ] M5.4b Size sheet and Notify me (design 13) `[pilot]` (notify sending: `[pilot+]`, OQ-13)
+#### [x] M5.4b Size sheet and Notify me (design 13) `[pilot]` (notify sending: `[pilot+]`, OQ-13)
 - **Goal:** ADD on a multi-size product opens the size sheet; sold-out sizes show "back on …" and Notify me.
 - **Files:** + `apps/mobile/src/features/product/SizeSheet.tsx` + test, + `supabase/migrations/NNNN_stock_alerts_rpc.sql` (`request_stock_alert(variant_id)`), + pgTAP test.
 - **Depends on:** design 13; M2.2 `stock_alerts`; OQ-13.
@@ -492,7 +492,7 @@ Branch: `m6-address`. Module goal: the server, not the phone, decides distance, 
 - **Acceptance:** The phone never sends km, zone or fee; they come only from this RPC.
 - **Done when:** `supabase test db && pnpm --filter @sampath/api test address` → pass.
 
-#### [ ] M6.2 Pin your house (design 4) `[pilot]`
+#### [x] M6.2 Pin your house (design 4) `[pilot]`
 - **Goal:** Map with a centre pin, "Use my location", search box, live zone/fee line, Confirm.
 - **Files:** + `apps/mobile/app/(customer)/address/pin.tsx` + test.
 - **Depends on:** ARCHITECTURE §2 (react-native-maps, expo-location); design 4.
@@ -508,7 +508,7 @@ Branch: `m6-address`. Module goal: the server, not the phone, decides distance, 
 - **Acceptance:** An address saved here is usable at checkout and shows its zone and fee.
 - **Done when:** `pnpm --filter mobile test details` → pass.
 
-#### [ ] M6.4 Outside 10 km (design 6) and leads list `[pilot]`
+#### [x] M6.4 Outside 10 km (design 6) and leads list `[pilot]`
 - **Goal:** Friendly "we don't deliver here yet" screen; leads visible to the owner.
 - **Files:** + `apps/mobile/app/(customer)/address/no-service.tsx` + test, + `apps/admin/src/routes/customers/leads.tsx` + test.
 - **Depends on:** design 6; spec "saves the number as a lead".
@@ -815,7 +815,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 ## M12 · Rider app and cash (31 Dec–1 Jan)
 Branch: `m12-rider`. Module goal: the rider delivers a run, collects money, and the shop settles cash to the rupee.
 
-#### [ ] M12.1 `rider_run` RPC `[pilot]`
+#### [x] M12.1 `rider_run` RPC `[pilot]`
 - **Goal:** Today's assigned orders for the signed-in rider, nearest first from the shop, with totals.
 - **Files:** + migration + `supabase/tests/rpc_rider_run.test.sql`, + `packages/api/src/rider.ts` + test.
 - **Depends on:** spec "Rider app" (simple distance order is enough for 12 stops).

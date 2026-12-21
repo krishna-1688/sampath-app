@@ -6,6 +6,8 @@ import { toQuoteItems, type Cart } from '@sampath/shared';
 export function discovery(port: RpcPort) {
   const call = <T>(fn: string, args: Record<string, unknown> = {}) => port.rpc<T>(fn, args);
   return {
+    /** M5.4b: Notify me for a sold-out size. true = newly stored, false = already asked. */
+    requestStockAlert: (variantId: string) => call<boolean>('request_stock_alert', { p_variant: variantId }),
     homeFeed: (zone?: string) => call<HomeSection[]>('home_feed', { p_zone: zone }),
     search: (q: string, limit = 20, offset = 0) => call<SearchResult>('search_products', { q, p_limit: limit, p_offset: offset }),
     suggest: async (q: string): Promise<Suggest> =>

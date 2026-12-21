@@ -1091,5 +1091,12 @@
       "title": "Monthly list",
       "body": "Time to send \"{{name}}\" again? Open the app and send it in one tap."
     }
+  },
+  "sizeSheet": {
+    "total": "Total",
+    "done": "Done",
+    "notified": "We'll tell you when it's back",
+    "notifyFailed": "Couldn't save that. Try again.",
+    "close": "Close"
   }
 }
