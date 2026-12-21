@@ -1,5 +1,6 @@
 import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, pickName, radii, rupees, t, tags, tap, type Lang } from '@sampath/shared';
 import type { Item, Quote } from '@sampath/api';
@@ -50,9 +51,25 @@ export interface CartViewProps {
   onBack?: () => void;
   /** Photo of a product, from items this phone has already seen. */
   imageOf?: (productId: string) => string | null;
+  /** Empty cart (14b): "Order by <b>1 PM</b> and it reaches you…", split so the time can be bold. */
+  emptyNote?: { before: string; time: string; after: string } | null;
+  /** Empty cart (14b): items from the last order; empty when signed out or none. */
+  lastOrder?: Item[];
+  onRepeatAll?: () => void;
 }
 
 const fill = (tpl: string, n: number | string) => tpl.replace('{n}', String(n));
+
+/** Shopping bag with a smile (design 14b). */
+function BagArt() {
+  return (
+    <Svg width={64} height={64} viewBox="0 0 64 64" fill="none">
+      <Path d="M14 22h36l-3 32a4 4 0 0 1-4 4H21a4 4 0 0 1-4-4z" stroke={colors.shopGreen} strokeWidth={3} strokeLinejoin="round" />
+      <Path d="M24 22v-4a8 8 0 0 1 16 0v4" stroke={colors.shopGreen} strokeWidth={3} strokeLinecap="round" />
+      <Path d="M25 38c4 4 10 4 14 0" stroke={colors.turmeric} strokeWidth={3} strokeLinecap="round" />
+    </Svg>
+  );
+}
 
 function Radio({ on }: { on: boolean }) {
   return <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>;
@@ -77,10 +94,50 @@ export function CartView(p: CartViewProps) {
   );
 
   if (p.empty) {
+    const other = t(p.lang === 'ta' ? 'en' : 'ta').cartPage.emptyTitle;
+    const last = p.lastOrder ?? [];
     return (
-      <View style={[styles.white, { paddingTop: insets.top }]}>
-        {header()}
-        <EmptyState title={c.emptyTitle} body={c.emptyBody} actionLabel={c.browse} onAction={p.onBrowse} />
+      <View style={styles.screen}>
+        <View style={[styles.headerWrap, { paddingTop: insets.top }]}>{header()}</View>
+        <ScrollView contentContainerStyle={styles.emptyBody}>
+          <View style={styles.emptyTop}>
+            <View style={styles.bag}><BagArt /></View>
+            <AppText accessibilityRole="header" style={styles.emptyTitle}>{c.emptyTitle}</AppText>
+            <AppText style={styles.emptyOther}>{other}</AppText>
+            {p.emptyNote ? (
+              <AppText style={styles.emptyNote}>
+                {p.emptyNote.before}<AppText style={[styles.emptyNote, styles.bold]}>{p.emptyNote.time}</AppText>{p.emptyNote.after}
+              </AppText>
+            ) : <AppText style={styles.emptyNote}>{c.emptyBody}</AppText>}
+          </View>
+          <View style={styles.emptyBtns}>
+            <Button label={c.browse} onPress={p.onBrowse} />
+            <Pressable accessibilityRole="button" accessibilityLabel={c.sendPhoto} onPress={p.onAddList} style={styles.photoBtn}>
+              <Icon name="camera" size={18} color={colors.shopGreen} />
+              <AppText style={[styles.linkText, styles.shrink]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{c.sendPhoto}</AppText>
+            </Pressable>
+          </View>
+          {last.length > 0 ? (
+            <View style={styles.gap10}>
+              <View style={styles.secRow}>
+                <AppText accessibilityRole="header" style={styles.sec}>{s.searchPage.lastOrder}</AppText>
+                {p.onRepeatAll ? (
+                  <Pressable accessibilityRole="button" accessibilityLabel={c.repeatAll} onPress={p.onRepeatAll} style={styles.link}>
+                    <AppText style={styles.linkText}>{c.repeatAll}</AppText>
+                  </Pressable>
+                ) : null}
+              </View>
+              <FlatList horizontal showsHorizontalScrollIndicator={false} data={last} keyExtractor={(i) => i.id}
+                ItemSeparatorComponent={() => <View style={styles.sep} />}
+                renderItem={({ item }) => (
+                  <View style={styles.cardBox}>
+                    <ItemCard item={item} lang={p.lang} qty={p.qtyOf(item.suggested_variant_id ?? item.variants[0]?.id ?? '')} labels={labels}
+                      onPress={p.onOpenProduct} onAdd={p.onAdd} onChange={p.onChange} onRemove={p.onRemove} onOpenSizes={p.onOpenSizes} onNotify={p.onNotify} />
+                  </View>
+                )} />
+            </View>
+          ) : null}
+        </ScrollView>
       </View>
     );
   }
@@ -333,6 +390,17 @@ const styles = StyleSheet.create({
   saveText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 18, color: colors.headerGreen },
   footNote: { textAlign: 'center', fontSize: 12, lineHeight: 16, color: colors.textMuted },
   sep: { width: 8 },
+  emptyBody: { padding: 16, gap: 20, paddingBottom: 120 },
+  emptyTop: { alignItems: 'center', gap: 6, paddingTop: 20 },
+  bag: { width: 124, height: 124, borderRadius: 62, backgroundColor: tags.free.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  emptyTitle: { fontFamily: FONT.title, fontSize: 22, lineHeight: 28, textAlign: 'center' },
+  emptyOther: { fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center' },
+  emptyNote: { fontSize: 13, lineHeight: 20, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 8 },
+  bold: { fontWeight: '700', color: colors.text },
+  emptyBtns: { gap: 10 },
+  shrink: { flexShrink: 1 },
+  photoBtn: { minHeight: 50, paddingHorizontal: 16, borderRadius: radii.card, borderWidth: 1.5, borderColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.white },
+  secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cardBox: { width: 140 },
   bar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingTop: 10, gap: 10, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
   addr: { flexDirection: 'row', alignItems: 'center', gap: 10 },

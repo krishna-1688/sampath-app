@@ -102,3 +102,27 @@ describe('usePlaceOrder with a late address', () => {
     expect(result.current.errorCode).toBe('bad_address');
   });
 });
+
+// M14.7g (design 16): green header with tick and arrival card, details card, note, two buttons.
+describe('PlacedView matches design 16', () => {
+  const props = { lang: 'en' as const, order: ok, today: '2027-01-04', payMode: 'upi' as const, missingRule: 'call' as const, onTrack: jest.fn(), onHome: jest.fn(),
+    itemCount: 4, address: 'Home · Amman Kovil Street, Melur' };
+  const p = t('en').placed;
+  it('shows the title in both languages and "Order #N"', async () => {
+    await render(<PlacedView {...props} />);
+    expect(screen.getByText(p.title)).toBeTruthy();
+    expect(screen.getByText(t('ta').placed.title)).toBeTruthy();
+    expect(screen.getByText(p.orderNo.replace('{n}', String(ok.order_id)))).toBeTruthy();
+  });
+  it('lists items, how it is paid, where it goes and the out-of-stock choice', async () => {
+    await render(<PlacedView {...props} />);
+    expect(screen.getByText(p.itemsN.replace('{n}', '4'))).toBeTruthy();
+    expect(screen.getByText(p.payBy.replace('{mode}', t('en').cartPage.payUpi))).toBeTruthy();
+    expect(screen.getByText('Home · Amman Kovil Street, Melur')).toBeTruthy();
+    expect(screen.getByText(p.missCall)).toBeTruthy();
+  });
+  it('explains that each item can be watched and the bill comes once packed', async () => {
+    await render(<PlacedView {...props} />);
+    expect(screen.getByText(p.watchNote)).toBeTruthy();
+  });
+});

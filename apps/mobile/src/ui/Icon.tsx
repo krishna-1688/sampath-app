@@ -20,6 +20,7 @@ const ICONS = {
   camera: [<Path key="a" d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" />, <Circle key="b" cx="12" cy="13.5" r="3.5" />],
   clock: [<Circle key="a" cx="12" cy="12" r="9" />, <Path key="b" d="M12 7v5l3 2" />],
   check: [<Path key="a" d="M5 12.5l4.5 4.5L19 7" />],
+  edit: [<Path key="a" d="M4 20h4L19 9l-4-4L4 16z" />, <Path key="b" d="M13 7l4 4" />],
   pin: [<Path key="a" d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />, <Circle key="b" cx="12" cy="9.5" r="2.5" />],
   shield: [<Path key="a" d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" />, <Path key="b" d="M8.5 12l2.5 2.5 4.5-5" />],
   mobile: [<Rect key="a" x="7" y="2.5" width="10" height="19" rx="2.5" />, <Path key="b" d="M11 18.5h2" />],

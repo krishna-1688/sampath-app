@@ -29,6 +29,22 @@ beforeEach(() => {
 afterEach(() => { setAddressService(null); setOrdersService(null); setSession(null); });
 
 describe('cart Place order wiring', () => {
+  it('M14.7g: a slot picked in the sheet is kept only after the Deliver button, then sent with the order', async () => {
+    const placeOrder = jest.fn().mockResolvedValue(placed);
+    const slots = [{ day: '2027-01-04', part: 'evening', left: 6, full: false, closed: false, earliest: true },
+      { day: '2027-01-05', part: 'morning', left: 5, full: false, closed: false, earliest: false }];
+    setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue(slots) } as never);
+    setAddressService({ mine: jest.fn().mockResolvedValue([{ id: 'a1' }]) } as never);
+    await render(<CartScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: t('en').cartPage.change }));
+    await waitFor(() => expect(screen.getByText(t('en').slotSheet.heading)).toBeTruthy());
+    const radios = screen.getAllByRole('radio').filter((r) => String(r.props.accessibilityLabel).includes(t('en').slotSheet.morning));
+    await fireEvent.press(radios[0]!);
+    await fireEvent.press(screen.getByRole('button', { name: new RegExp(t('en').slotSheet.deliver.replace('{slot}', '')) }));
+    await press();
+    await waitFor(() => expect(placeOrder).toHaveBeenCalled());
+    expect(placeOrder.mock.calls[0]![0]).toMatchObject({ slot: { day: '2027-01-05', part: 'morning' } });
+  });
   it('M14.7g: choosing UPI under "Pay at the door" sends upi; the delivery address is shown', async () => {
     const placeOrder = jest.fn().mockResolvedValue(placed);
     setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue([]) } as never);

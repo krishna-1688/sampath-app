@@ -53,3 +53,41 @@ describe('SlotSheet', () => {
     expect(onSelect).toHaveBeenCalledWith({ day: '2027-01-05', part: 'morning' });
   });
 });
+
+// M14.7g (design 15): grouped by day, FASTEST / FULL tags, a confirm button, a close button.
+describe('SlotSheet matches design 15', () => {
+  it('groups slots under day headers with the weekday and date', async () => {
+    await render(<SlotSheet {...base} />);
+    expect(screen.getByText('TODAY · MON 4 JAN')).toBeTruthy();
+    expect(screen.getByText('TOMORROW · TUE 5 JAN')).toBeTruthy();
+    expect(screen.getByText('WED 6 JAN')).toBeTruthy();
+  });
+  it('says until when to order for the same evening', async () => {
+    await render(<SlotSheet {...base} cutoff="1 PM" />);
+    expect(screen.getByText(en.sameEvening.replace('{time}', '1 PM'))).toBeTruthy();
+  });
+  it('tags the earliest slot FASTEST', async () => {
+    await render(<SlotSheet {...base} />);
+    expect(screen.getByText(en.fastest)).toBeTruthy();
+  });
+  it('the button names the chosen slot and confirms it', async () => {
+    const onConfirm = jest.fn();
+    await render(<SlotSheet {...base} selected={{ day: '2027-01-05', part: 'morning' }} onConfirm={onConfirm} />);
+    await fireEvent.press(screen.getByRole('button', { name: en.deliver.replace('{slot}', `${en.tomorrow}, ${en.morning}`) }));
+    expect(onConfirm).toHaveBeenCalled();
+  });
+  it('with nothing chosen the button names the earliest slot', async () => {
+    await render(<SlotSheet {...base} />);
+    expect(screen.getByRole('button', { name: en.deliver.replace('{slot}', `${en.today}, ${en.evening}`) })).toBeTruthy();
+  });
+  it('has a close button', async () => {
+    const onClose = jest.fn();
+    await render(<SlotSheet {...base} onClose={onClose} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('en').sizeSheet.close }));
+    expect(onClose).toHaveBeenCalled();
+  });
+  it('with no open times it says so instead of an empty sheet', async () => {
+    await render(<SlotSheet {...base} slots={[]} />);
+    expect(screen.getByText(en.noneOpen)).toBeTruthy();
+  });
+});

@@ -67,3 +67,34 @@ describe('Cart (design 14)', () => {
     expect(screen.getByText(`${en.payAtDoorShort} · ${en.payUpi}`)).toBeTruthy();
   });
 });
+
+// M14.7g (design 14b): the empty cart.
+describe('Empty cart (design 14b)', () => {
+  const item = { id: 'p9', name_ta: 'துவரம் பருப்பு', name_en: 'Toor dal', brand: null, category_id: 1, image: null, available: true,
+    variants: [{ id: 'v9', size: '1 kg', price: 168, mrp: 168, available: true, max_qty: 5, off_pct: 0 }] };
+  const empty = { ...base, quote: null, empty: true, emptyNote: { before: 'Order by ', time: '1 PM', after: ' and it reaches you today between 4 and 7 PM.' } };
+  it('shows the title in both languages and when it would arrive', async () => {
+    await render(<CartView {...empty} />);
+    expect(screen.getByText(en.emptyTitle)).toBeTruthy();
+    expect(screen.getByText(t('ta').cartPage.emptyTitle)).toBeTruthy();
+    expect(screen.getByText('1 PM')).toBeTruthy();
+  });
+  it('offers sending a photo of the list', async () => {
+    const onAddList = jest.fn();
+    await render(<CartView {...empty} onAddList={onAddList} />);
+    await fireEvent.press(screen.getByRole('button', { name: en.sendPhoto }));
+    expect(onAddList).toHaveBeenCalled();
+  });
+  it('signed in: last order items with ADD and Repeat all', async () => {
+    const onAdd = jest.fn();
+    const onRepeatAll = jest.fn();
+    await render(<CartView {...empty} lastOrder={[item]} onAdd={onAdd} onRepeatAll={onRepeatAll} />);
+    expect(screen.getByText(all.searchPage.lastOrder)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: en.repeatAll }));
+    expect(onRepeatAll).toHaveBeenCalled();
+  });
+  it('without a last order there is no rail', async () => {
+    await render(<CartView {...empty} lastOrder={[]} />);
+    expect(screen.queryByText(all.searchPage.lastOrder)).toBeNull();
+  });
+});

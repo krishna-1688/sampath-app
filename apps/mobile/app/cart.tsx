@@ -17,10 +17,13 @@ import { getOrdersService } from '../src/ordersService';
 import { useRepeatNotice } from '../src/stores/repeat';
 import { usePlaceOrder } from '../src/features/checkout/usePlaceOrder';
 import { PlacedView } from '../src/features/checkout/PlacedView';
-import { SlotSheet, type SlotChoice } from '../src/features/checkout/SlotSheet';
+import { SlotSheet, slotLabelText, type SlotChoice } from '../src/features/checkout/SlotSheet';
 import { Sheet } from '../src/ui/Sheet';
 import { AppText } from '../src/ui/Text';
 import { Button } from '../src/ui/Button';
+import { TabShell } from '../src/ui/TabShell';
+import { useCached } from '../src/lib/query';
+import type { HomeSection } from '@sampath/api';
 import type { OrderErrorCode } from '@sampath/api';
 
 const NO_ORDERS = { placeOrder: () => Promise.reject(new Error('no orders service')) };
@@ -45,10 +48,22 @@ export default function CartScreen() {
   const [slots, setSlots] = useState<SlotOption[]>([]);
   const [slotOpen, setSlotOpen] = useState(false);
   const [slot, setSlot] = useState<SlotChoice | null>(null);
+  const [pending, setPending] = useState<SlotChoice | null>(null);
+  const [placedCount, setPlacedCount] = useState<number | undefined>(undefined);
   const today = useMemo(() => nextSlot(new Date()).date, []);
   const flow = usePlaceOrder({ api: getOrdersService() ?? NO_ORDERS, addressId: null, missingRule: missing ?? 'call', payMode, slot: slot ?? undefined });
   const signedIn = !!session && !session.expired;
   const preview = nextSlot(new Date());
+  // 14b: "From your last order" reuses the home feed's buy-again items (same cache as Home and Search).
+  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
+  const again = (feed.data ?? []).find((x) => x.kind === 'buy_again');
+  const lastOrder = signedIn && again?.kind === 'buy_again' ? again.items : [];
+  const emptyNote = (() => {
+    const c = t(lang).cartPage;
+    const tpl = (preview.day === 'today' ? c.emptyToday : c.emptyTomorrow).replace('{start}', clock(preview.start)).replace('{end}', clock(preview.end));
+    const [before, after] = tpl.split('{time}');
+    return { before: before ?? '', time: clock(preview.cutoff), after: after ?? '' };
+  })();
   useEffect(() => {
     if (!signedIn) { setAddress(null); return; }
     let live = true;
@@ -67,6 +82,7 @@ export default function CartScreen() {
       const mine = await addresses.mine();
       if (mine.length === 0) return router.push('/address/pin' as never);
       // M6.5: the default chosen in Account; without one, the newest (M7.6).
+      setPlacedCount(cart.length);
       await flow.place((mine.find((a) => a.is_default) ?? mine[0]!).id);
     } catch {
       router.push('/address/pin' as never);
@@ -75,7 +91,7 @@ export default function CartScreen() {
   const openSlots = async () => {
     const o = getOrdersService();
     if (!o) return;
-    try { setSlots(await o.availableSlots('cart')); setSlotOpen(true); } catch { /* the sheet simply does not open; the server still picks the earliest slot */ }
+    try { setSlots(await o.availableSlots('cart')); setPending(slot); setSlotOpen(true); } catch { /* the sheet simply does not open; the server still picks the earliest slot */ }
   };
 
   useEffect(() => {
@@ -87,7 +103,7 @@ export default function CartScreen() {
   const handlers = makeCartHandlers((variantId) => {
     const line = quote?.lines.find((l) => l.variant_id === variantId);
     if (line) return { productId: line.product_id, maxQty: 99 };
-    for (const it of suggestions) {
+    for (const it of [...suggestions, ...lastOrder]) {
       const v = it.variants.find((x) => x.id === variantId);
       if (v) return { productId: it.id, maxQty: v.max_qty };
     }
@@ -96,9 +112,10 @@ export default function CartScreen() {
   const noop = () => {};
 
   if (flow.order && flow.state === 'done')
-    return <PlacedView lang={lang} order={flow.order} today={today} payMode={payMode} missingRule={missing ?? 'call'} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
+    return <PlacedView lang={lang} order={flow.order} today={today} payMode={payMode} missingRule={missing ?? 'call'} itemCount={placedCount}
+      address={address ? `${address.label} · ${address.line}` : null} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
 
-  return (
+  const content = (
     <View style={{ flex: 1 }}>
     <CartView
       quote={quote}
@@ -107,13 +124,16 @@ export default function CartScreen() {
       lang={lang}
       signedIn={signedIn}
       onBack={() => (router.canGoBack?.() ? router.back() : router.replace('/' as never))}
-      cutoff={preview.minutesToCutoff != null ? clock(preview.cutoff) : null}
+      cutoff={!slot && preview.minutesToCutoff != null ? clock(preview.cutoff) : null}
       payMode={payMode}
       onPayMode={setPayMode}
       address={address}
       onChangeAddress={() => router.push('/account/addresses' as never)}
+      emptyNote={emptyNote}
+      lastOrder={lastOrder}
+      onRepeatAll={() => router.push('/orders' as never)}
       imageOf={(id) => quote?.lines.find((l) => l.product_id === id)?.image ?? suggestions.find((i) => i.id === id)?.image ?? null}
-      arrives={`${t(lang).product.arrives} ${slotTitle(new Date(), lang)}`}
+      arrives={`${t(lang).product.arrives} ${slot ? slotLabelText(slot, today, lang) : slotTitle(new Date(), lang)}`}
       missing={missing}
       note={note}
       suggestions={suggestions}
@@ -142,7 +162,9 @@ export default function CartScreen() {
       {notice && notice.capped.length > 0 ? <AppText variant="body">{t(lang).repeatNotice.capped + ' ' + notice.capped.map((s) => (lang === 'ta' ? s.name_ta : s.name_en)).join(', ')}</AppText> : null}
       <Button label={t(lang).repeatNotice.ok} onPress={() => useRepeatNotice.getState().set(null)} />
     </Sheet>
-    <SlotSheet visible={slotOpen} lang={lang} today={today} slots={slots} selected={slot} onClose={() => setSlotOpen(false)} onSelect={(c) => { setSlot(c); setSlotOpen(false); }} />
+    <SlotSheet visible={slotOpen} lang={lang} today={today} slots={slots} selected={pending}
+      cutoff={preview.minutesToCutoff != null ? clock(preview.cutoff) : null}
+      onClose={() => setSlotOpen(false)} onSelect={setPending} onConfirm={(c) => { setSlot(c); setSlotOpen(false); }} />
     <Sheet visible={flow.state === 'moved'} onClose={flow.acceptMove} title={t(lang).placed.movedTitle}>
       <AppText variant="body">{t(lang).placed.movedBody}</AppText>
       {flow.order ? <AppText variant="bodyStrong">{flow.order.slot_day} · {flow.order.slot_part === 'morning' ? t(lang).slotSheet.morning : t(lang).slotSheet.evening}</AppText> : null}
@@ -154,4 +176,6 @@ export default function CartScreen() {
     </Sheet>
     </View>
   );
+  // 14b shows the bottom bar on the empty cart.
+  return cart.length === 0 ? <TabShell active="home" away>{content}</TabShell> : content;
 }

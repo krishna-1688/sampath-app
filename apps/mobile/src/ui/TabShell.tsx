@@ -34,7 +34,8 @@ export function ShellCartBar() {
 }
 
 // M14.7a: the four main screens (Home, Categories, Orders, Account) share the bottom bar.
-export function TabShell({ active, cartBar = false, children }: { active: NavKey; cartBar?: boolean; children: ReactNode }) {
+// `away`: shown on a screen that is not the tab itself (empty cart, design 14b), so every tab navigates.
+export function TabShell({ active, cartBar = false, away = false, children }: { active: NavKey; cartBar?: boolean; away?: boolean; children: ReactNode }) {
   const lang = useLang();
   const n = t(lang).shell.nav;
   return (
@@ -45,7 +46,7 @@ export function TabShell({ active, cartBar = false, children }: { active: NavKey
         active={active}
         labels={{ main: n.main, home: n.home, categories: n.categories, orders: n.orders, account: n.account }}
         onSelect={(k) => {
-          if (k !== active) router.navigate(ROUTES[k] as never);
+          if (away || k !== active) router.navigate(ROUTES[k] as never);
         }}
       />
     </View>

@@ -959,7 +959,7 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
   - [x] d. All categories (8) and listing (9). One grid until groups exist (OQ-51); listing has the header, chips and cart bar; the sub-category rail waits for OQ-27.
   - [x] e. Search (10), results (11), no results (11b). Hint card, recent chips, last-order rows, help card; results header and counts; editable request on no results. "Often bought" and "Did you mean": OQ-52.
   - [x] f. Product (12) and size sheet (13). Migration 0051 (product_detail adds description and detail photos, live). OQ-53.
-  - [ ] g. Cart (14), empty cart (14b), slot sheet (15), placed (16).
+  - [x] g. Cart (14), empty cart (14b), slot sheet (15), placed (16).
   - [ ] h. Orders (23), status (17, 18), bill (24), rate (19).
   - [ ] i. List photo (20, 21, 22).
   - [ ] j. Address (4, 5, 6) and Account (25).
