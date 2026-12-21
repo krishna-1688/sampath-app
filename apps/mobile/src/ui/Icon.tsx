@@ -25,6 +25,9 @@ const ICONS = {
   mobile: [<Rect key="a" x="7" y="2.5" width="10" height="19" rx="2.5" />, <Path key="b" d="M11 18.5h2" />],
   truck: [<Path key="a" d="M3 6h11v10H3zM14 9h4l3 3v4h-7" />, <Circle key="b" cx="7" cy="17.5" r="1.8" />, <Circle key="c" cx="17.5" cy="17.5" r="1.8" />],
   close: [<Path key="a" d="M6 6l12 12M18 6L6 18" />],
+  share: [<Circle key="a" cx="18" cy="5" r="2.5" />, <Circle key="b" cx="6" cy="12" r="2.5" />, <Circle key="c" cx="18" cy="19" r="2.5" />, <Path key="d" d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4" />],
+  card: [<Rect key="a" x="3" y="6" width="18" height="12" rx="2" />, <Path key="b" d="M3 10h18M7 15h4" />],
+  store: [<Path key="a" d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" />, <Path key="b" d="M9 20v-5h6v5" />],
   list: [<Rect key="a" x="5" y="3" width="14" height="18" rx="2" />, <Path key="b" d="M9 8h6M9 12h6M9 16h4" />],
 } as const;
 

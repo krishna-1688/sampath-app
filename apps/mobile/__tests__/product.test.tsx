@@ -70,3 +70,38 @@ describe('ProductView', () => {
     expect(onBack).toHaveBeenCalled();
   });
 });
+
+// M14.7f (design 12): top buttons, second name line, About this item, photo strip.
+describe('ProductView matches design 12', () => {
+  const extra = { onSearch: noop, onShare: noop, onOpenCategory: noop, categoryName: 'Oil and ghee' };
+  it('has search and share at the top', async () => {
+    const onSearch = jest.fn();
+    const onShare = jest.fn();
+    await render(<ProductView {...base} {...extra} onSearch={onSearch} onShare={onShare} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('en').searchHint }));
+    await fireEvent.press(screen.getByRole('button', { name: en.share }));
+    expect(onSearch).toHaveBeenCalled();
+    expect(onShare).toHaveBeenCalled();
+  });
+  it('shows the other-language name with the chosen size under the title', async () => {
+    await render(<ProductView {...base} {...extra} />);
+    expect(screen.getByText(`${oil.name_ta} · 1 L`)).toBeTruthy();
+  });
+  it('"About this item" shows the description, the pack and the category link', async () => {
+    const onOpenCategory = jest.fn();
+    await render(<ProductView {...base} {...extra} item={{ ...oil, description: 'Cold-pressed sesame oil.' }} onOpenCategory={onOpenCategory} />);
+    expect(screen.getByText(en.about)).toBeTruthy();
+    expect(screen.getByText('Cold-pressed sesame oil.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('link', { name: 'Oil and ghee' }));
+    expect(onOpenCategory).toHaveBeenCalledWith(oil.category_id);
+  });
+  it('no description: the About card still gives pack and category', async () => {
+    await render(<ProductView {...base} {...extra} item={{ ...oil, description: null }} />);
+    expect(screen.getByText(en.about)).toBeTruthy();
+    expect(screen.getByText(en.pack)).toBeTruthy();
+  });
+  it('with more than one photo, shows thumbnails and "1 of N"', async () => {
+    await render(<ProductView {...base} {...extra} item={{ ...oil, images: ['a.webp', 'b.webp'] }} />);
+    expect(screen.getByText(en.photoCount.replace('{size}', '1 L').replace('{i}', '1').replace('{n}', '2'))).toBeTruthy();
+  });
+});

@@ -2,6 +2,8 @@
 export interface Variant { id: string; size: string; price: number; mrp: number; available: boolean; max_qty: number; off_pct: number }
 export interface Item {
   id: string; name_ta: string; name_en: string; brand: string | null; category_id: number; image: string | null;
+  /** Product page only (0051). */
+  description?: string | null; images?: string[];
   available: boolean; variants: Variant[];
   score?: number; times?: number; suggested_variant_id?: string;
 }

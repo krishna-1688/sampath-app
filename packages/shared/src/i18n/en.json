@@ -714,7 +714,12 @@
     "similar": "Similar items",
     "goToCart": "Go to cart",
     "back": "Back",
-    "soldOut": "Out of stock"
+    "soldOut": "Out of stock",
+    "share": "Share",
+    "about": "About this item",
+    "pack": "Pack",
+    "category": "Category",
+    "photoCount": "Photos of the {size} pack · {i} of {n}"
   },
   "cartPage": {
     "title": "Your cart",

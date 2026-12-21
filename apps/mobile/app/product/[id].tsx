@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { Item } from '@sampath/api';
+import { Share } from 'react-native';
+import type { HomeSection, Item } from '@sampath/api';
+import { pickName } from '@sampath/shared';
 import { ProductView } from '../../src/features/product/ProductView';
 import { slotText } from '../../src/features/home/SlotHeader';
 import { useLang } from '../../src/i18n';
@@ -16,6 +18,7 @@ export default function ProductScreen() {
   const lang = useLang();
   const prod = useCached<Item | null>({ key: `product:${id}`, fetcher: () => { const d = getDiscoveryService(); return d && id ? d.product(id) : Promise.reject(new Error('no service')); } });
   const sim = useCached<Item[]>({ key: `similar:${id}`, fetcher: () => { const d = getDiscoveryService(); return d && id ? d.similar(id) : Promise.reject(new Error('no service')); } });
+  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
   const item = prod.data;
   const similar = sim.data ?? [];
   const [selected, setSelected] = useState<string>('');
@@ -42,6 +45,8 @@ export default function ProductScreen() {
     }
     return undefined;
   });
+  const grid = (feed.data ?? []).find((x) => x.kind === 'category_grid');
+  const cat = grid?.kind === 'category_grid' ? grid.items.find((c) => c.id === item.category_id) : undefined;
   const qtyOf = (v: string) => cart.find((l) => l.variantId === v)?.qty ?? 0;
   return (
     <ProductView
@@ -61,6 +66,10 @@ export default function ProductScreen() {
       onOpenProduct={(pid) => router.push(`/product/${pid}` as never)}
       onOpenSizes={noop}
       onNotify={noop}
+      onSearch={() => router.push('/search' as never)}
+      onShare={() => void Share.share({ message: `${pickName(item, lang)} · Sampath Super Market` }).catch(() => undefined)}
+      onOpenCategory={(cid) => router.push(`/category/${cid}` as never)}
+      categoryName={cat ? pickName(cat, lang) : null}
     />
   );
 }
