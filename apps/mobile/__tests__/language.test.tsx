@@ -58,3 +58,26 @@ describe('language screen', () => {
     expect(mockPush).toHaveBeenCalledTimes(1);
   });
 });
+
+// M14.7b (design 1): the logo tile, both languages side by side until one is chosen, radio circles.
+describe('language screen matches design 1', () => {
+  it('shows the shop mark', async () => {
+    await render(<LanguageScreen />);
+    expect(screen.getByLabelText('Sampath Super Market')).toBeTruthy();
+  });
+  it('while Tamil is chosen, the tagline and the title also show their English line', async () => {
+    await render(<LanguageScreen />);
+    expect(screen.getByText(t('ta').language.tagline)).toBeTruthy();
+    expect(screen.getByText(t('en').language.tagline)).toBeTruthy();
+    expect(screen.getByText(t('en').language.title)).toBeTruthy();
+    expect(screen.getByText(t('en').language.changeLater)).toBeTruthy();
+  });
+  it('each option has a radio circle that is filled only when chosen', async () => {
+    await render(<LanguageScreen />);
+    expect(screen.getByTestId('radio-ta-dot')).toBeTruthy();
+    expect(screen.queryByTestId('radio-en-dot')).toBeNull();
+    await fireEvent.press(screen.getByRole('radio', { name: /English/ }));
+    expect(screen.getByTestId('radio-en-dot')).toBeTruthy();
+    expect(screen.queryByTestId('radio-ta-dot')).toBeNull();
+  });
+});

@@ -20,6 +20,7 @@ export const colors = {
   chipBorder: '#D6DDD8',
   /** M14.7 (design 25 and others): second lines on the green header, icon tiles, row dividers, cream cards, sign out. */
   onGreenMuted: '#DCEFE3',
+  onGreenFaint: '#BFDCCB',
   iconBg: '#F1F5F2',
   divider: '#EDF1EE',
   cream: '#FFF4D1',

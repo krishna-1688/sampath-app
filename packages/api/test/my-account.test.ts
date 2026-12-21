@@ -65,3 +65,21 @@ describe('my_account (0049)', () => {
     expect(calls).toEqual([['my_account', {}]]);
   });
 });
+
+// M14.7b (design 2 "Rather order by phone? Call the shop"): the shop number is public, before sign-in too (0050).
+describe('shop_contact (0050)', () => {
+  const contact = (by: string | null) => as(by, async () => (await db.query<{ r: { phone: string | null } }>('select public.shop_contact() r')).rows[0]!.r);
+  it('anyone, signed in or not, gets the shop number once it is set, null before', async () => {
+    expect((await contact(null)).phone).toBeNull();
+    await db.query(`update settings set value = '"+914328000000"'::jsonb where key = 'shop_phone'`);
+    expect((await contact(null)).phone).toBe('+914328000000');
+    expect((await contact(ME)).phone).toBe('+914328000000');
+  });
+  it('the typed wrapper calls shop_contact', async () => {
+    const calls: unknown[] = [];
+    const port = { rpc: async (fn: string, args: unknown) => { calls.push([fn, args]); return { phone: null } as never; } } as RpcPort;
+    expect(await accountApi(port).shop()).toEqual({ phone: null });
+    expect(calls).toEqual([['shop_contact', {}]]);
+  });
+});
+
