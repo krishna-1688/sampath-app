@@ -516,7 +516,7 @@ Branch: `m6-address`. Module goal: the server, not the phone, decides distance, 
 - **Acceptance:** No customer outside 10 km can place an order; their number appears in the leads list.
 - **Done when:** `pnpm --filter mobile test no-service && pnpm --filter admin test leads` → pass.
 
-#### [ ] M6.5 Manage addresses in Account (design 25) `[pilot+]`
+#### [x] M6.5 Manage addresses in Account (design 25) `[pilot+]` (0048 applied live; pgTAP twin pending Docker; default vs newest: OQ-47)
 - **Goal:** List, add, edit, delete saved addresses; pick the default.
 - **Files:** + `apps/mobile/app/(customer)/account/addresses.tsx` + test.
 - **Depends on:** design 25 Account (addresses); M6.1.

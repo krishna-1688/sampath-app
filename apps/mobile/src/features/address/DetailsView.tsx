@@ -11,15 +11,19 @@ export interface DetailsViewProps {
   saving: boolean;
   error: string | null;
   onSave: (v: AddressValue) => void;
+  /** M6.5: editing a saved address starts from its words. */
+  initial?: { label?: string; village?: string; landmark?: string; altPhone?: string | null };
 }
 
-export function DetailsView({ lang, villages, mainPhone, saving, error, onSave }: DetailsViewProps) {
+export function DetailsView({ lang, villages, mainPhone, saving, error, onSave, initial }: DetailsViewProps) {
   const s = t(lang).addrDetails;
-  const [village, setVillage] = useState('');
-  const [label, setLabel] = useState('');
+  const [village, setVillage] = useState(initial?.village ?? '');
+  const [label, setLabel] = useState(initial?.label ?? '');
   const [house, setHouse] = useState('');
-  const [landmark, setLandmark] = useState('');
-  const [altPhone, setAltPhone] = useState('');
+  const [landmark, setLandmark] = useState(initial?.landmark ?? '');
+  const [altPhone, setAltPhone] = useState(initial?.altPhone ?? '');
+  // A saved village that is not in today's list stays choosable.
+  const villageList = initial?.village && !villages.includes(initial.village) ? [initial.village, ...villages] : villages;
   const [errors, setErrors] = useState<AddressErrors>({});
 
   const msg = (k: keyof AddressErrors): string | null => {
@@ -45,7 +49,7 @@ export function DetailsView({ lang, villages, mainPhone, saving, error, onSave }
       <AppText variant="title" accessibilityRole="header">{s.title}</AppText>
       <AppText variant="bodyStrong">{s.village}</AppText>
       <View style={styles.chips}>
-        {villages.map((v) => (
+        {villageList.map((v) => (
           <Pressable key={v} accessibilityRole="radio" accessibilityLabel={v} accessibilityState={{ checked: village === v }} onPress={() => setVillage(v)} style={[styles.chip, village === v && styles.chipOn]}>
             <AppText variant="body">{v}</AppText>
           </Pressable>

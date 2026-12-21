@@ -52,7 +52,8 @@ export default function CartScreen() {
     try {
       const mine = await addresses.mine();
       if (mine.length === 0) return router.push('/address/pin' as never);
-      await flow.place(mine[0]!.id);
+      // M6.5: the default chosen in Account; without one, the newest (M7.6).
+      await flow.place((mine.find((a) => a.is_default) ?? mine[0]!).id);
     } catch {
       router.push('/address/pin' as never);
     }

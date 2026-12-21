@@ -39,6 +39,15 @@ describe('cart Place order wiring', () => {
     expect(placeOrder.mock.calls[0]![0]).toMatchObject({ addressId: 'a-new', payMode: 'cash', missingRule: 'call' });
     expect(useCart.getState().cart).toHaveLength(0);
   });
+  it('M6.5: with a default address chosen in Account, the order goes there, not to the newest', async () => {
+    const placeOrder = jest.fn().mockResolvedValue(placed);
+    setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue([]) } as never);
+    setAddressService({ mine: jest.fn().mockResolvedValue([{ id: 'a-new', is_default: false }, { id: 'a-parents', is_default: true }]) } as never);
+    await render(<CartScreen />);
+    await press();
+    await waitFor(() => expect(placeOrder).toHaveBeenCalled());
+    expect(placeOrder.mock.calls[0]![0]).toMatchObject({ addressId: 'a-parents' });
+  });
   it('with no saved address it sends the customer to pin their house and places nothing', async () => {
     const placeOrder = jest.fn();
     setOrdersService({ placeOrder, availableSlots: jest.fn() } as never);

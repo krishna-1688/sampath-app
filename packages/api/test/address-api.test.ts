@@ -36,3 +36,20 @@ describe('addressApi.zoneForPin', () => {
     await expect(addressApi(port(() => { throw new RpcError('zone_for_pin', 'bad_pin'); })).zoneForPin(99, 0)).rejects.toMatchObject({ code: 'bad_pin' });
   });
 });
+
+describe('addressApi manage (M6.5)', () => {
+  it('sends set default, edit and delete with the address id', async () => {
+    const seen: unknown[] = [];
+    const api = addressApi(port((n, a) => (seen.push([n, a]), null)));
+    await api.setDefault('a1');
+    await api.update('a1', { label: 'home', village: 'Melur', landmark: 'near the temple', altPhone: undefined });
+    await api.remove('a1');
+    expect(seen).toEqual([
+      ['set_default_address', { p_id: 'a1' }],
+      ['update_address', { p_id: 'a1', p_label: 'home', p_village: 'Melur', p_landmark: 'near the temple', p_alt_phone: null }],
+      ['delete_address', { p_id: 'a1' }]]);
+  });
+  it.each([['address_in_use'], ['no_such_address'], ['bad_landmark'], ['label_required']])('maps %s to a typed error', async (code) => {
+    await expect(addressApi(port(() => { throw new RpcError('delete_address', code); })).remove('a1')).rejects.toMatchObject({ code });
+  });
+});

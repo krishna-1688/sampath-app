@@ -1202,5 +1202,24 @@
     "notified": "We'll tell you when it's back",
     "notifyFailed": "Couldn't save that. Try again.",
     "close": "Close"
+  },
+  "addresses": {
+    "title": "My addresses",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "edit": "Edit",
+    "delete": "Delete",
+    "add": "Add a new address",
+    "feeLine": "Zone {zone} · delivery fee {fee}",
+    "confirmTitle": "Delete this address?",
+    "confirmYes": "Yes, delete",
+    "confirmNo": "Keep it",
+    "empty": "No saved addresses yet.",
+    "inUse": "This address has an order on the way. You can delete it after the order is delivered or cancelled.",
+    "moveHint": "To move the pin, add a new address and delete this one.",
+    "errLoad": "Couldn't load your addresses. Please try again.",
+    "errSave": "Couldn't save. Please try again.",
+    "retry": "Try again",
+    "checkoutHint": "Orders go to your default address."
   }
 }
