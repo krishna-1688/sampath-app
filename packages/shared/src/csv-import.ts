@@ -54,7 +54,7 @@ export function parseProductCsv(text: string, o: { categories: ImportCategory[];
 
   rows.slice(1).forEach((r, i) => {
     const row = i + 2;
-    const [ta, en, alias, cat, size, priceS, mrpS, barcode, shelf] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => (r[k] ?? '').trim());
+    const [ta = '', en = '', alias = '', cat = '', size = '', priceS = '', mrpS = '', barcode = '', shelf = ''] = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => (r[k] ?? '').trim());
     const fail = (code: ImportErrorCode) => { errors.push({ row, code }); };
     if (!ta || !en) return fail('names_required');
     let category_id: number | null = null;

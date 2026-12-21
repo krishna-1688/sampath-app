@@ -95,3 +95,9 @@ it is only what Claude may build **behind the question** (for example a placehol
 
 ## OQ-13 (still open) · the "Notify me when back in stock" send
 - Not built: requests are stored only. The monthly reminder part of M13.4 is built.
+
+## OQ-44 · Cloudflare R2 for product photos (M4.1)
+- `r2-sign` is deployed and its signing matches AWS's published SigV4 example, but it has not signed a real R2 upload: it needs a Cloudflare R2 bucket with a public address, an API token, and these Supabase function secrets: `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_PUBLIC_BASE`. The bucket also needs a CORS rule allowing PUT from the admin site. Until then it answers `storage_not_configured` and photo upload shows an error. Krishna must do this (M0.1 account step).
+
+## OQ-45 · Import needs a supplier (M4.8)
+- Every product needs one main supplier (M4.4 rule), but the spreadsheet columns in the spec have no supplier column. The import screen asks which supplier to give every row; each product can be changed afterwards.
