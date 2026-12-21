@@ -155,3 +155,6 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 ## D-027 · Security audit: cart size cap and closed helpers (22 Dec 2026)
 - cart_quote works before login (anon) and a 1500-line cart took about 2.8 s of database time in PGlite. cart_quote, place_order and place_order_phone now refuse more than 200 lines with `too_many_lines` (migration 0054). 200 is a technical ceiling, not a shop rule: a family's monthly order is well under 100 lines.
 - Internal helpers (correct_query, expand_query, query_words, tamil_match, bought_together_ids, item_json) are no longer callable with the app keys; the definer functions that use them are unchanged.
+
+## D-028 · Android backup off (22 Dec 2026)
+- The Supabase session (refresh token) is kept in AsyncStorage on the phone. `android.allowBackup: false` stops Android from copying app storage into device or cloud backups. Moving the session to expo-secure-store is OQ-57.

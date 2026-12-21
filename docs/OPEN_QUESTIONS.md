@@ -164,3 +164,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **R3 UPI / Cash tabs and the QR code:** the QR needs the shop's UPI ID (OQ-08) and a QR library; both "received" buttons stay visible (the expected one is yellow) instead of tabs.
 - **R3 "Photo of the handed-over crate · optional"** needs a storage bucket and a rule for who may see it; not built.
 - **R1 "Check" link next to "All crates loaded"**: no separate crate-check screen exists; left out.
+
+## OQ-57 · Security items before the pilot (docs/SECURITY_AUDIT.md)
+- **S-1, critical:** the five test OTP numbers (incl. owner) and their fixed code are in the public repo and live on `sampath-pilot`. **Default chosen:** nothing changed on the hosted project (changing it would lock out today's testing and needs Krishna's go-ahead). Krishna: before 3 Jan remove them in the dashboard (or use a separate staging project), make the repo private, and give staff their real numbers.
+- **S-2:** keep the phone's login session in `expo-secure-store` (new library) instead of AsyncStorage? Default: AsyncStorage with Android backup off (D-028).
+- **S-5:** approve the live black-box attack run against the dev project (anon key only, non-destructive)?

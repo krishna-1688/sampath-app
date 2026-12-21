@@ -7,7 +7,8 @@ const config: ExpoConfig = {
   scheme: 'sampath',
   orientation: 'portrait',
   userInterfaceStyle: 'light',
-  android: { package: 'in.sampath.app' },
+  // D-028: the session sits in app storage; keep it out of Android backups.
+  android: { package: 'in.sampath.app', allowBackup: false },
   plugins: [
     'expo-router',
     // D-025: "Use my location" on the pin screen; only while the app is open, never in the background.
