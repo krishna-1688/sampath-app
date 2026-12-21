@@ -80,3 +80,11 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Question:** For a list order, does the typed bill amount already include the delivery charge, or is the fee added on top?
 - **Default chosen:** `final_total` is the typed bill amount (D-007: the bill is final). `orders.fee` stores the zone fee, or 0 from ₹1,500, for information only. Change it by adding `fee` to the total in `price_list_order` and the approve screen.
 - **Also decided (defaults):** a second slot place for over 40 items is refused with `slot_full` if the slot has no room (staff can then call the customer); the trust limit for "pack directly" is the setting `list_trust_limit` = 3000 (OQ-12 placeholder); the 2-hour "not approved" alert is not built yet (M11.5 board alert, with M13 notifications).
+
+## OQ-41 · Monthly list: default reminder day (M11.6)
+- **Question:** On which day should the monthly reminder default to?
+- **Default chosen:** day 1 (the spec says "reminder on the 1st"). `set_list_reminder` accepts 1 to 28 or none; the app has no day picker yet, so every list saved from the send screen reminds on the 1st. The reminder itself is sent in M13.4.
+- **Also:** there is no link to the monthly list screen from Account yet (no Account screen exists); the screen is at `/monthly-list`.
+
+## OQ-42 · Nightly photo cleanup needs two Vault secrets (M11.7)
+- Migration 0038 schedules `cleanup-lists` at 03:00 IST, but only runs once the project has Vault secrets `project_url` and `service_role_key` (Dashboard → Vault). I do not put the service key in code or migrations, so the schedule does nothing until Krishna adds them. The function is deployed; `deno test` has not run (no Deno), the same cases run under Vitest.

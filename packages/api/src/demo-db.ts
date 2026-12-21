@@ -37,6 +37,8 @@ export const DEMO_SQL_FILES = [
   'migrations/0034_list_orders.sql',
   'migrations/0036_lists_to_bill.sql',
   'migrations/0037_order_detail_list.sql',
+  'migrations/0038_cleanup_lists.sql',
+  'migrations/0039_saved_lists.sql',
   'seed.sql',
 ] as const;
 

@@ -872,5 +872,19 @@
       "no_address": "Add an address first.",
       "unknown": "Couldn't send. Please try again."
     }
+  },
+  "monthly": {
+    "title": "My monthly list",
+    "empty": "No saved list yet. When you send a list, choose \"Save as my monthly list\".",
+    "photos": "{n} photos",
+    "remindOn": "Remind me on the {d} of every month",
+    "noReminder": "No reminder",
+    "sendNow": "Send now",
+    "sending": "Sending…",
+    "remove": "Remove",
+    "viewOrder": "View order",
+    "saveToggle": "Save as my monthly list",
+    "saved": "Saved as your monthly list.",
+    "saveFailed": "Couldn't save it."
   }
 }

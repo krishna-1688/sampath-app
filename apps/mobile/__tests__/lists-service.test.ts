@@ -38,3 +38,15 @@ describe('makeListsService', () => {
     await expect(makeListsService(k.c, async () => new ArrayBuffer(3)).upload('p', 'f')).rejects.toThrow('too big');
   });
 });
+
+describe('makeListsService copy (M11.6)', () => {
+  it('copies inside the lists bucket and throws when storage refuses', async () => {
+    const copy = jest.fn().mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { message: 'nope' } });
+    const from = jest.fn(() => ({ upload: jest.fn(), copy }));
+    const svc = makeListsService({ auth: { getUser: jest.fn() }, storage: { from }, rpc: jest.fn() } as never);
+    await svc.copy('u/a.jpg', 'u/b.jpg');
+    expect(from).toHaveBeenCalledWith('lists');
+    expect(copy).toHaveBeenCalledWith('u/a.jpg', 'u/b.jpg');
+    await expect(svc.copy('x', 'y')).rejects.toThrow('nope');
+  });
+});

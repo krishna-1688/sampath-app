@@ -87,3 +87,14 @@ describe('useSendList (design 21)', () => {
     await act(async () => { release(); });
   });
 });
+
+describe('useSendList sent paths (M11.6)', () => {
+  it('keeps the uploaded paths after a successful send, so the list can be saved as a monthly list', async () => {
+    const deps = { uid: 'u1', newDraft: () => 'd1', key: () => 'k1', compress: async (u: string) => u, upload: async () => undefined,
+      api: { submit: jest.fn().mockResolvedValue({ order_id: 9, slot_day: 'd', slot_part: 'morning', repeat: false }) } };
+    const h = await renderHook(() => useSendList(deps as never));
+    expect(h.result.current.sentPaths).toEqual([]);
+    await act(async () => { await h.result.current.send({ photos: ['a', 'b'], addressId: 'x', note: null, missingRule: 'call', payMode: 'cash' }); });
+    expect(h.result.current.sentPaths).toEqual(['u1/d1/1.jpg', 'u1/d1/2.jpg']);
+  });
+});

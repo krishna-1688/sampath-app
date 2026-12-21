@@ -761,7 +761,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** List photos are private to the customer and staff.
 - **Done when:** `supabase test db` → pass.
 
-#### [~] M11.2 Photo of your list (design 20) `[pilot]`
+#### [x] M11.2 Photo of your list (design 20) `[pilot]`
 - **Goal:** Camera with page corners, up to 5 photos, gallery, compress to ≈1280 px JPEG 0.6 (≈200 KB).
 - **Files:** + `apps/mobile/app/(customer)/list/capture.tsx` + test, + `apps/mobile/src/lib/compress.ts` + test.
 - **Depends on:** design 20; ARCHITECTURE §8 'List order' (≈1280 px, JPEG 0.6).
@@ -793,7 +793,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** An approved list becomes a normal order in the chosen slot.
 - **Done when:** `supabase test db && pnpm --filter mobile test approve` → pass.
 
-#### [~] M11.6 Monthly list and reminder `[pilot+]`
+#### [x] M11.6 Monthly list and reminder `[pilot+]`
 - **Goal:** Saved monthly list (Account, design 25 "Send now") and a reminder on the 1st.
 - **Files:** + `apps/mobile/app/(customer)/account/monthly-list.tsx` + test; reminder in M13.
 - **Depends on:** design 21 'Save as my monthly list', design 25; spec step 5; D-007 (lists have no item lines in the app, so the photos are what is saved).
@@ -801,7 +801,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** A saved monthly list can be sent again in one tap.
 - **Done when:** `pnpm --filter mobile test monthly` → pass.
 
-#### [~] M11.7 Delete old list photos `[pilot+]`
+#### [x] M11.7 Delete old list photos `[pilot+]`
 - **Goal:** `cleanup-lists` deletes photos 60 days after delivery (pg_cron 03:00 IST); priced data stays.
 - **Files:** + `supabase/functions/cleanup-lists/index.ts` + test, + cron migration.
 - **Depends on:** spec 'Photos are deleted 60 days after delivery'; ARCHITECTURE §8 'Scheduled'.

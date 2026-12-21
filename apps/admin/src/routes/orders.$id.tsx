@@ -3,7 +3,8 @@ import type { Lang, OrderStatus, Role } from '@sampath/shared';
 import { Route as rootRoute } from './__root';
 import { OrderDetailPage } from './orders';
 import { useStaffOrder } from '../features/orders/useStaffOrder';
-import { getBoardSubscribe, getStaffService } from '../boardService';
+import { getBoardSubscribe, getPhotoSigner, getStaffService } from '../boardService';
+import { useSignedUrls } from '../features/lists/useSignedUrls';
 import { useSession } from '../auth/session';
 
 const NO = { orderDetail: () => Promise.reject(new Error('no service')), setStatus: () => Promise.reject(new Error('no service')) };
@@ -11,8 +12,9 @@ const NO = { orderDetail: () => Promise.reject(new Error('no service')), setStat
 export function OrderDetailRoute({ orderId, lang = 'ta' }: { orderId: number; lang?: Lang }) {
   const role = (useSession()?.role ?? 'customer') as Role;
   const o = useStaffOrder({ api: getStaffService() ?? NO, orderId, subscribe: getBoardSubscribe() ?? undefined });
+  const photoUrl = useSignedUrls(o.data?.photos.map((x) => x.path) ?? [], getPhotoSigner());
   return (
-    <OrderDetailPage lang={lang} role={role} data={o.data} error={o.error} busy={o.busy} photoUrl={(path) => path}
+    <OrderDetailPage lang={lang} role={role} data={o.data} error={o.error} busy={o.busy} photoUrl={photoUrl}
       onStatus={(to: OrderStatus, reason) => void o.setStatus(to, reason)} onRetry={() => void o.reload()} />
   );
 }

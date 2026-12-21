@@ -74,3 +74,25 @@ describe('ListSendView (design 21)', () => {
     expect(onViewOrder).toHaveBeenCalledWith(77);
   });
 });
+
+describe('ListSendView save as monthly (design 21)', () => {
+  const m = t('en').monthly;
+  const base = { lang: 'en' as const, count: 2, note: '', missing: 'call' as const, pay: 'cash' as const, busy: false, error: null, sentOrderId: null,
+    onNote: jest.fn(), onMissing: jest.fn(), onPay: jest.fn(), onSend: jest.fn(), onBack: jest.fn(), onViewOrder: jest.fn() };
+  it('shows a switch that is off by default and can be turned on', async () => {
+    const onSaveMonthly = jest.fn();
+    await render(<ListSendView {...base} saveMonthly={false} onSaveMonthly={onSaveMonthly} saveResult={null} />);
+    const sw = screen.getByRole('switch', { name: m.saveToggle });
+    expect(sw.props.value).toBe(false);
+    await fireEvent(sw, 'valueChange', true);
+    expect(onSaveMonthly).toHaveBeenCalledWith(true);
+  });
+  it('after sending it tells whether the list was saved', async () => {
+    await render(<ListSendView {...base} sentOrderId={5} saveMonthly onSaveMonthly={jest.fn()} saveResult="saved" />);
+    expect(screen.getByText(m.saved)).toBeTruthy();
+  });
+  it('without the props there is no switch', async () => {
+    await render(<ListSendView {...base} />);
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+});

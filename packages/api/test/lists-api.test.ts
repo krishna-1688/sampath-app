@@ -44,3 +44,14 @@ describe('listsApi (M11)', () => {
     await expect(listsApi(port(() => { throw new RpcError('approve_list_order', 'not_priced'); })).approve(1)).rejects.toMatchObject({ code: 'not_priced' });
   });
 });
+
+describe('listsApi saved lists (M11.6)', () => {
+  it('mySaved, deleteSaved and setReminder call their functions', async () => {
+    const calls: unknown[] = [];
+    const api = listsApi(port((n, a) => (calls.push([n, a]), n === 'my_saved_lists' ? [] : true)));
+    expect(await api.mySaved()).toEqual([]);
+    expect(await api.deleteSaved('s1')).toBe(true);
+    expect(await api.setReminder('s1', 7)).toBe(true);
+    expect(calls).toEqual([['my_saved_lists', {}], ['delete_saved_list', { p_id: 's1' }], ['set_list_reminder', { p_id: 's1', p_day: 7 }]]);
+  });
+});

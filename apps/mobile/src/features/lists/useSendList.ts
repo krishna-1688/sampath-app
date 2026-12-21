@@ -31,6 +31,7 @@ export function useSendList(deps: SendListDeps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<number | null>(null);
+  const [sentPaths, setSentPaths] = useState<string[]>([]);
   const lock = useRef(false);
   const attempt = useRef<{ draft: string; key: string } | null>(null);
   const d = useRef(deps);
@@ -60,6 +61,7 @@ export function useSendList(deps: SendListDeps) {
       try {
         const r = await d.current.api.submit({ addressId: i.addressId, paths, note: i.note, missingRule: i.missingRule, payMode: i.payMode, trust: i.trust, slot: i.slot, key });
         setOrderId(r.order_id);
+        setSentPaths(paths);
         attempt.current = null;
       } catch (e) {
         setError(e instanceof ListError ? e.code : 'unknown');
@@ -70,5 +72,5 @@ export function useSendList(deps: SendListDeps) {
     }
   }, []);
 
-  return { send, busy, error, orderId };
+  return { send, busy, error, orderId, sentPaths };
 }
