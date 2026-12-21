@@ -158,3 +158,9 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Design 21 "Pack directly, I trust you" (skip approval under ₹3,000)** and the **"List orders: minimum ₹500, free delivery above ₹1,500"** strip use business numbers that are not in the spec data. Not built. Krishna: confirm the numbers and whether to offer the trust option.
 - **Design 22 "Not approved in 2 hours? We'll call you once, then move it to the next slot"** is a timer nobody has given; the line is left out. The "See photos" link needs a signed URL viewer for the `lists` bucket; left out for now.
 - The list is sent to the default address (same rule as the cart, M6.5); it used to take the first address.
+
+## OQ-56 · Rider screens (M14.7k, designs R1–R4)
+- **"Stop 3 of 9 · Crate 3" (R2) and the rider's name with run times "4:18 to 6:52 PM · 18 km" (R1, R4):** `rider_stop` does not return the stop's position in the run, a crate number, or run start/end times. **Default:** the header says "Order #id" with the km pill; the run header shows the date only. Krishna: add these to the RPCs if the riders need them.
+- **R3 UPI / Cash tabs and the QR code:** the QR needs the shop's UPI ID (OQ-08) and a QR library; both "received" buttons stay visible (the expected one is yellow) instead of tabs.
+- **R3 "Photo of the handed-over crate · optional"** needs a storage bucket and a rule for who may see it; not built.
+- **R1 "Check" link next to "All crates loaded"**: no separate crate-check screen exists; left out.

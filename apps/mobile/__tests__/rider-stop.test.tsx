@@ -121,3 +121,16 @@ describe('StopView, saved offline', () => {
     expect(screen.getByText(en.queuedDone)).toBeTruthy();
   });
 });
+
+// M14.7k (design R2): dark header with the order number and the distance pill.
+describe('StopView matches design R2', () => {
+  it('header names the order and shows the km pill', async () => {
+    await render(<StopView {...base} />);
+    expect(screen.getByText(en.orderNo.replace('{n}', '7'))).toBeTruthy();
+    expect(screen.getByText('0.6 km')).toBeTruthy();
+  });
+  it('no km pill when the distance is unknown', async () => {
+    await render(<StopView {...base} stop={{ order: order({ km: null }), items }} />);
+    expect(screen.queryByText(/ km$/)).toBeNull();
+  });
+});

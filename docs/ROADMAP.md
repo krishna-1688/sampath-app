@@ -963,7 +963,7 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
   - [x] h. Orders (23), status (17, 18), bill (24), rate (19).
   - [x] i. List photo (20, 21, 22).
   - [x] j. Address (4, 5, 6) and Account (25).
-  - [ ] k. Rider (R1–R4).
+  - [x] k. Rider (R1–R4).
 - **Depends on:** design screens; D-024; tokens.ts.
 - **Tests first:** per sub-task, Jest tests that find each design element missing today.
 - **Acceptance:** side-by-side screenshots show the same blocks in the same order with the same words.

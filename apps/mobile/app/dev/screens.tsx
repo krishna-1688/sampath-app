@@ -7,6 +7,11 @@ import type { OrderDetail, OrderRow } from '@sampath/api';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
 import { BillView } from '../../src/features/order/BillView';
 import { RateView } from '../../src/features/order/RateView';
+import { summarizeRun, type RunStop } from '@sampath/shared';
+import { RunView } from '../../src/features/rider/RunView';
+import { StopView } from '../../src/features/rider/StopView';
+import { PayView } from '../../src/features/rider/PayView';
+import { SummaryView } from '../../src/features/rider/SummaryView';
 import { PinView } from '../../src/features/address/PinView';
 import { DetailsView } from '../../src/features/address/DetailsView';
 import { OutsideView } from '../../src/features/address/OutsideView';
@@ -48,6 +53,24 @@ export default function DevScreens() {
     case 'rate':
       return <RateView lang={lang} orderLine="Order #1042 · Murugan delivered it" delivered="Delivered at 5:48 PM · Paid ₹752 by UPI" stars={4} tags={['on_time', 'well_packed']}
         comment="" state="idle" onStars={noop} onTag={noop} onComment={noop} onSend={noop} onLater={noop} />;
+    case 'rrun': case 'rsummary': {
+      const st = (order_id: number, name: string, status: RunStop['status'], total: number, pay: string, km: number, landmark: string, paid = 0): RunStop =>
+        ({ order_id, name, status, total, pay_mode: pay, km, landmark, village: order_id === 5 ? 'Pudhur' : 'Melur', phone: '+910000000000', paid_upi: pay === 'upi' ? paid : 0, paid_cash: pay === 'cash' ? paid : 0 });
+      const orders = s === 'rsummary'
+        ? [st(1, 'Revathi', 'delivered', 640, 'upi', 0.3, '', 640), st(2, 'Kannan', 'delivered', 770, 'cash', 0.4, '', 770), st(3, 'Lakshmi', 'returned', 752, 'upi', 0.6, '')]
+        : [st(1, 'Revathi', 'delivered', 640, 'upi', 0.3, '', 640), st(2, 'Kannan', 'delivered', 770, 'cash', 0.4, '', 770), st(3, 'Lakshmi', 'out', 752, 'upi', 0.6, 'Amman temple, green gate'),
+           st(4, 'Saravanan', 'out', 1260, 'cash', 1.1, 'Behind the ration shop'), st(5, 'Meena', 'out', 2180, 'upi', 2.3, 'Blue house near the school')];
+      if (s === 'rsummary') return <SummaryView lang={lang} dateLabel="Thu 17 Dec" summary={summarizeRun(orders)} handedOver={false} onHandOver={noop} onBack={noop} onDone={noop} />;
+      return <RunView lang={lang} run={{ orders, delivered: 2, collected: 1410, to_collect: 4192 }} dateLabel="Thu 17 Dec" stale={false} loading={false} error={false} loadFailed={false}
+        onLoadAll={noop} onLoadOne={noop} onOpenStop={noop} onEnd={noop} onRetry={noop} />;
+    }
+    case 'rstop':
+      return <StopView lang={lang} reason={null} sending={false} sendError={false} outcome={null} loadError={false} onBack={noop} onOpenUrl={noop} onReason={noop} onConfirmFail={noop} onHandedOver={noop} onDone={noop}
+        stop={{ order: { id: 1042, status: 'out', total: 752, pay_mode: 'upi', paid_upi: 0, paid_cash: 0, name: 'Lakshmi', phone: '+910000000000', alt_phone: null, village: 'Melur', landmark: 'Amman temple, green gate', lat: 11.2, lng: 78.9, km: 0.6, tries: 0 },
+          items: [{ name_ta: 'அரிசி', name_en: 'Ponni rice', size: '5 kg', qty: 1, swapped: false }, { name_ta: 'எண்ணெய்', name_en: 'Gingelly oil', size: '1 L', qty: 2, swapped: true }] }} />;
+    case 'rpay':
+      return <PayView lang={lang} orderId={1042} due={752} payMode="upi" upiUri={null} result={null} busy={false} error={null} upi="" cash="" reason=""
+        onFull={noop} onCustom={noop} onUpi={noop} onCash={noop} onReason={noop} onBack={noop} onDone={noop} />;
     case 'pin':
       return <PinView lang={lang} state="ok" zone={{ status: 'ok', zone: 'A', km: 2.4, fee: 10, min_order: 300, free_above: 500 }} locationDenied={false}
         onUseLocation={noop} onConfirm={noop} map={null} place="Amman Kovil Street, Melur" onBack={noop} />;

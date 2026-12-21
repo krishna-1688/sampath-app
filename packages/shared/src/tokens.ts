@@ -36,6 +36,8 @@ export const colors = {
   creamText: '#4A4232',
   dotOff: '#C9D3CC',
   tileBg: '#F3F6F2',
+  /** M14.7k (design R1): total boxes on the dark rider header, 12% white on text. */
+  riderChip: '#363A37',
 } as const;
 
 /** Category tile backgrounds on Home and Categories (designs 7, 8), used in turn. */

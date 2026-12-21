@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, tap, t, type Lang } from '@sampath/shared';
 import { AppText, FONT } from '../../ui/Text';
@@ -30,6 +30,7 @@ export function ListPhotoView({ lang, photos, full, error, onTake, onPick, onRem
   const slots = Math.min(MAX_LIST_PHOTOS, photos.length + (full ? 0 : 1));
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
+      <StatusBar barStyle="light-content" />
       <View style={styles.top}>
         <Pressable accessibilityRole="button" accessibilityLabel={s.close} onPress={onClose} style={styles.iconBtn}>
           <Icon name="close" size={24} color={colors.white} strokeWidth={2.4} />

@@ -1,6 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
 import { canEndRun, colors, crateCount, nextStop, radii, rupees, t, tags, tap, totalKm, type Lang, type RiderRun, type RunStop } from '@sampath/shared';
-import { AppText } from '../../ui/Text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppText, FONT } from '../../ui/Text';
+import { Icon } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
 
 export interface RunViewProps {
@@ -27,6 +29,7 @@ export function RunView(p: RunViewProps) {
   const nextNo = next ? orders.indexOf(next) + 1 : 0;
   const crates = crateCount(orders);
   const endOk = canEndRun(orders);
+  const insets = useSafeAreaInsets();
 
   const payTag = (o: RunStop) => {
     const paid = o.status === 'delivered';
@@ -36,11 +39,12 @@ export function RunView(p: RunViewProps) {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.header}>
+      <StatusBar barStyle="light-content" />
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
         <View style={styles.headerTop}>
           <View>
-            <AppText variant="caption" color={colors.turmeric}>{s.brand}</AppText>
-            <AppText variant="title" color={colors.white} accessibilityRole="header">{s.title}</AppText>
+            <AppText style={styles.brand}>{s.brand}</AppText>
+            <AppText style={styles.title} accessibilityRole="header">{s.title}</AppText>
           </View>
           <AppText variant="body" color={colors.chipBorder}>{p.dateLabel}</AppText>
         </View>
@@ -65,7 +69,8 @@ export function RunView(p: RunViewProps) {
         {orders.length > 0 ? (
           <>
             <View style={styles.banner}>
-              <AppText variant="body" style={styles.flex}>
+              {crates.all ? <Icon name="check" size={18} color={colors.shopGreen} strokeWidth={2.6} /> : null}
+              <AppText style={styles.bannerText}>
                 {crates.all ? s.allLoaded.replace('{n}', String(crates.total)) : s.someLoaded.replace('{loaded}', String(crates.loaded)).replace('{total}', String(crates.total))}
               </AppText>
               {!crates.all ? <Pressable accessibilityRole="button" accessibilityLabel={s.loadAll} onPress={p.onLoadAll} style={styles.bannerBtn}><AppText variant="bodyStrong" color={colors.shopGreen}>{s.loadAll}</AppText></Pressable> : null}
@@ -73,7 +78,7 @@ export function RunView(p: RunViewProps) {
             {p.loadFailed ? <AppText variant="bodyStrong" color={colors.kumkum}>{s.loadFailed}</AppText> : null}
 
             <View style={styles.listHead}>
-              <AppText variant="section">{s.stops}</AppText>
+              <AppText style={[styles.sec, styles.flex]}>{s.stops}</AppText>
               <AppText variant="small" color={colors.textMuted}>{s.totalKm.replace('{km}', String(totalKm(orders)))}</AppText>
             </View>
 
@@ -86,7 +91,7 @@ export function RunView(p: RunViewProps) {
                   <Pressable key={o.order_id} accessibilityRole="button" accessibilityLabel={`${o.name ?? ''} ${o.village ?? ''}`.trim()} onPress={() => p.onOpenStop(o.order_id)}
                     style={[styles.stop, i > 0 && styles.stopSep, isNext && styles.stopNext, done && styles.stopDone]}>
                     <View style={[styles.num, done ? styles.numDone : isNext ? styles.numNext : null]}>
-                      <AppText variant="bodyStrong" color={done ? colors.shopGreen : isNext ? colors.white : colors.text}>{done ? '✓' : String(i + 1)}</AppText>
+                      {done ? <Icon name="check" size={18} color={colors.shopGreen} strokeWidth={2.4} /> : <AppText variant="bodyStrong" color={isNext ? colors.white : colors.text}>{String(i + 1)}</AppText>}
                     </View>
                     <View style={styles.flex}>
                       <View style={styles.nameRow}>
@@ -112,10 +117,10 @@ export function RunView(p: RunViewProps) {
         ) : null}
       </ScrollView>
 
-      <View style={styles.bottom}>
-        <View style={styles.flex}>
-          <Button label={s.endRun} onPress={p.onEnd} variant="secondary" disabled={!endOk} />
-        </View>
+      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={s.endRun} accessibilityState={{ disabled: !endOk }} disabled={!endOk} onPress={p.onEnd} style={[styles.end, !endOk && styles.endOff]}>
+          <AppText style={styles.endText} numberOfLines={2}>{s.endRun}</AppText>
+        </Pressable>
         {next ? <View style={styles.flex2}><Button label={s.goTo.replace('{n}', String(nextNo))} onPress={() => p.onOpenStop(next.order_id)} /></View> : null}
       </View>
     </View>
@@ -125,22 +130,31 @@ export function RunView(p: RunViewProps) {
 function Total({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.total}>
-      <AppText variant="section" color={colors.white}>{value}</AppText>
-      <AppText variant="small" color={colors.chipBorder}>{label}</AppText>
+      <AppText style={styles.totalValue} numberOfLines={1} adjustsFontSizeToFit>{value}</AppText>
+      <AppText style={styles.totalLabel} numberOfLines={2}>{label}</AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
-  header: { backgroundColor: colors.text, padding: 16, gap: 14 },
+  header: { backgroundColor: colors.text, paddingHorizontal: 16, paddingBottom: 16, gap: 14 },
+  brand: { fontFamily: FONT.title, fontSize: 11, lineHeight: 15, letterSpacing: 1, color: colors.turmeric },
+  title: { fontFamily: FONT.title, fontSize: 21, lineHeight: 27, color: colors.white },
+  totalValue: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24, color: colors.white },
+  totalLabel: { fontSize: 11, lineHeight: 15, color: colors.chipBorder },
+  bannerText: { flex: 1, fontSize: 14, lineHeight: 20, paddingVertical: 12, color: colors.text },
+  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
+  end: { flex: 1, minHeight: 52, borderRadius: radii.button, borderWidth: 1.5, borderColor: colors.shopGreen, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  endOff: { opacity: 0.4 },
+  endText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen, textAlign: 'center' },
   headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totals: { flexDirection: 'row', gap: 8 },
-  total: { flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: radii.image, paddingVertical: 8, paddingHorizontal: 10 },
+  total: { flex: 1, backgroundColor: colors.riderChip, borderRadius: radii.image, paddingVertical: 8, paddingHorizontal: 10 },
   body: { padding: 12, gap: 10, paddingBottom: 24 },
   note: { textAlign: 'center' },
   center: { alignItems: 'center', gap: 10, padding: 16, textAlign: 'center' },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, borderRadius: radii.image, backgroundColor: tags.free.bg },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 4, borderRadius: radii.image, backgroundColor: tags.free.bg },
   bannerBtn: { minHeight: tap.min, paddingHorizontal: 14, justifyContent: 'center' },
   listHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
   card: { backgroundColor: colors.white, borderRadius: radii.surface, overflow: 'hidden' },
@@ -155,7 +169,7 @@ const styles = StyleSheet.create({
   nextTag: { backgroundColor: colors.turmeric, borderRadius: radii.tag, paddingHorizontal: 6, paddingVertical: 2 },
   amt: { alignItems: 'flex-end' },
   loadBtn: { minHeight: tap.min, minWidth: tap.min, alignItems: 'center', justifyContent: 'center' },
-  bottom: { flexDirection: 'row', gap: 10, padding: 16, paddingBottom: 24, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  bottom: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
   flex: { flex: 1 },
   flex2: { flex: 2 },
 });

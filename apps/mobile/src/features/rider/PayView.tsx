@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View, StatusBar } from 'react-native';
 import { colors, radii, rupees, t, tap, type Lang } from '@sampath/shared';
-import { AppText } from '../../ui/Text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppText, FONT } from '../../ui/Text';
+import { Icon } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
 import type { PayResult } from './usePay';
 
@@ -32,6 +34,7 @@ export function PayView(p: PayViewProps) {
   const [open, setOpen] = useState(false);
   const amount = rupees(p.due);
   const isUpi = p.payMode === 'upi';
+  const insets = useSafeAreaInsets();
 
   if (p.result) {
     return (
@@ -44,15 +47,26 @@ export function PayView(p: PayViewProps) {
 
   return (
     <View style={styles.screen}>
-      <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={p.onBack} style={styles.back}><AppText variant="bodyStrong" color={colors.white}>←</AppText></Pressable>
+      <StatusBar barStyle="light-content" />
+      <View style={[styles.headRow, { paddingTop: insets.top }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={p.onBack} style={styles.back}>
+          <Icon name="back" size={22} color={colors.white} strokeWidth={2.2} />
+        </Pressable>
+        <AppText style={styles.headTitle} accessibilityRole="header">{s.title}</AppText>
+      </View>
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.qr}>
-          <AppText variant="bodyStrong" color={colors.shopGreen}>SAMPATH SUPER MARKET</AppText>
-          <AppText variant="title" style={styles.big}>{amount}</AppText>
+          <AppText style={styles.shopName}>SAMPATH SUPER MARKET</AppText>
+          <AppText style={styles.big}>{amount}</AppText>
           <AppText variant="small" color={colors.textMuted} style={styles.center}>{`${s.scan} · ${s.orderNo.replace('{id}', String(p.orderId))}`}</AppText>
           {p.upiUri === null ? <AppText variant="small" color={colors.textMuted} style={styles.center}>{s.noVpa}</AppText> : null}
         </View>
-        {isUpi ? <AppText variant="body" color={colors.white} style={styles.note}>{s.askSuccess.replace('{amount}', amount)}</AppText> : null}
+        {isUpi ? (
+          <View style={styles.noteRow}>
+            <Icon name="mobile" size={20} color={colors.turmeric} />
+            <AppText variant="body" color={colors.white} style={[styles.note, styles.flex]}>{s.askSuccess.replace('{amount}', amount)}</AppText>
+          </View>
+        ) : null}
 
         {open ? (
           <View style={styles.form}>
@@ -65,7 +79,7 @@ export function PayView(p: PayViewProps) {
         {p.error ? <AppText variant="bodyStrong" color={colors.turmeric}>{s.err[p.error]}</AppText> : null}
       </ScrollView>
 
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
         <Pressable accessibilityRole="button" accessibilityLabel={s.different} onPress={() => setOpen((v) => !v)} style={styles.link}><AppText variant="bodyStrong" color={colors.white}>{s.different}</AppText></Pressable>
         <View style={styles.pair}>
           <Pressable accessibilityRole="button" accessibilityLabel={s.receivedCash.replace('{amount}', amount)} accessibilityState={{ disabled: p.busy }} disabled={p.busy} onPress={() => p.onFull('cash')} style={[styles.btn, isUpi ? styles.btnGhost : styles.btnMain]}>
@@ -87,11 +101,16 @@ const styles = StyleSheet.create({
   back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
   body: { padding: 20, gap: 14 },
   qr: { backgroundColor: colors.white, borderRadius: 22, padding: 20, alignItems: 'center', gap: 10 },
-  big: { fontSize: 38 },
+  big: { fontFamily: FONT.title, fontSize: 38, lineHeight: 46, color: colors.text },
+  shopName: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, letterSpacing: 1.5, color: colors.shopGreen },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingLeft: 4, paddingRight: 16 },
+  headTitle: { flex: 1, fontFamily: FONT.title, fontSize: 18, lineHeight: 24, color: colors.white },
+  noteRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
+  flex: { flex: 1 },
   note: { lineHeight: 22 },
   form: { gap: 8 },
   input: { minHeight: tap.min, backgroundColor: colors.white, borderRadius: radii.image, paddingHorizontal: 12 },
-  bottom: { padding: 16, paddingBottom: 24, gap: 6 },
+  bottom: { paddingHorizontal: 16, paddingTop: 8, gap: 6 },
   link: { minHeight: tap.min, alignItems: 'center', justifyContent: 'center' },
   pair: { gap: 10 },
   btn: { minHeight: 56, borderRadius: radii.button, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12 },

@@ -1178,7 +1178,8 @@
     "backToRun": "Back to my run",
     "error": "Couldn't send. Please try again.",
     "loadError": "Couldn't load this stop.",
-    "queuedDone": "Saved on your phone. It will be sent to the shop when the network is back."
+    "queuedDone": "Saved on your phone. It will be sent to the shop when the network is back.",
+    "orderNo": "Order #{n}"
   },
   "riderPay": {
     "title": "Collect payment",

@@ -1,6 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
 import { FAIL_REASONS, callUrl, colors, navigateUrl, payLabel, radii, rupees, smsUrl, t, tags, tap, type FailReason, type Lang, type RiderStop, type StopItem } from '@sampath/shared';
-import { AppText } from '../../ui/Text';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { AppText, FONT } from '../../ui/Text';
+import { Icon, type IconName } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
 
 export interface StopViewProps {
@@ -21,6 +23,7 @@ export interface StopViewProps {
 
 export function StopView(p: StopViewProps) {
   const s = t(p.lang).riderStop;
+  const insets = useSafeAreaInsets();
 
   if (p.outcome) {
     return (
@@ -47,17 +50,34 @@ export function StopView(p: StopViewProps) {
   const reasonName = (r: FailReason) => (s.reason as Record<string, string>)[r] ?? r;
   const itemName = (i: StopItem) => (p.lang === 'ta' ? i.name_ta : i.name_en);
 
-  const Tile = ({ label, url, primary }: { label: string; url: string | null; primary?: boolean }) => (
+  const Tile = ({ label, url, primary, icon }: { label: string; url: string | null; primary?: boolean; icon: IconName }) => (
     <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !url }} disabled={!url} onPress={() => url && p.onOpenUrl(url)}
       style={[styles.tile, primary ? styles.tilePrimary : styles.tileSecondary, !url && styles.tileOff]}>
-      <AppText variant="bodyStrong" color={primary ? colors.white : colors.shopGreen}>{label}</AppText>
+      <Icon name={icon} size={20} color={primary ? colors.white : colors.shopGreen} />
+      <AppText style={[styles.tileText, { color: primary ? colors.white : colors.shopGreen }]} numberOfLines={1} adjustsFontSizeToFit>{label}</AppText>
     </Pressable>
   );
 
   return (
     <View style={styles.screen}>
-      <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={p.onBack} style={styles.back}><AppText variant="bodyStrong">←</AppText></Pressable>
+      <StatusBar barStyle="light-content" />
+      <View style={[styles.head, { paddingTop: insets.top }]}>
+        <View style={styles.headRow}>
+          <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={p.onBack} style={styles.back}>
+            <Icon name="back" size={22} color={colors.white} strokeWidth={2.2} />
+          </Pressable>
+          <AppText style={styles.headTitle}>{s.orderNo.replace('{n}', String(o.id))}</AppText>
+          {o.km != null ? <View style={styles.kmPill}><AppText style={styles.kmText}>{`${o.km} km`}</AppText></View> : null}
+        </View>
+      </View>
       <ScrollView contentContainerStyle={styles.body}>
+        {nav ? (
+          <View style={styles.map} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <View style={[styles.road, styles.roadH]} />
+            <View style={[styles.road, styles.roadV]} />
+            <View style={styles.mapPin}><Icon name="pin" size={34} color={colors.kumkum} strokeWidth={2.6} /></View>
+          </View>
+        ) : null}
         <View style={styles.card}>
           <View style={styles.rowBetween}>
             <View style={styles.flex}>
@@ -77,9 +97,9 @@ export function StopView(p: StopViewProps) {
         </View>
 
         <View style={styles.tiles}>
-          <Tile label={s.navigate} url={nav} primary />
-          <Tile label={s.call} url={call} />
-          <Tile label={s.message} url={sms} />
+          <Tile label={s.navigate} url={nav} primary icon="navigate" />
+          <Tile label={s.call} url={call} icon="phone" />
+          <Tile label={s.message} url={sms} icon="chat" />
         </View>
 
         <View style={styles.card}>
@@ -100,7 +120,7 @@ export function StopView(p: StopViewProps) {
           <View style={styles.reasons} accessibilityRole="radiogroup">
             {FAIL_REASONS.map((r) => (
               <Pressable key={r} accessibilityRole="radio" accessibilityLabel={reasonName(r)} accessibilityState={{ checked: p.reason === r }} onPress={() => p.onReason(r)} style={[styles.reason, p.reason === r && styles.reasonOn]}>
-                <AppText variant="bodyStrong" color={p.reason === r ? colors.kumkum : colors.text}>{reasonName(r)}</AppText>
+                <AppText style={[styles.reasonText, { color: p.reason === r ? colors.kumkum : colors.text }]}>{reasonName(r)}</AppText>
               </Pressable>
             ))}
           </View>
@@ -108,7 +128,7 @@ export function StopView(p: StopViewProps) {
           {p.sendError ? <AppText variant="bodyStrong" color={colors.kumkum}>{s.error}</AppText> : null}
         </View>
       </ScrollView>
-      <View style={styles.bottom}>
+      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
         <Button label={s.handedOver.replace('{amount}', rupees(o.total))} onPress={p.onHandedOver} disabled={p.sending} />
       </View>
     </View>
@@ -120,6 +140,18 @@ const styles = StyleSheet.create({
   doneBox: { justifyContent: 'center', padding: 24, gap: 16 },
   center: { textAlign: 'center' },
   back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
+  head: { backgroundColor: colors.text },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingLeft: 4, paddingRight: 14 },
+  headTitle: { flex: 1, fontFamily: FONT.title, fontSize: 18, lineHeight: 24, color: colors.white },
+  kmPill: { backgroundColor: colors.turmeric, borderRadius: radii.tag, paddingHorizontal: 8, paddingVertical: 4 },
+  kmText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, color: colors.text },
+  map: { height: 120, marginHorizontal: -12, marginTop: -12, backgroundColor: colors.shopGreenTint, overflow: 'hidden' },
+  road: { position: 'absolute', backgroundColor: colors.white },
+  roadH: { left: 0, right: 0, top: 36, height: 10 },
+  roadV: { top: 0, bottom: 0, left: '55%', width: 10 },
+  mapPin: { position: 'absolute', left: '51%', top: 26 },
+  tileText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19 },
+  reasonText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 17, textAlign: 'center' },
   body: { padding: 12, gap: 10, paddingBottom: 24 },
   card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 14, gap: 8 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
@@ -127,15 +159,15 @@ const styles = StyleSheet.create({
   amt: { alignItems: 'flex-end' },
   landmark: { padding: 10, borderRadius: radii.image, backgroundColor: tags.swapped.bg },
   tiles: { flexDirection: 'row', gap: 8 },
-  tile: { flex: 1, minHeight: 72, borderRadius: radii.button, alignItems: 'center', justifyContent: 'center' },
+  tile: { flex: 1, minHeight: 72, borderRadius: radii.button, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
   tilePrimary: { backgroundColor: colors.shopGreen },
   tileSecondary: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.shopGreen },
   tileOff: { opacity: 0.4 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28 },
   reasonHead: { marginHorizontal: 4, marginBottom: 6 },
   reasons: { flexDirection: 'row', gap: 6 },
-  reason: { flex: 1, minHeight: tap.min, borderRadius: radii.add, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  reason: { flex: 1, minHeight: 52, paddingVertical: 6, borderRadius: radii.add, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   reasonOn: { borderColor: colors.kumkum, backgroundColor: tags.full.bg },
   confirm: { marginTop: 8 },
-  bottom: { padding: 16, paddingBottom: 24, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  bottom: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
 });
