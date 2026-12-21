@@ -664,7 +664,7 @@ Branch: `m9-shop-board`. Module goal: the family runs the day from one tablet.
 - **Acceptance:** A new order shows on the tablet with a sound within 2 s of being placed.
 - **Done when:** `pnpm --filter admin test board` → pass.
 
-#### [ ] M9.2 Order detail and history `[pilot]`
+#### [x] M9.2 Order detail and history `[pilot]`
 - **Goal:** Items, customer, map pin, notes, missing rule, list photos, status history, bill no., payments; status buttons via `set_order_status`.
 - **Files:** + `apps/admin/src/routes/orders.$id.tsx` + test.
 - **Depends on:** spec 'Order detail'; M8.1; customer notes from `profiles.notes`.
@@ -672,7 +672,7 @@ Branch: `m9-shop-board`. Module goal: the family runs the day from one tablet.
 - **Acceptance:** Staff can answer any 'where is my order' call from this one screen.
 - **Done when:** `pnpm --filter admin test orders` → pass.
 
-#### [ ] M9.3 New phone order `[pilot]`
+#### [~] M9.3 New phone order `[pilot]`
 - **Goal:** Find or create the customer by phone, pick address, add items, choose slot, place through the same `place_order`.
 - **Files:** + `apps/admin/src/routes/orders.new.tsx` + test; `place_order` accepts staff callers with `p_user_id` (migration + pgTAP).
 - **Depends on:** spec "New phone order: same rules as the app"; ARCHITECTURE §6 caller "customer, staff".

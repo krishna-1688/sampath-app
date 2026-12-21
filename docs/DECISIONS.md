@@ -95,3 +95,6 @@ Affects: M0.5, M0.8, M3.1, M3.5. The project is the future pilot database: befor
 What: `@supabase/supabase-js` is added to apps/mobile and apps/admin. Only the project URL and the publishable (anon) key are used, from gitignored `.env.local` files; `packages/api` stays free of the library (structural types) so tests keep using PGlite.
 Why: ARCHITECTURE §2 already names it; this wires the screens to the live project (D-014).
 Affects: M3.5, M5.5, every screen service.
+
+## D-016 · Phone orders go through `place_order_phone` (M9.3)
+`place_order` keeps its signature and is customer-only. Staff place orders for a customer with `place_order_phone(p_user_id, ...)`, allowed for billing and owner. Both call one internal body `_place_order_for(uid, actor, kind, ...)` (migration 0033), so pricing, slots and cutoffs are identical. Phone orders store `kind='phone'`, `source='phone'` and the staff member as the actor on the `placed` event.

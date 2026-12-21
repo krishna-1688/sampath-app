@@ -28,3 +28,35 @@ describe('staffApi (M9.4, M9.5)', () => {
     expect(await api.ridersList()).toEqual([{ id: 'r1', name: 'Murugan', phone: '+91' }]);
   });
 });
+
+describe('staffApi order detail and phone orders (M9.2, M9.3)', () => {
+  const calls: unknown[] = [];
+  const api = () => staffApi(port((n, a) => { calls.push([n, a]); return n === 'find_customer' ? null : { ok: true }; }));
+  it('orderDetail, setStatus, findCustomer, search, quote and slots call the right functions', async () => {
+    calls.length = 0;
+    const a = api();
+    await a.orderDetail(5);
+    await a.setStatus(5, 'cancelled', 'no answer');
+    expect(await a.findCustomer('98765 43210')).toBeNull();
+    await a.search('rice');
+    await a.quote([{ variant_id: 'v', qty: 2 }], 'A');
+    await a.slots();
+    expect(calls).toEqual([
+      ['staff_order_detail', { p_order_id: 5 }],
+      ['set_order_status', { p_order_id: 5, p_to: 'cancelled', p_reason: 'no answer' }],
+      ['find_customer', { p_phone: '98765 43210' }],
+      ['search_products', { q: 'rice', p_limit: 12, p_offset: 0 }],
+      ['cart_quote', { p_items: [{ variant_id: 'v', qty: 2 }], p_zone: 'A' }],
+      ['available_slots', { p_kind: 'cart' }],
+    ]);
+  });
+  it('placePhoneOrder sends the customer, address, lines, rules, slot and key', async () => {
+    calls.length = 0;
+    await api().placePhoneOrder({ userId: 'u', addressId: 'a', lines: [{ variant_id: 'v', qty: 1 }], missingRule: 'call', payMode: 'cash', slot: { day: '2027-01-05', part: 'evening' }, key: 'k' });
+    expect(calls).toEqual([['place_order_phone', { p_user_id: 'u', p_address_id: 'a', p_items: [{ variant_id: 'v', qty: 1 }], p_missing_rule: 'call', p_pay_mode: 'cash', p_slot_day: '2027-01-05', p_slot_part: 'evening', p_key: 'k' }]]);
+  });
+  it('a refused phone order keeps the server code', async () => {
+    const a = staffApi(port(() => { throw new RpcError('place_order_phone', 'below_min', 'P0001', '300'); }));
+    await expect(a.placePhoneOrder({ userId: 'u', addressId: 'a', lines: [], missingRule: 'call', payMode: 'cash', key: 'k' })).rejects.toMatchObject({ code: 'below_min', detail: '300' });
+  });
+});

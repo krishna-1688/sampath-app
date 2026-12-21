@@ -26,13 +26,15 @@ export interface BoardPageProps {
   actions?: BoardActions;
   /** Where a placed or picking card opens the picking screen. */
   pickHref?: (o: BoardOrder) => string;
+  /** Where a card opens the full order page. */
+  detailHref?: (o: BoardOrder) => string;
 }
 
 const SHOWN = 3;
 const istDay = (d: Date, plus = 0) => new Date(d.getTime() + 330 * 60_000 + plus * 86_400_000).toISOString().slice(0, 10);
 const BADGE_STYLE: Record<string, { bg: string; fg: string }> = { PHONE: tags.phone, LIST: tags.swapped, '1ST ORDER': tags.full, CASH: { bg: colors.chipBg, fg: colors.textMuted }, UPI: tags.free };
 
-function Card({ o, lang, actions, pickHref }: { o: BoardOrder; lang: Lang; actions?: BoardActions; pickHref?: (o: BoardOrder) => string }) {
+function Card({ o, lang, actions, pickHref, detailHref }: { o: BoardOrder; lang: Lang; actions?: BoardActions; pickHref?: (o: BoardOrder) => string; detailHref?: (o: BoardOrder) => string }) {
   const s = t(lang).admin.boardPage;
   return (
     <div data-card className="rounded-image bg-white p-2 text-small shadow-sm">
@@ -41,6 +43,7 @@ function Card({ o, lang, actions, pickHref }: { o: BoardOrder; lang: Lang; actio
       <div className="text-textMuted">{s.items.replace('{n}', String(o.items))}</div>
       {o.bill_no ? <div>{o.bill_no}</div> : null}
       {o.bill_flag ? <div className="font-bold text-kumkum">{s.flagged}</div> : null}
+      {detailHref ? <a href={detailHref(o)} aria-label={`${s.openOrder} #${o.id}`} className="mt-1 block text-small font-semibold text-shopGreen underline">{s.openOrder}</a> : null}
       {pickHref && (o.status === 'placed' || o.status === 'picking') ? (
         <a href={pickHref(o)} aria-label={`${s.pickLink} #${o.id}`} className="mt-1 flex min-h-tap items-center justify-center rounded-button border border-shopGreen font-semibold text-shopGreen">{s.pickLink}</a>
       ) : null}
@@ -77,7 +80,7 @@ function AssignBar({ lang, actions }: { lang: Lang; actions: BoardActions }) {
   );
 }
 
-export function BoardPage({ lang, day, now, data, error, onDay, onRetry, onBillLists, actions, pickHref }: BoardPageProps) {
+export function BoardPage({ lang, day, now, data, error, onDay, onRetry, onBillLists, actions, pickHref, detailHref }: BoardPageProps) {
   const s = t(lang).admin.boardPage;
   const lanes = groupBoard(data?.orders ?? []);
   const today = istDay(now);
@@ -129,7 +132,7 @@ export function BoardPage({ lang, day, now, data, error, onDay, onRetry, onBillL
                     <div className="mb-1 flex justify-between text-[11px] font-bold tracking-wide text-textMuted"><span>{s.col[c]}</span><span data-testid="count">{cards.length}</span></div>
                     <div className="flex flex-col gap-1.5">
                       {cards.length === 0 ? <div className="rounded-image border border-dashed border-chipBorder p-2 text-center text-small text-textMuted">{s.none}</div> : null}
-                      {cards.slice(0, SHOWN).map((o) => <Card key={o.id} o={o} lang={lang} actions={actions} pickHref={pickHref} />)}
+                      {cards.slice(0, SHOWN).map((o) => <Card key={o.id} o={o} lang={lang} actions={actions} pickHref={pickHref} detailHref={detailHref} />)}
                       {cards.length > SHOWN ? <div className="text-center text-small font-bold text-textMuted">{s.more.replace('{n}', String(cards.length - SHOWN))}</div> : null}
                     </div>
                   </div>

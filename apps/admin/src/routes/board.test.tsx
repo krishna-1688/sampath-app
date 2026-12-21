@@ -129,3 +129,10 @@ describe('BoardPage pick links (M10.2)', () => {
     expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
 });
+
+describe('BoardPage detail links (M9.2)', () => {
+  it('each card links to its order page when a builder is given', () => {
+    setup(data([ord(7, 'packed', 'evening')]), { detailHref: (o: { id: number }) => `/orders/${o.id}` });
+    expect(screen.getByRole('link', { name: new RegExp(`${s.openOrder} #7`) }).getAttribute('href')).toBe('/orders/7');
+  });
+});

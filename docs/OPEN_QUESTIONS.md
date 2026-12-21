@@ -69,3 +69,9 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Options:** (a) stock in and count only from the low-stock and to-count list, no supplier; (b) a full screen that searches any product, picks a supplier and takes many lines.
 - **Default chosen:** (a). `stock_in` and `stock_count` accept many lines and a supplier in the database, so (b) is only a screen to add later (M4 catalogue work).
 - **Also decided:** untracked items (no stock figure) are never hidden by the rule; a first stock count starts tracking them. The "3 misses in 7 days" count includes removed, swapped and waiting-for-customer lines. When a delayed supplier is marked back on time, its items come back even if stock is low (existing behaviour, unchanged).
+
+## OQ-39 · Creating a customer from the phone-order screen (M9.3)
+- **Question:** The roadmap says "find or create the customer by phone". A new customer needs a row in Supabase Auth, which only an Edge Function with the service role can create, and an address needs a pin or village (zone), which depends on the shop pin and village list (OQ-31, OQ-32).
+- **Options:** (a) staff can only order for customers who have signed in to the app once (built); (b) an Edge Function `create-customer` that creates the Auth user and a first address by village.
+- **Default chosen:** (a). The screen says "they must sign in to the app once first". (b) is a later task once OQ-31 and OQ-32 are answered.
+- **Also decided:** phone orders use a separate staff-only RPC `place_order_phone` (not an extra argument on `place_order`), so a customer can never pass another user id. Both share one body, `_place_order_for`, so the price, slot and cutoff rules cannot drift.

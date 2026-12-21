@@ -27,7 +27,7 @@ export function IndexPage({ lang = 'ta' }: { lang?: Lang }) {
     labels: { assigned: (n) => b.assign.done.replace('{n}', String(n)), assignFailed: b.assign.err } });
   return (
     <>
-      <BoardPage pickHref={(o) => `/pick/${o.id}`} lang={lang} day={day} now={now} data={board.data} error={board.error} onDay={setDay} onRetry={() => void board.reload()} onBillLists={() => { /* Lists to bill opens in M11.4 */ }}
+      <BoardPage detailHref={(o) => `/orders/${o.id}`} pickHref={(o) => `/pick/${o.id}`} lang={lang} day={day} now={now} data={board.data} error={board.error} onDay={setDay} onRetry={() => void board.reload()} onBillLists={() => { /* Lists to bill opens in M11.4 */ }}
         actions={staff.enabled ? { selected: staff.selected, onToggle: staff.toggle, onEnterBill: staff.openBill, riders: staff.riders, onAssign: (r) => void staff.assign(r), assignNote: staff.assignNote } : undefined} />
       {staff.billing ? (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40">
