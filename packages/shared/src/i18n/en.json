@@ -680,7 +680,23 @@
     "setLocation": "Set your location",
     "offline": "Offline · showing what you saw last",
     "listCta": "Send a photo of your list",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "slotLabel": "DELIVERY SLOT",
+    "switchLang": "Switch language",
+    "cutoffToday": "Order by {time} for this evening",
+    "cutoffTomorrow": "Order now for tomorrow morning",
+    "searchLead": "Search",
+    "searchOr": "or",
+    "bannerCta": "See more",
+    "pastOrders": "Past orders",
+    "listTitle": "Long monthly list?",
+    "listBody": "Send a photo. We send the bill within the hour and pack only after you say OK.",
+    "listButton": "Photo of your list",
+    "phoneTitle": "Rather order by phone?",
+    "phoneBody": "Tell us your list, we add it to your account.",
+    "call": "Call",
+    "footer1": "Sampath Super Market, Siruvachur",
+    "footer2": "Counter prices, delivered in two slots a day"
   },
   "product": {
     "arrives": "Arrives",
@@ -1265,5 +1281,9 @@
     "signedOutLine": "Sign in to see your orders, addresses and monthly list.",
     "signIn": "Sign in with your phone",
     "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
+  },
+  "categoriesPage": {
+    "title": "All categories",
+    "search": "Search 300+ items in Tamil or English"
   }
 }

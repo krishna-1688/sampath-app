@@ -26,7 +26,20 @@ export const colors = {
   cream: '#FFF4D1',
   creamInk: '#7A5A00',
   danger: '#A31D22',
+  /** M14.7c (design 7): Home header and blocks. */
+  onGreenSoft: '#D3E9DB',
+  onGreenStrip: '#E6F2EA',
+  headerShade: '#084B2A',   // 18% black on headerGreen (design: rgba(0,0,0,.18))
+  headerChip: '#27704B',    // 12% white on headerGreen (design: rgba(255,255,255,.12))
+  festivalBrownDeep: '#93391D',
+  onBrown: '#FBE3D8',
+  creamText: '#4A4232',
+  dotOff: '#C9D3CC',
+  tileBg: '#F3F6F2',
 } as const;
+
+/** Category tile backgrounds on Home and Categories (designs 7, 8), used in turn. */
+export const tileTints = ['#E8F1E4', '#FBEFD5', '#FCF3C9', '#F9E2DC', '#E3F1E6', '#E5EEF7', '#F6E6EF', '#E6EEEC'] as const;
 
 /** Small status tags (design: FREE DELIVERY, FULL, SWAPPED). BEST VALUE is turmeric with dark text; offers are kumkum with white text. */
 export const tags = {

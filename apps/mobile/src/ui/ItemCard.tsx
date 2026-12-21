@@ -47,15 +47,55 @@ export function ItemCard(p: ItemCardProps) {
 
   return (
     <View testID="card" style={[styles.card, soldOut && styles.soldOut]}>
+      <View style={styles.photoWrap}>
+        <Pressable accessible={false} onPress={() => p.onPress(item.id)} style={styles.photo}>
+          {item.image ? <Image source={{ uri: item.image }} style={styles.img} contentFit="cover" cachePolicy="disk" /> : null}
+        </Pressable>
+        <View style={styles.action}>
+          {soldOut ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={labels.notify}
+              onPress={() => p.onNotify(item.id)}
+              style={[styles.add, styles.notify]}
+            >
+              <AppText variant="price" color={colors.textMuted} style={styles.addText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                {labels.notify}
+              </AppText>
+            </Pressable>
+          ) : qty > 0 && !many ? (
+            <Stepper
+              value={qty}
+              max={v.max_qty}
+              labels={labels.stepper}
+              onChange={(n) => p.onChange(v.id, n)}
+              onRemove={() => p.onRemove(v.id)}
+            />
+          ) : (
+            <Pressable
+              testID="add"
+              accessibilityRole="button"
+              accessibilityLabel={many ? labels.sizes : labels.add}
+              onPress={() => {
+                tapHaptic();
+                if (many) p.onOpenSizes(item.id);
+                else p.onAdd(v.id);
+              }}
+              style={(s) => [styles.add, pressScale(reduced, s)]}
+            >
+              <AppText variant="price" color={colors.shopGreen} style={styles.addText}>
+                {labels.add}
+              </AppText>
+            </Pressable>
+          )}
+        </View>
+      </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={pickName(item, lang)}
         onPress={() => p.onPress(item.id)}
         style={(s) => pressScale(reduced, s)}
       >
-        <View style={styles.photo}>
-          {item.image ? <Image source={{ uri: item.image }} style={styles.img} contentFit="cover" cachePolicy="disk" /> : null}
-        </View>
         <AppText variant="small" color={colors.textChip} style={styles.size} testID="size">
           {many ? `${v.size} ▾` : v.size}
         </AppText>
@@ -84,59 +124,22 @@ export function ItemCard(p: ItemCardProps) {
         </View>
       ) : null}
 
-      <View style={styles.action}>
-        {soldOut ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={labels.notify}
-            onPress={() => p.onNotify(item.id)}
-            style={[styles.add, styles.notify]}
-          >
-            <AppText variant="price" color={colors.textMuted} style={styles.addText}>
-              {labels.notify}
-            </AppText>
-          </Pressable>
-        ) : qty > 0 && !many ? (
-          <Stepper
-            value={qty}
-            max={v.max_qty}
-            labels={labels.stepper}
-            onChange={(n) => p.onChange(v.id, n)}
-            onRemove={() => p.onRemove(v.id)}
-          />
-        ) : (
-          <Pressable
-            testID="add"
-            accessibilityRole="button"
-            accessibilityLabel={many ? labels.sizes : labels.add}
-            onPress={() => {
-              tapHaptic();
-              if (many) p.onOpenSizes(item.id);
-              else p.onAdd(v.id);
-            }}
-            style={(s) => [styles.add, pressScale(reduced, s)]}
-          >
-            <AppText variant="price" color={colors.shopGreen} style={styles.addText}>
-              {labels.add}
-            </AppText>
-          </Pressable>
-        )}
-      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: radii.card, padding: 8, paddingBottom: 10, gap: 2 },
+  card: { backgroundColor: colors.white, borderRadius: radii.card, padding: 8, paddingBottom: 10, gap: 2, borderWidth: 1, borderColor: colors.divider },
   soldOut: { opacity: 0.55 },
-  photo: { aspectRatio: 1, borderRadius: radii.image, backgroundColor: colors.page, overflow: 'hidden', marginBottom: 6 },
+  photoWrap: { marginBottom: 6 },
+  photo: { aspectRatio: 1, borderRadius: radii.image, backgroundColor: colors.tileBg, overflow: 'hidden' },
   img: { width: '100%', height: '100%' },
   size: { alignSelf: 'flex-start', backgroundColor: colors.chipBg, borderRadius: radii.tag, paddingHorizontal: 6 },
   name: { minHeight: 36, marginTop: 2 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6 },
   mrp: { textDecorationLine: 'line-through' },
-  offWrap: { position: 'absolute', top: 14, left: 14 },
-  action: { alignSelf: 'flex-end', marginTop: 4 },
+  offWrap: { position: 'absolute', top: 14, left: 14 },  // over the photo (card padding 8 + 6)
+  action: { position: 'absolute', right: 6, bottom: 6 },
   add: {
     minHeight: tap.add,
     minWidth: 72,
@@ -148,6 +151,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  notify: { borderColor: colors.chipBorder },
+  notify: { borderColor: colors.chipBorder, maxWidth: 124 },
   addText: { fontSize: 14, letterSpacing: 0.5 },
 });

@@ -13,9 +13,10 @@ export interface CartBarLabels {
 
 export interface CartBarProps {
   itemCount: number;
-  total: number;
-  /** Rupees still needed for free delivery; 0 or less means unlocked. */
-  freeDeliveryGap: number;
+  /** Null while the server quote is not there: the bar never shows a made-up ₹0. */
+  total: number | null;
+  /** Rupees still needed for free delivery; 0 or less means unlocked. Null before the delivery zone is known. */
+  freeDeliveryGap: number | null;
   labels: CartBarLabels;
   onOpenCart: () => void;
 }
@@ -35,8 +36,9 @@ export function CartBar({ itemCount, total, freeDeliveryGap, labels, onOpenCart 
   }, [visible, reduced, slide]);
 
   if (!visible) return null;
-  const unlocked = freeDeliveryGap <= 0;
-  const progress = unlocked ? 100 : Math.max(0, Math.min(100, Math.round((total / (total + freeDeliveryGap)) * 100)));
+  const known = freeDeliveryGap !== null && total !== null;
+  const unlocked = known && freeDeliveryGap <= 0;
+  const progress = !known ? 0 : unlocked ? 100 : Math.max(0, Math.min(100, Math.round((total / (total + freeDeliveryGap)) * 100)));
 
   return (
     <Animated.View style={[styles.wrap, { transform: [{ translateY: slide }] }]}>
@@ -50,11 +52,13 @@ export function CartBar({ itemCount, total, freeDeliveryGap, labels, onOpenCart 
         <View style={styles.row}>
           <View style={styles.texts}>
             <AppText variant="price" color={colors.white} style={styles.count}>
-              {`${labels.items(itemCount)} · ${rupees(total)}`}
+              {total === null ? labels.items(itemCount) : `${labels.items(itemCount)} · ${rupees(total)}`}
             </AppText>
-            <AppText variant="caption" color={colors.turmeric} numberOfLines={1}>
-              {unlocked ? labels.free : labels.moreForFree(rupees(freeDeliveryGap))}
-            </AppText>
+            {known ? (
+              <AppText variant="caption" color={colors.turmeric} numberOfLines={1}>
+                {unlocked ? labels.free : labels.moreForFree(rupees(freeDeliveryGap))}
+              </AppText>
+            ) : null}
           </View>
           <View style={styles.view}>
             <AppText variant="price" color={colors.white}>{labels.viewCart} ›</AppText>

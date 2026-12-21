@@ -129,3 +129,10 @@ it is only what Claude may build **behind the question** (for example a placehol
 ## OQ-50 · Sign-in screens: terms/privacy links and "code by a call" (M14.7b, designs 2 and 3)
 - Design 2 ends with "By going on you agree to our terms and privacy note" (two links). No terms or privacy page exists yet (M14.5 needs the privacy policy; where to host it is still open). **Default chosen:** the line is left out until both pages have addresses; then it is one constant to fill.
 - Design 3 has "Get the code by a call instead". That needs a voice-OTP route at the SMS provider (MSG91 can do it, M3.1 is not built). **Default chosen:** left out until M3.1 is done and Krishna says whether to pay for voice OTP.
+
+## OQ-51 · Home and Categories blocks with no data behind them yet (M14.7c/d, designs 7 and 8)
+- **Category groups** (design 8: "Grocery and kitchen", "Fresh today", "Snacks and drinks", "Home and personal care"): categories have no group field. **Default chosen:** one grid of every top-level category. Options: add a `group` column (or use parent categories) and let the owner set it in the admin.
+- **"Free above ₹500" on the Home strip**: the free-delivery amount depends on the delivery zone. **Default chosen:** not shown on Home; the cart bar shows the real gap once the address is known.
+- **"Today's vegetable prices" with "▼ ₹4 since yesterday"**: nothing stores yesterday's price. **Default chosen:** the block is left out. Options: keep a daily price history for loose vegetables.
+- **Ready kits** (designs 7 and 8): kits are not sold yet. **Default chosen:** left out of both screens until kits are built.
+- **Banner tag and description** (design 7: "PRE-ORDER", the line of ingredients): banners have only a title and a link. **Default chosen:** the title, its other-language line and a "See more" button.

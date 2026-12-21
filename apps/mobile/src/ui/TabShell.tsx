@@ -20,8 +20,8 @@ function ShellCartBar() {
   return (
     <CartBar
       itemCount={count}
-      total={quote?.total ?? 0}
-      freeDeliveryGap={quote?.zone ? quote.free_delivery_gap : 0}
+      total={quote ? quote.total : null}
+      freeDeliveryGap={quote?.zone ? quote.free_delivery_gap : null}
       labels={{
         items: (n) => (n === 1 ? s.oneItem : s.items.replace('{n}', String(n))),
         moreForFree: (amount) => s.moreForFree.replace('{amount}', amount),

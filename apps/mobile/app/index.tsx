@@ -1,14 +1,15 @@
-import { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking } from 'react-native';
 import { router } from 'expo-router';
 import type { HomeSection } from '@sampath/api';
 import { colors } from '@sampath/shared';
-import { AppText } from '../src/ui/Text';
 import { Screen } from '../src/ui/Screen';
 import { TabShell } from '../src/ui/TabShell';
 import { HomeView } from '../src/features/home/HomeView';
-import { SlotHeader } from '../src/features/home/SlotHeader';
-import { useLang } from '../src/i18n';
+import { setLang, useLang } from '../src/i18n';
+import { useShopPhone } from '../src/features/shop/useShopPhone';
+import { getAddressService } from '../src/addressService';
+import { getAccountService } from '../src/accountService';
 import { useSession } from '../src/auth/session';
 import { useCart } from '../src/stores/cart';
 import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
@@ -20,6 +21,20 @@ import { rememberItems, useCached } from '../src/lib/query';
 export default function Home() {
   const lang = useLang();
   const session = useSession();
+  const signedIn = !!session && !session.expired;
+  const shopPhone = useShopPhone();
+  const [address, setAddress] = useState<{ label: string; line: string } | null>(null);
+  const [initial, setInitial] = useState<string | null>(null);
+  useEffect(() => {
+    if (!signedIn) { setAddress(null); setInitial(null); return; }
+    let live = true;
+    void getAddressService()?.mine().then((list) => {
+      const a = list.find((x) => x.is_default) ?? list[0];
+      if (live) setAddress(a ? { label: a.label, line: [a.landmark, a.village].filter(Boolean).join(', ') } : null);
+    }).catch(() => undefined);
+    void getAccountService()?.me().then((me) => { if (live) setInitial(me.name ? me.name.trim().charAt(0).toUpperCase() : null); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [signedIn]);
   const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
   const sections = feed.data ?? [];
   const offline = feed.offline;
@@ -40,14 +55,12 @@ export default function Home() {
   return (
     <Screen top={colors.headerGreen}>
     <TabShell active="home" cartBar>
-      <AppText variant="title" color={colors.white} style={styles.brand}>Sampath Super Market</AppText>
-      <SlotHeader now={new Date()} lang={lang} address={null} />
       <SizeSheetHost items={homeItems} lang={lang} onAdd={handlers.onAdd} onChange={handlers.onChange} onRemove={handlers.onRemove}>
       {(sz) => (
       <HomeView
         sections={sections}
         lang={lang}
-        signedIn={!!session && !session.expired}
+        signedIn={signedIn}
         offline={offline}
         qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
         onOpenCategory={(id) => router.push(`/category/${id}` as never)}
@@ -59,6 +72,17 @@ export default function Home() {
         onRemove={handlers.onRemove}
         onOpenSizes={sz.onOpenSizes}
         onNotify={sz.onNotify}
+        now={new Date()}
+        address={address}
+        initial={initial}
+        shopPhone={shopPhone}
+        onSetLocation={() => router.push((signedIn ? '/account/addresses' : '/address/pin') as never)}
+        onToggleLang={() => void setLang(lang === 'ta' ? 'en' : 'ta')}
+        onOpenAccount={() => router.navigate('/account' as never)}
+        onSeeAllCategories={() => router.navigate('/categories' as never)}
+        onPastOrders={() => router.navigate('/orders' as never)}
+        onOpenBanner={(link) => router.push(link as never)}
+        onCall={(phone) => void Linking.openURL(`tel:${phone}`)}
       />
       )}
       </SizeSheetHost>
@@ -66,8 +90,3 @@ export default function Home() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.page },
-  brand: { backgroundColor: colors.headerGreen, paddingHorizontal: 16, paddingTop: 12, fontSize: 19 },
-});

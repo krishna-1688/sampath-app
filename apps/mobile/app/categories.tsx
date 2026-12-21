@@ -1,25 +1,24 @@
 import { router } from 'expo-router';
 import type { HomeSection } from '@sampath/api';
-import { HomeView } from '../src/features/home/HomeView';
+import { colors } from '@sampath/shared';
+import { CategoriesView } from '../src/features/categories/CategoriesView';
 import { useLang } from '../src/i18n';
 import { getDiscoveryService } from '../src/discoveryService';
 import { useCached } from '../src/lib/query';
 import { Screen } from '../src/ui/Screen';
 import { TabShell } from '../src/ui/TabShell';
 
-// All categories (design 8): the category grid from the home feed, nothing else.
+// All categories (design 8): the category grid from the home feed (same cache as Home).
 export default function Categories() {
   const lang = useLang();
   const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
-  const sections = (feed.data ?? []).filter((x) => x.kind === 'category_grid');
-  const noop = () => {};
+  const grid = (feed.data ?? []).find((x) => x.kind === 'category_grid');
   return (
-    <Screen>
-    <TabShell active="categories" cartBar>
-    <HomeView sections={sections} lang={lang} signedIn={false} offline={feed.offline} qtyOf={() => 0}
-      onOpenCategory={(id) => router.push(`/category/${id}` as never)} onOpenProduct={noop} onSearch={() => router.push('/search' as never)}
-      onSendList={() => router.push('/list-photo' as never)} onAdd={noop} onChange={noop} onRemove={noop} onOpenSizes={noop} onNotify={noop} />
-    </TabShell>
+    <Screen background={colors.white}>
+      <TabShell active="categories" cartBar>
+        <CategoriesView lang={lang} categories={grid?.kind === 'category_grid' ? grid.items : []} offline={feed.offline}
+          onOpen={(id) => router.push(`/category/${id}` as never)} onSearch={() => router.push('/search' as never)} />
+      </TabShell>
     </Screen>
   );
 }

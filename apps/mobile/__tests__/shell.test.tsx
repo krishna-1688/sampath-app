@@ -5,6 +5,7 @@ import { Screen } from '../src/ui/Screen';
 import { TabShell } from '../src/ui/TabShell';
 import { useCart } from '../src/stores/cart';
 import { setDiscoveryService } from '../src/discoveryService';
+import { t } from '@sampath/shared';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -72,6 +73,23 @@ describe('TabShell', () => {
     expect(screen.getByText(/₹12/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId('cartbar'));
     expect(router.push).toHaveBeenCalledWith('/cart');
+  });
+
+  // Bug (M14.7 emulator pass): before the quote arrives, or with no delivery zone yet, the bar said "₹0" and "free delivery".
+  it('shows no ₹0 total while the quote is not there', async () => {
+    setDiscoveryService({ quote: jest.fn().mockRejectedValue(new Error('offline')) } as never);
+    useCart.setState({ cart: [{ variantId: 'v1', productId: 'p1', qty: 2 }] });
+    await render(<TabShell active="home" cartBar><Text>body</Text></TabShell>);
+    expect(await screen.findByTestId('cartbar')).toBeTruthy();
+    expect(screen.queryByText(/₹0/)).toBeNull();
+    expect(screen.queryByText(t('ta').shell.cart.free)).toBeNull();
+  });
+  it('does not promise free delivery before the address (zone) is known', async () => {
+    setDiscoveryService({ quote: jest.fn().mockResolvedValue({ ...quote, zone: null, free_delivery_gap: 0 }) } as never);
+    useCart.setState({ cart: [{ variantId: 'v1', productId: 'p1', qty: 2 }] });
+    await render(<TabShell active="home" cartBar><Text>body</Text></TabShell>);
+    expect(await screen.findByText(/₹488/)).toBeTruthy();
+    expect(screen.queryByText(t('ta').shell.cart.free)).toBeNull();
   });
 
   it('uses Tamil labels by default', async () => {

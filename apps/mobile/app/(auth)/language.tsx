@@ -55,7 +55,7 @@ export default function LanguageScreen() {
         </View>
         <Option lang="ta" name={s.tamilName} hint={s.tamilHint} />
         <Option lang="en" name={s.englishName} hint={s.englishHint} />
-        <Button label={s.continue} onPress={() => router.push('/(auth)/phone' as never)} />
+        <Button label={s.continue} onPress={() => void setLang(lang).then(() => router.push('/(auth)/phone' as never))} />
         <View style={styles.footer}>
           <AppText variant="caption" color={colors.textMuted}>{s.changeLater}</AppText>
           {both ? <><AppText variant="caption" color={colors.textMuted}>{' · '}</AppText><AppText variant="caption" color={colors.textMuted}>{en.changeLater}</AppText></> : null}

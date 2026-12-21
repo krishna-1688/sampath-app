@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { t } from '@sampath/shared';
-import { loadLang, resetLangForTests, setLang, LANG_KEY } from '../src/i18n';
+import { isLangChosen, loadLang, resetLangForTests, setLang, LANG_KEY } from '../src/i18n';
 import LanguageScreen from '../app/(auth)/language';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
@@ -79,5 +79,15 @@ describe('language screen matches design 1', () => {
     await fireEvent.press(screen.getByRole('radio', { name: /English/ }));
     expect(screen.getByTestId('radio-en-dot')).toBeTruthy();
     expect(screen.queryByTestId('radio-ta-dot')).toBeNull();
+  });
+});
+
+// Bug (M14.7 emulator pass): Continue without tapping an option left the language "not chosen", so every start showed this screen again.
+describe('Continue keeps the language on screen', () => {
+  it('saves Tamil when Continue is pressed without touching the options', async () => {
+    await render(<LanguageScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: t('ta').language.continue }));
+    await waitFor(() => expect(isLangChosen()).toBe(true));
+    expect(await AsyncStorage.getItem(LANG_KEY)).toBe('ta');
   });
 });

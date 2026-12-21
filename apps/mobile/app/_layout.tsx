@@ -13,6 +13,10 @@ import { Catamaran_800ExtraBold } from '@expo-google-fonts/catamaran';
 import { HindMadurai_400Regular, HindMadurai_600SemiBold } from '@expo-google-fonts/hind-madurai';
 
 void SplashScreen.preventAutoHideAsync();
+// Connect the screens to the live project (URL and publishable key from .env.local) before anything renders: a screen's
+// own effects run before this layout's effects, so wiring in an effect left Home without a service on a cold start.
+// Without the keys the app browses nothing and says so.
+if (supabase) void wireServices(supabase as never);
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({ Catamaran_800ExtraBold, HindMadurai_400Regular, HindMadurai_600SemiBold });
@@ -23,8 +27,6 @@ export default function RootLayout() {
   useEffect(() => {
     void loadLang().then(() => setLangReady(true));
     void initTelemetry(nativeTelemetryConfig()).catch(() => undefined);   // M14.2: no-op until the Sentry DSN / PostHog key are set
-    // Connect the screens to the live project (URL and publishable key from .env.local); without them the app browses nothing and says so.
-    if (supabase) void wireServices(supabase as never);
   }, []);
 
   // One guard decides where the user belongs (M3.5); '/' (browsing) is left alone.

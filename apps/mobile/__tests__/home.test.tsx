@@ -13,7 +13,7 @@ const rail = (kind: 'buy_again' | 'offers_rail', title: string, items: Item[]): 
   ({ id: kind === 'buy_again' ? 1 : 2, kind, title_ta: title, title_en: title, items }) as HomeSection;
 const cats: HomeSection = { id: 3, kind: 'category_grid', title_ta: 'Categories', title_en: 'Categories', items: [{ id: 7, name_ta: 'Rice', name_en: 'Rice', image: null }] };
 const noop = () => {};
-const base = { lang: 'en' as const, signedIn: false, offline: false, qtyOf: () => 0, onOpenCategory: noop, onOpenProduct: noop, onSearch: noop, onSendList: noop, onAdd: noop, onChange: noop, onRemove: noop, onOpenSizes: noop, onNotify: noop };
+const base = { lang: 'en' as const, signedIn: false, offline: false, qtyOf: () => 0, onOpenCategory: noop, onOpenProduct: noop, onSearch: noop, onSendList: noop, onAdd: noop, onChange: noop, onRemove: noop, onOpenSizes: noop, onNotify: noop, now: new Date('2026-12-21T10:00:00+05:30'), address: null, initial: null, shopPhone: null, onSetLocation: noop, onOpenAccount: noop, onToggleLang: noop, onSeeAllCategories: noop, onPastOrders: noop, onOpenBanner: noop, onCall: noop };
 
 describe('HomeView', () => {
   it('renders the sections the server sent', async () => {

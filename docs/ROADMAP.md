@@ -955,8 +955,8 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
 - **Sub-tasks (one commit each):**
   - [x] a. Shared: safe-area `Screen` wrapper, bottom bar on the four tab screens, cart bar on browse screens. Account screen built here (design 25, `my_account` RPC 0049, live) because the Account tab needed it; rows without data: OQ-49.
   - [x] b. Login flow: Language (1), Phone (2), OTP (3). `shop_contact()` (0050) for "Call the shop"; terms line and voice code: OQ-50.
-  - [ ] c. Home (7).
-  - [ ] d. All categories (8) and listing (9).
+  - [x] c. Home (7). Header, banner, 4-column tiles, rails, monthly-list card, phone card, footer; ADD over the photo on every product card. Missing data: OQ-51.
+  - [ ] d. All categories (8) and listing (9). Categories done (one grid until groups exist, OQ-51); listing (9) still to match.
   - [ ] e. Search (10), results (11), no results (11b).
   - [ ] f. Product (12) and size sheet (13).
   - [ ] g. Cart (14), empty cart (14b), slot sheet (15), placed (16).
