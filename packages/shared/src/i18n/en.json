@@ -991,7 +991,17 @@
     "startedAt": "Started {time}",
     "estimateSoFar": "Estimate so far",
     "estimateHelp": "The final bill comes from our billing counter once it's packed. Out of stock items are taken off.",
-    "updates": "Updates as we pick"
+    "updates": "Updates as we pick",
+    "billAmount": "BILL AMOUNT",
+    "billFor": "Total for your list",
+    "factDelivery": "Delivery",
+    "factArrives": "Arrives",
+    "factPay": "Pay",
+    "atTheDoor": "At the door",
+    "whatYouSent": "What you sent",
+    "yourNote": "Your note: “{note}”",
+    "changeCall": "Something to change? Call the shop",
+    "billAmountShort": "Bill amount"
   },
   "editOrder": {
     "title": "Change order #{n}",

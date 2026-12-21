@@ -65,3 +65,27 @@ describe('useApproveList', () => {
     expect(reload).toHaveBeenCalled();
   });
 });
+
+// M14.7i (design 22): the priced list gets its own page: green bill card, three facts, shop note, what you sent.
+describe('priced list matches design 22', () => {
+  it('a green card with BILL AMOUNT and three facts: delivery, arrives, pay', async () => {
+    await render(<OrderStatusView {...base} detail={mk()} onApprove={jest.fn()} />);
+    expect(screen.getByText(en.billAmount)).toBeTruthy();
+    expect(screen.getByText(en.factDelivery)).toBeTruthy();
+    expect(screen.getByText(t('en').cartPage.free)).toBeTruthy();
+    expect(screen.getByText(en.factArrives)).toBeTruthy();
+    expect(screen.getByText(en.factPay)).toBeTruthy();
+    expect(screen.getByText(en.atTheDoor)).toBeTruthy();
+  });
+  it('what you sent shows the customer note', async () => {
+    await render(<OrderStatusView {...base} detail={mk({ list_note: 'Also atta 5 kg' })} onApprove={jest.fn()} />);
+    expect(screen.getByText(en.whatYouSent)).toBeTruthy();
+    expect(screen.getByText('Also atta 5 kg')).toBeTruthy();
+  });
+  it('Call the shop is offered to change something', async () => {
+    const onCall = jest.fn();
+    await render(<OrderStatusView {...base} onCall={onCall} detail={mk()} onApprove={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', { name: en.changeCall }));
+    expect(onCall).toHaveBeenCalledWith('+910000000000');
+  });
+});

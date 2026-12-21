@@ -89,7 +89,7 @@ export function ListSendView(p: ListSendViewProps) {
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <View style={styles.cardHead}>
-            <AppText style={styles.sec}>{s.photosTitle}</AppText>
+            <AppText style={[styles.sec, styles.flex]}>{s.photosTitle}</AppText>
             <AppText style={styles.rowSub}>{s.photos.replace('{n}', String(p.count))}</AppText>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbs}>
@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
   body: { padding: 12, gap: 12, paddingBottom: 24 },
   card: { backgroundColor: colors.white, borderRadius: radii.surface, borderWidth: 1, borderColor: colors.divider, padding: 14, gap: 10 },
-  cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   sec: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
   thumbs: { gap: 10 },
   thumb: { width: 84, height: 112, borderRadius: 12, backgroundColor: colors.iconBg },

@@ -7,6 +7,8 @@ import type { OrderDetail, OrderRow } from '@sampath/api';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
 import { BillView } from '../../src/features/order/BillView';
 import { RateView } from '../../src/features/order/RateView';
+import { ListPhotoView } from '../../src/features/lists/ListPhotoView';
+import { ListSendView } from '../../src/features/lists/ListSendView';
 
 // Hidden developer preview (M14.7): signed-in screens with sample props, so they can be compared with the
 // designs on the emulator without signing in to the hosted project. Renders nothing outside dev builds.
@@ -43,6 +45,17 @@ export default function DevScreens() {
     case 'rate':
       return <RateView lang={lang} orderLine="Order #1042 · Murugan delivered it" delivered="Delivered at 5:48 PM · Paid ₹752 by UPI" stars={4} tags={['on_time', 'well_packed']}
         comment="" state="idle" onStars={noop} onTag={noop} onComment={noop} onSend={noop} onLater={noop} />;
+    case 'listphoto':
+      return <ListPhotoView lang={lang} photos={['https://picsum.photos/seed/l1/300/400', 'https://picsum.photos/seed/l2/300/400']} full={false} error={null}
+        onTake={noop} onPick={noop} onRemove={noop} onNext={noop} onClose={noop} />;
+    case 'listsend':
+      return <ListSendView lang={lang} count={2} note="" missing="replace" pay="cash" busy={false} error={null} sentOrderId={null}
+        onNote={noop} onMissing={noop} onPay={noop} onSend={noop} onBack={noop} onViewOrder={noop} saveMonthly onSaveMonthly={noop}
+        photos={[]} onAddPage={noop} address={{ label: 'Home', line: 'Amman Kovil Street, Melur' }} onChangeAddress={noop} slot="Today, 4 – 7 PM" />;
+    case 'approve':
+      return <OrderStatusView lang={lang} today={today} onRetry={noop} onCall={noop} onEdit={noop} onApprove={noop} error={false}
+        detail={{ ...detail, order: { ...detail.order, kind: 'list', status: 'priced', final_total: 2340, bill_no: 'SB-2291', fee: 0, item_count: 18,
+          shop_note: '"Oil 1" on your list: we billed gingelly oil, 1 L. Kids\' pasta is out of stock, so it\'s not in the bill.', list_note: 'Also Aashirvaad atta 5 kg' } }} />;
     case 'tracking':
       return <OrderStatusView lang={lang} detail={detail} error={false} today={today} onRetry={noop} onCall={noop} onEdit={noop} onBill={noop} onBack={noop} />;
     case 'orders':

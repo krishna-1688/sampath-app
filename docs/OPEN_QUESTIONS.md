@@ -152,3 +152,9 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Pay at the door (OQ-33 follow-up):** the cart now offers UPI / Cash and sends the choice to `place_order`. The design preselects UPI; **default chosen: Cash preselected**, because `place_order`'s cash-on-delivery limit then keeps applying unless the customer picks UPI. Krishna: say if UPI should be preselected.
 - **Free-delivery bar:** the design names the zone and its free-above amount ("Zone A is free above ₹500"). The quote has no free-above figure, only the gap, so the line reads "Free delivery unlocked" or "Add ₹N more for free delivery".
 - **Line photos:** come from the product thumbnail via `cart_quote` (0052); products without a photo show the empty tile.
+
+## OQ-55 · List photo screens (M14.7i, designs 20–22)
+- **Live viewfinder (design 20):** the design shows the camera inside the app with corner guides. That needs `expo-camera` (a new library). **Default chosen:** the screen has the design's dark layout, corners, numbered thumbnails, Gallery / shutter / Next; the shutter opens the phone's own camera (expo-image-picker, already in use) and the last photo fills the frame. Krishna: approve `expo-camera` to get the live viewfinder.
+- **Design 21 "Pack directly, I trust you" (skip approval under ₹3,000)** and the **"List orders: minimum ₹500, free delivery above ₹1,500"** strip use business numbers that are not in the spec data. Not built. Krishna: confirm the numbers and whether to offer the trust option.
+- **Design 22 "Not approved in 2 hours? We'll call you once, then move it to the next slot"** is a timer nobody has given; the line is left out. The "See photos" link needs a signed URL viewer for the `lists` bucket; left out for now.
+- The list is sent to the default address (same rule as the cart, M6.5); it used to take the first address.

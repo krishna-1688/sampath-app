@@ -7,6 +7,7 @@ import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Timeline, hhmm } from './Timeline';
 import { slotLabelText } from '../checkout/SlotSheet';
+import { ListApproveView } from './ListApproveView';
 
 export interface OrderStatusViewProps {
   lang: Lang;
@@ -45,6 +46,9 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
     );
   }
   const o = detail.order;
+  if (o.kind === 'list' && o.status === 'priced' && o.final_total !== null) {
+    return <ListApproveView lang={lang} order={o} today={today} onCall={onCall} onApprove={onApprove} approving={approving} approveNote={approveNote} onBack={onBack} />;
+  }
   const status = o.status as OrderStatus;
   const timeline = buildTimeline(status, detail.events);
   const beforePicking = o.status === 'placed' || o.status === 'list_received' || o.status === 'priced';
@@ -177,18 +181,6 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
           ) : null}
         </View>
 
-        {o.kind === 'list' && o.status === 'priced' && o.final_total !== null ? (
-          <View style={styles.card}>
-            <AppText style={styles.sec}>{s.listReady}</AppText>
-            <AppText style={styles.big}>{rupees(o.final_total)}</AppText>
-            {o.bill_no ? <AppText variant="body">{s.listBillNo.replace('{no}', o.bill_no)}</AppText> : null}
-            {o.item_count ? <AppText variant="body">{s.listItems.replace('{n}', String(o.item_count))}</AppText> : null}
-            {o.shop_note ? <><AppText variant="bodyStrong">{s.listShopNote}</AppText><AppText variant="body">{o.shop_note}</AppText></> : null}
-            <AppText variant="small" color={colors.textMuted}>{s.listApproveHelp}</AppText>
-            {onApprove ? <Button label={approving ? s.listApproving : s.listApprove} onPress={onApprove} disabled={approving} /> : null}
-            {approveNote ? <AppText variant="bodyStrong" color={colors.kumkum}>{approveNote}</AppText> : null}
-          </View>
-        ) : null}
 
         {picking ? itemsCard : null}
         <View style={styles.card}>
