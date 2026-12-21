@@ -3,9 +3,9 @@ import { View } from 'react-native';
 import { router } from 'expo-router';
 import type { Item, SlotOption } from '@sampath/api';
 import { nextSlot, t } from '@sampath/shared';
-import { CartView, type MissingChoice } from '../src/features/cart/CartView';
+import { CartView, type MissingChoice, type PayMode } from '../src/features/cart/CartView';
+import { clock, slotTitle } from '../src/features/home/HomeHeader';
 import { useQuote } from '../src/features/cart/useQuote';
-import { slotText } from '../src/features/home/SlotHeader';
 import { loginTarget } from '../src/auth/guard';
 import { useSession } from '../src/auth/session';
 import { useLang } from '../src/i18n';
@@ -38,12 +38,26 @@ export default function CartScreen() {
   const { quote, error, refresh } = useQuote();
   const [missing, setMissing] = useState<MissingChoice | null>('call'); // design 14 preselects "Call me"
   const [note, setNote] = useState('');
+  // Cash stays preselected (OQ-33): the cash limit in place_order keeps applying unless the customer picks UPI.
+  const [payMode, setPayMode] = useState<PayMode>('cash');
+  const [address, setAddress] = useState<{ label: string; line: string } | null>(null);
   const [suggestions, setSuggestions] = useState<Item[]>([]);
   const [slots, setSlots] = useState<SlotOption[]>([]);
   const [slotOpen, setSlotOpen] = useState(false);
   const [slot, setSlot] = useState<SlotChoice | null>(null);
   const today = useMemo(() => nextSlot(new Date()).date, []);
-  const flow = usePlaceOrder({ api: getOrdersService() ?? NO_ORDERS, addressId: null, missingRule: missing ?? 'call', payMode: 'cash', slot: slot ?? undefined });
+  const flow = usePlaceOrder({ api: getOrdersService() ?? NO_ORDERS, addressId: null, missingRule: missing ?? 'call', payMode, slot: slot ?? undefined });
+  const signedIn = !!session && !session.expired;
+  const preview = nextSlot(new Date());
+  useEffect(() => {
+    if (!signedIn) { setAddress(null); return; }
+    let live = true;
+    void getAddressService()?.mine().then((list) => {
+      const a = list.find((x) => x.is_default) ?? list[0];
+      if (live) setAddress(a ? { label: a.label, line: [a.landmark, a.village].filter(Boolean).join(', ') } : null);
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [signedIn]);
 
   const notice = useRepeatNotice((r) => r.notice);
   const place = async () => {
@@ -82,7 +96,7 @@ export default function CartScreen() {
   const noop = () => {};
 
   if (flow.order && flow.state === 'done')
-    return <PlacedView lang={lang} order={flow.order} today={today} payMode="cash" missingRule={missing ?? 'call'} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
+    return <PlacedView lang={lang} order={flow.order} today={today} payMode={payMode} missingRule={missing ?? 'call'} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
 
   return (
     <View style={{ flex: 1 }}>
@@ -91,8 +105,15 @@ export default function CartScreen() {
       empty={cart.length === 0}
       error={error}
       lang={lang}
-      signedIn={!!session && !session.expired}
-      arrives={slotText(new Date(), lang)}
+      signedIn={signedIn}
+      onBack={() => (router.canGoBack?.() ? router.back() : router.replace('/' as never))}
+      cutoff={preview.minutesToCutoff != null ? clock(preview.cutoff) : null}
+      payMode={payMode}
+      onPayMode={setPayMode}
+      address={address}
+      onChangeAddress={() => router.push('/account/addresses' as never)}
+      imageOf={(id) => quote?.lines.find((l) => l.product_id === id)?.image ?? suggestions.find((i) => i.id === id)?.image ?? null}
+      arrives={`${t(lang).product.arrives} ${slotTitle(new Date(), lang)}`}
       missing={missing}
       note={note}
       suggestions={suggestions}

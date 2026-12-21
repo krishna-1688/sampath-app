@@ -29,6 +29,17 @@ beforeEach(() => {
 afterEach(() => { setAddressService(null); setOrdersService(null); setSession(null); });
 
 describe('cart Place order wiring', () => {
+  it('M14.7g: choosing UPI under "Pay at the door" sends upi; the delivery address is shown', async () => {
+    const placeOrder = jest.fn().mockResolvedValue(placed);
+    setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue([]) } as never);
+    setAddressService({ mine: jest.fn().mockResolvedValue([{ id: 'a-new', label: 'Home', village: 'Melur', landmark: 'Amman temple' }]) } as never);
+    await render(<CartScreen />);
+    await waitFor(() => expect(screen.getByText('Amman temple, Melur')).toBeTruthy());
+    await fireEvent.press(screen.getByRole('radio', { name: t('en').cartPage.payUpi }));
+    await press();
+    await waitFor(() => expect(placeOrder).toHaveBeenCalled());
+    expect(placeOrder.mock.calls[0]![0]).toMatchObject({ payMode: 'upi' });
+  });
   it('with a saved address it places the order on the newest address and shows the placed screen', async () => {
     const placeOrder = jest.fn().mockResolvedValue(placed);
     setOrdersService({ placeOrder, availableSlots: jest.fn().mockResolvedValue([]) } as never);

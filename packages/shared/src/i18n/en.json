@@ -749,7 +749,18 @@
     "emptyBody": "Add what you need and it shows up here",
     "browse": "Browse items",
     "retry": "Try again",
-    "quoteFailed": "We couldn't get the prices"
+    "quoteFailed": "We couldn't get the prices",
+    "keepSlot": "Place it before {time} to keep this slot",
+    "freeUnlocked": "Free delivery unlocked",
+    "payTitle": "Pay at the door",
+    "payUpi": "UPI",
+    "payUpiHint": "Scan the shop's QR on the rider's phone",
+    "payCash": "Cash",
+    "payCashHint": "Keep change ready if you can",
+    "deliverTo": "Delivering to {label}",
+    "savedOnOrder": "You save {n} on this order",
+    "changeUntil": "You can change or cancel this order until we start picking.",
+    "payAtDoorShort": "PAY AT THE DOOR"
   },
   "listing": {
     "sort": "Sort",

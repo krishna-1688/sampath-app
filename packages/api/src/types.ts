@@ -18,6 +18,8 @@ export type SortKey = 'popular' | 'price_low' | 'price_high' | 'discount' | 'new
 export interface QuoteLine {
   variant_id: string; product_id: string; name_ta: string; name_en: string; size: string; qty: number; asked_qty: number;
   price: number; mrp: number; available: boolean; line_total: number; issue: 'unavailable' | 'max_qty' | null;
+  /** Product thumbnail (0052); null when there is none or the id is unknown. */
+  image?: string | null;
 }
 export interface Nudge { promo_id: number; kind: 'add_qty' | 'add_amount'; qty?: number; amount?: number; title_en: string; title_ta: string }
 export interface Quote {

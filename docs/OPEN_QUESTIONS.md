@@ -147,3 +147,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 ## OQ-53 · Product page facts with no data (M14.7f, design 12)
 - "Keep", "Best before" and "Returns" rows in "About this item": products have no such fields. **Default chosen:** the card shows the description (0051), the pack size and the category link only.
 - The bottom bar repeats the struck-out MRP in the design; it is left out there so the MRP appears once on screen (an existing test relies on that).
+
+## OQ-54 · Cart page details (M14.7g, design 14)
+- **Pay at the door (OQ-33 follow-up):** the cart now offers UPI / Cash and sends the choice to `place_order`. The design preselects UPI; **default chosen: Cash preselected**, because `place_order`'s cash-on-delivery limit then keeps applying unless the customer picks UPI. Krishna: say if UPI should be preselected.
+- **Free-delivery bar:** the design names the zone and its free-above amount ("Zone A is free above ₹500"). The quote has no free-above figure, only the gap, so the line reads "Free delivery unlocked" or "Add ₹N more for free delivery".
+- **Line photos:** come from the product thumbnail via `cart_quote` (0052); products without a photo show the empty tile.
