@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Backend live on Supabase project sampath-pilot (migrations 0001-0025 applied; D-014). Done: customer app through M8.7, rider app M12.1-M12.5 (Gate M12 needs the airplane-mode run on a real phone). Next: M9 (shop board, bill, assign rider), M10 picking, M11 lists, M5.4b/M5.5, wire admin to Supabase; pgTAP twins once Docker runs · Last gate passed: none · Last updated: 2026-12-21
+**Status:** Backend live on Supabase project sampath-pilot (migrations 0001-0048 applied; D-014). Done: customer app through M8.7, M5.4b-M5.6, M6.5, rider app M12.1-M12.5, catalogue admin M4, M14.2 code (needs keys, OQ-48). Next: M14.3 backup drill, M14.4 production database, module gates; pgTAP twins once Docker runs · Last gate passed: none · Last updated: 2026-12-21
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
