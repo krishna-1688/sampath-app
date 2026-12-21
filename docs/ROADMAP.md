@@ -461,7 +461,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** Sold-out sizes stay visible; Notify me is stored (sending comes in M13.4).
 - **Done when:** `pnpm --filter mobile test SizeSheet && supabase test db` → pass.
 
-#### [ ] M5.5 Offline catalogue cache `[pilot]`
+#### [x] M5.5 Offline catalogue cache `[pilot]`
 - **Goal:** Home, categories and last-viewed products open without network.
 - **Files:** + `apps/mobile/src/lib/query.ts` (TanStack Query + persister) + test.
 - **Depends on:** ARCHITECTURE §9; research "Search falls back to a client-side match on cached catalogue when offline".

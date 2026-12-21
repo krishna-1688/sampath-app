@@ -118,3 +118,9 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - `r2-sign` is hand-written AWS SigV4 (Web Crypto, no new library), checked against AWS's published example. Presigned PUT, only the host header signed, 10 minute expiry, owner only, `image/webp` only.
 - The CSV import has no supplier column, so the screen asks for one main supplier for all rows (OQ-45). Imported products start hidden (`in_delivery` false) until photos are added.
 - Menu items now navigate to real routes (`auth/paths.ts`); items whose screen is not built yet do nothing.
+
+## D-021 · Offline catalogue cache without TanStack Query (M5.5)
+- ARCHITECTURE §9 and the roadmap name TanStack Query persistence. The app has no data-fetching library yet, and adding one means converting every screen. Instead `apps/mobile/src/lib/query.ts` is a small persisted cache over AsyncStorage (already installed): `useCached` shows the saved copy first, then fetches and saves fresh data. A copy older than 24 h is still shown and is refetched. No new library, smaller bundle.
+- Wired to home, categories and the product page (and its similar items). Items seen on those screens are remembered (up to 300) so search can match them offline, in Tamil or English, every word must match.
+- Rider actions are not cached here; their queue is `lib/offline-queue.ts`.
+- If TanStack Query is wanted later, `useCached` is the single place to swap.

@@ -7,25 +7,28 @@ import { useLang } from '../../src/i18n';
 import { useCart } from '../../src/stores/cart';
 import { makeCartHandlers } from '../../src/stores/cartActions';
 import { getDiscoveryService } from '../../src/discoveryService';
+import { rememberItems, useCached } from '../../src/lib/query';
 
 // Product page (design 12).
 export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const lang = useLang();
-  const [item, setItem] = useState<Item | null>(null);
-  const [similar, setSimilar] = useState<Item[]>([]);
+  const prod = useCached<Item | null>({ key: `product:${id}`, fetcher: () => { const d = getDiscoveryService(); return d && id ? d.product(id) : Promise.reject(new Error('no service')); } });
+  const sim = useCached<Item[]>({ key: `similar:${id}`, fetcher: () => { const d = getDiscoveryService(); return d && id ? d.similar(id) : Promise.reject(new Error('no service')); } });
+  const item = prod.data;
+  const similar = sim.data ?? [];
   const [selected, setSelected] = useState<string>('');
 
   useEffect(() => {
     const d = getDiscoveryService();
     if (!d || !id) return;
     void d.logView(id).catch(() => {});
-    d.product(id).then((p) => {
-      setItem(p);
-      setSelected(p?.suggested_variant_id ?? p?.variants.find((v) => v.available)?.id ?? p?.variants[0]?.id ?? '');
-    }).catch(() => {});
-    d.similar(id).then(setSimilar).catch(() => {});
   }, [id]);
+  useEffect(() => {
+    if (!item) return;
+    setSelected((cur) => cur || item.suggested_variant_id || item.variants.find((v) => v.available)?.id || item.variants[0]?.id || '');
+    void rememberItems([item]);
+  }, [item]);
 
   const cart = useCart((c) => c.cart);
   if (!item) return null;

@@ -117,3 +117,9 @@ Done: M5.4b size sheet and Notify me (migration 0046 `request_stock_alert`, appl
 Tests: pnpm check 12/12. pgTAP twin for 0046 not run (no Docker); same four cases run in PGlite.
 Open issues: the "back on <date>" line in design 13 has no data source (no restock date exists), so only Sold out and Notify me are shown. Sending the alert is M13.4 (OQ-13). The product page's inline size list still has no sheet (it already shows all sizes).
 Next: M5.5 offline cache, M5.6 admin home sections, M6.5, M14.2.
+
+## 2026-12-21 (later still) · m1-design-system
+Done: M5.5 offline cache (`lib/query.ts`: createCache, useCached, searchCached, rememberItems; wired to home, categories, product, search results). D-021 records skipping TanStack Query.
+Tests: query 16, offline-home 3, offline-search 1; pnpm check 12/12. A screen test caught a real bug (the AsyncStorage loader assumed `.default`); fixed.
+Open issues: last-viewed order list and rider screens are not cached here. Search results show no explicit offline note (home and categories do).
+Next: M5.6 admin home sections, M6.5, M14.2.

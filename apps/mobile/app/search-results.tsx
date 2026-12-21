@@ -9,6 +9,7 @@ import { useCart } from '../src/stores/cart';
 import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
+import { knownItems, searchCached } from '../src/lib/query';
 
 const asked = new Set<string>(); // texts asked in this app run; the server also de-dupes per user per day (DB task pending Docker)
 
@@ -22,7 +23,11 @@ export default function SearchResults() {
 
   useEffect(() => {
     if (!q) return;
-    getDiscoveryService()?.search(q).then(setResult).catch(() => {});
+    const d = getDiscoveryService();
+    // No network: match the items this phone has already seen (names in Tamil or English).
+    const offline = () => knownItems().then((items) => setResult({ query: q, items: searchCached(items, q), count: 0 })).catch(() => {});
+    if (!d) { void offline(); return; }
+    d.search(q).then(setResult).catch(offline);
   }, [q]);
 
   if (!result) return null;

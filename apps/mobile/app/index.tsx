@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import type { HomeSection } from '@sampath/api';
@@ -12,22 +12,19 @@ import { useCart } from '../src/stores/cart';
 import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
 import { getDiscoveryService } from '../src/discoveryService';
+import { rememberItems, useCached } from '../src/lib/query';
 
 // Home (design 7). Works signed out (D-008): no address yet, so the header says "Set your location".
 export default function Home() {
   const lang = useLang();
   const session = useSession();
-  const [sections, setSections] = useState<HomeSection[]>([]);
-  const [offline, setOffline] = useState(false);
-
-  useEffect(() => {
-    const d = getDiscoveryService();
-    if (!d) return;
-    d.homeFeed().then(setSections).catch(() => setOffline(true));
-  }, []);
+  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
+  const sections = feed.data ?? [];
+  const offline = feed.offline;
 
   const cart = useCart((c) => c.cart);
   const homeItems = sections.flatMap((sec) => (sec.kind === 'banner_carousel' || sec.kind === 'category_grid' || sec.kind === 'kit_rail' || sec.kind === 'list_photo_cta' ? [] : sec.items));
+  useEffect(() => { void rememberItems(homeItems); }, [feed.data]);
   const handlers = makeCartHandlers((variantId) => {
     for (const sec of sections) {
       if (sec.kind === 'banner_carousel' || sec.kind === 'category_grid' || sec.kind === 'kit_rail' || sec.kind === 'list_photo_cta') continue;
