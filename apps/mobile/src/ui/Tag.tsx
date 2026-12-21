@@ -16,7 +16,7 @@ export function Tag({ label, variant, testID }: { label: string; variant: TagVar
   const look = LOOK[variant];
   return (
     <View testID={testID} style={[styles.tag, { backgroundColor: look.bg }]}>
-      <AppText variant="price" color={look.fg} style={styles.text}>
+      <AppText variant="price" color={look.fg} style={styles.text} numberOfLines={1}>
         {label}
       </AppText>
     </View>

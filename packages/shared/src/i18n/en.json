@@ -1230,7 +1230,8 @@
     "done": "Done",
     "notified": "We'll tell you when it's back",
     "notifyFailed": "Couldn't save that. Try again.",
-    "close": "Close"
+    "close": "Close",
+    "choose": "Choose a size"
   },
   "addresses": {
     "title": "My addresses",

@@ -143,3 +143,7 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **"search that instead"** link after a typo correction (design 11): the search RPC has no "search exactly what I typed" switch. **Default chosen:** we show "You typed …" without the link.
 - **"Did you mean"** chips on no results (design 11b): no source for near matches when nothing matched. **Default chosen:** left out; "Send a photo of your list" stays as the second way out.
 - **Mic button** (designs 7, 10): voice search is not built. **Default chosen:** the mic is drawn; pressing it does nothing beyond focusing search.
+
+## OQ-53 · Product page facts with no data (M14.7f, design 12)
+- "Keep", "Best before" and "Returns" rows in "About this item": products have no such fields. **Default chosen:** the card shows the description (0051), the pack size and the category link only.
+- The bottom bar repeats the struck-out MRP in the design; it is left out there so the MRP appears once on screen (an existing test relies on that).

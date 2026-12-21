@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
   size: { flex: 1, maxWidth: '33%', borderRadius: 14, padding: 8, gap: 2 },
   sizeOn: { borderWidth: 2, borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
   sizeOff: { borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white },
-  bestTag: { position: 'absolute', top: -10, right: 8, zIndex: 1 },
+  bestTag: { position: 'absolute', top: -10, right: 6, left: 6, alignItems: 'flex-end', zIndex: 1 },
   sizePic: { aspectRatio: 1, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.iconBg, marginBottom: 8 },
   sizeName: { fontSize: 13, lineHeight: 17, fontWeight: '700' },
   sizePrice: { fontFamily: FONT.title, fontSize: 16, lineHeight: 20 },

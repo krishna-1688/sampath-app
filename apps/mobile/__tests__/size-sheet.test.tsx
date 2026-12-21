@@ -87,3 +87,24 @@ describe('useSizeSheet', () => {
     expect(result.current.error).toBe(true);
   });
 });
+
+// M14.7f (design 13): header with the other-language name, best value tag, close button, MRP struck through.
+describe('SizeSheet matches design 13', () => {
+  const sugar: Item = { id: 'p2', name_ta: 'சர்க்கரை', name_en: 'Sugar', brand: null, category_id: 1, image: null, available: true,
+    variants: [{ id: 'x', size: '500 g', price: 24, mrp: 26, available: true, max_qty: 5, off_pct: 8 }, { id: 'y', size: '1 kg', price: 46, mrp: 50, available: true, max_qty: 5, off_pct: 8 }] };
+  it('says "Choose a size" with the other-language name', async () => {
+    await render(<SizeSheet {...base} item={sugar} />);
+    expect(screen.getByText(`சர்க்கரை · ${s.sizeSheet.choose}`)).toBeTruthy();
+  });
+  it('marks the best value size once and shows the MRP', async () => {
+    await render(<SizeSheet {...base} item={sugar} />);
+    expect(screen.getAllByText(s.product.bestValue)).toHaveLength(1);
+    expect(screen.getByText('₹50')).toBeTruthy();
+  });
+  it('has a close button', async () => {
+    const onClose = jest.fn();
+    await render(<SizeSheet {...base} item={sugar} onClose={onClose} />);
+    await fireEvent.press(screen.getByRole('button', { name: s.sizeSheet.close }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});
