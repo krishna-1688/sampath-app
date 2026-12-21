@@ -1,12 +1,15 @@
-import { authApi, boardApi, listsApi, pickApi, staffApi, stockApi, supabaseAdapter } from '@sampath/api';
+import { authApi, boardApi, catalogueApi, listsApi, pickApi, staffApi, stockApi, supabaseAdapter } from '@sampath/api';
 import { setAuthService, setSession } from './auth/session';
 import { adminSessionFromToken } from './auth/claims';
-import { setBoardService, setBoardSubscribe, setListsService, setPhotoSigner, setPickService, setStaffService, setStockService } from './boardService';
+import { browserPorts, makeProductImages } from './lib/resize';
+import { browserPut, UploadError } from './lib/upload';
+import { setBoardService, setBoardSubscribe, setCatalogueService, setListsService, setUploadPorts, setPhotoSigner, setPickService, setStaffService, setStockService } from './boardService';
 
 type Client = Parameters<typeof supabaseAdapter>[0] & Parameters<typeof authApi>[0] & {
   auth: { getSession(): Promise<{ data: { session: { access_token: string } | null } }>; onAuthStateChange(cb: (e: string, s: { access_token: string } | null) => void): unknown };
   channel(name: string): { on(...a: unknown[]): { on(...a: unknown[]): { subscribe(): unknown } } };
   removeChannel(ch: unknown): unknown;
+  functions?: { invoke(name: string, o: { body: unknown }): Promise<{ data: unknown; error: { context?: { json?(): Promise<{ error?: string }> } } | null }> };
   storage?: { from(bucket: string): { createSignedUrl(path: string, seconds: number): Promise<{ data: { signedUrl: string } | null; error: unknown }> } };
 };
 
@@ -18,6 +21,19 @@ export async function wireAdmin(client: Client): Promise<void> {
   setPickService(pickApi(supabaseAdapter(client)));
   setStockService(stockApi(supabaseAdapter(client)));
   setListsService(listsApi(supabaseAdapter(client)));
+  setCatalogueService(catalogueApi(supabaseAdapter(client)));
+  setUploadPorts({
+    resize: (file) => makeProductImages(file, browserPorts),
+    sign: async (productId) => {
+      const r = await client.functions?.invoke('r2-sign', { body: { productId, contentType: 'image/webp' } });
+      if (!r || r.error || !r.data) {
+        const body = await r?.error?.context?.json?.().catch(() => undefined);
+        throw new UploadError(body?.error ?? 'failed');
+      }
+      return r.data as never;
+    },
+    put: browserPut,
+  });
   setPhotoSigner(async (path) => {
     const r = await client.storage?.from('lists').createSignedUrl(path, 3600);
     if (!r?.data) throw new Error('no photo');

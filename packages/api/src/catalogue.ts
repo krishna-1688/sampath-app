@@ -1,7 +1,7 @@
 import { RpcError, type RpcPort } from './port';
 
 export const CATALOGUE_CODES = ['not_allowed', 'names_required', 'no_sizes', 'bad_price', 'price_over_mrp', 'dup_size', 'supplier_main', 'photos_needed', 'size_in_use', 'bad_category',
-  'no_such_product', 'too_deep', 'no_such_parent', 'no_such_category', 'category_in_use', 'has_children', 'no_such_size', 'name_required', 'no_such_supplier'] as const;
+  'no_such_product', 'too_deep', 'no_such_parent', 'no_such_category', 'category_in_use', 'has_children', 'no_such_size', 'name_required', 'no_such_supplier', 'bad_url'] as const;
 export type CatalogueCode = (typeof CATALOGUE_CODES)[number] | 'unknown';
 
 export class CatalogueError extends Error {
@@ -48,8 +48,13 @@ export function catalogueApi(port: RpcPort) {
     dailyPrices: () => wrap(() => port.rpc<DailyPriceItem[]>('daily_price_items', {})),
     savePrices: (rows: { variant_id: string; price: number }[]) => wrap(() => port.rpc<number>('save_prices', { p_rows: rows })),
     importProducts: (rows: ProductInput[]) => wrap(() => port.rpc<number>('import_products', { p_products: rows })),
+    addImages: (productId: string, variantId: string | null, thumb: string, detail: string) => wrap(() => port.rpc<number[]>('add_product_images', { p_product: productId, p_variant: variantId, p_thumb: thumb, p_detail: detail })),
+    reorderImages: (productId: string, firstIds: number[]) => wrap(() => port.rpc<void>('reorder_product_images', { p_product: productId, p_first_ids: firstIds })),
+    deleteImage: (id: number) => wrap(() => port.rpc<number>('delete_product_image', { p_id: id })),
     suppliers: () => wrap(() => port.rpc<Supplier[]>('list_suppliers', {})),
     saveSupplier: (p: { id?: number; name: string; phone?: string | null; visit_day?: string | null; lead_days?: number | null; notes?: string | null }) => wrap(() => port.rpc<number>('save_supplier', { p })),
     setSupplierDelayed: (id: number, delayed: boolean) => wrap(() => port.rpc<number>('mark_supplier_delayed', { p_supplier_id: id, p_delayed: delayed })),
   };
 }
+
+export type CatalogueApi = ReturnType<typeof catalogueApi>;

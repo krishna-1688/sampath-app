@@ -41,3 +41,14 @@ describe('catalogueApi (M4)', () => {
     await expect(catalogueApi(port(() => { throw new Error('x'); })).savePrices([])).rejects.toBeInstanceOf(CatalogueError);
   });
 });
+
+describe('catalogueApi photos (M4.5)', () => {
+  it('adds, reorders and deletes photos', async () => {
+    const calls: unknown[] = [];
+    const api = catalogueApi(port((n, a) => (calls.push([n, a]), n === 'add_product_images' ? [1, 2] : 2)));
+    expect(await api.addImages('p', null, 't', 'd')).toEqual([1, 2]);
+    await api.reorderImages('p', [5, 3]);
+    expect(await api.deleteImage(7)).toBe(2);
+    expect(calls).toEqual([['add_product_images', { p_product: 'p', p_variant: null, p_thumb: 't', p_detail: 'd' }], ['reorder_product_images', { p_product: 'p', p_first_ids: [5, 3] }], ['delete_product_image', { p_id: 7 }]]);
+  });
+});

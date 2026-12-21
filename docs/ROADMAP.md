@@ -334,7 +334,7 @@ Branch: `m3-auth`. Module goal: each role signs in with a phone number and lands
 ## M4 · Catalogue admin (21–22 Dec)
 Branch: `m4-catalogue-admin`. Module goal: the family can enter real products with sizes, photos and suppliers on the tablet.
 
-#### [ ] M4.1 R2 signed upload function `[pilot]`
+#### [~] M4.1 R2 signed upload function `[pilot]`
 - **Goal:** `r2-sign` returns short-lived signed PUT URLs for product photos, owner only.
 - **Files:** + `supabase/functions/r2-sign/index.ts` + `index.test.ts`.
 - **Depends on:** ARCHITECTURE §8 "Product photo"; CLAUDE.md image rule; current Cloudflare R2 presign docs.
@@ -342,7 +342,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** R2 keys never in app code.
 - **Done when:** `deno test supabase/functions/r2-sign` → pass.
 
-#### [ ] M4.2 In-browser image resize `[pilot]`
+#### [x] M4.2 In-browser image resize `[pilot]`
 - **Goal:** Admin turns any phone photo into a 300 px thumb (≈15 KB) and 800 px detail (≈60 KB) WebP before upload.
 - **Files:** + `apps/admin/src/lib/resize.ts` + test.
 - **Depends on:** ARCHITECTURE §8; spec "Free plan" precaution 3.
@@ -350,7 +350,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** sizes within 2× of the targets on real shelf photos.
 - **Done when:** `pnpm --filter admin test resize` → pass.
 
-#### [ ] M4.3 Products list (design A4) `[pilot]`
+#### [x] M4.3 Products list (design A4) `[pilot]`
 - **Goal:** Browse products by category → sub-category or by supplier, with filters Low stock / Hidden from app and search.
 - **Files:** + `apps/admin/src/routes/products/index.tsx` + test, + `packages/api/src/admin/products.ts` + test.
 - **Depends on:** design A4 (counts per category, "1 L low: 2 left", "0, out of stock", In app switch); RLS from M2.1.
@@ -358,7 +358,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** 312 products list scrolls smoothly on the tablet.
 - **Done when:** `pnpm --filter admin test products && pnpm --filter @sampath/api test admin` → pass.
 
-#### [ ] M4.4 Product form (design A5) `[pilot]`
+#### [x] M4.4 Product form (design A5) `[pilot]`
 - **Goal:** Create and edit a product with names, brand, category, shelf, suppliers (one main), groups, aliases, description, sizes table and photos per size.
 - **Files:** + `apps/admin/src/routes/products/$id.tsx` + test, + `packages/shared/src/schemas/product.ts` (zod) + test, ~ `packages/api/src/admin/products.ts`.
 - **Depends on:** design A5; spec "Catalogue and stock" (≥ 2 photos, front and back); kit hard rule (only owner edits prices); D-007 (the "Billing software code" column is the item's code in the billing software, stored as `variants.sku`, so staff can find it there).
@@ -366,7 +366,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** "last changed by … , date" shown from `updated_at` and a `by_user` column.
 - **Done when:** `pnpm --filter @sampath/shared test product && pnpm --filter admin test product` → pass.
 
-#### [ ] M4.5 Photo upload on the product form `[pilot]`
+#### [~] M4.5 Photo upload on the product form `[pilot]`
 - **Goal:** Drag photos into a size, resize, upload to R2 through `r2-sign`, save rows in `product_images`, reorder.
 - **Files:** + `apps/admin/src/components/PhotoUploader.tsx` + test.
 - **Depends on:** M4.1, M4.2.
@@ -374,7 +374,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** works on the shop tablet with the camera roll.
 - **Done when:** `pnpm --filter admin test PhotoUploader` → pass; `[manual]` one real product with 2 photos shows in the app list later.
 
-#### [ ] M4.6 Categories and sub-categories `[pilot]`
+#### [x] M4.6 Categories and sub-categories `[pilot]`
 - **Goal:** Add, rename, reorder categories and sub-categories (Tamil + English, image).
 - **Files:** + `apps/admin/src/routes/products/categories.tsx` + test.
 - **Depends on:** design A4 "+ Category", "+ Subcategory"; `categories.parent_id` (from 0002).
@@ -382,7 +382,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** Categories show in the app's category grid in the saved order, in both languages.
 - **Done when:** `pnpm --filter admin test categories` → pass.
 
-#### [ ] M4.7 Suppliers and "supplier delayed" `[pilot]`
+#### [x] M4.7 Suppliers and "supplier delayed" `[pilot]`
 - **Goal:** Supplier list (name, phone, visit day, lead days, notes) and one tap to mark all their items sold out and back.
 - **Files:** + `supabase/migrations/NNNN_supplier_rpcs.sql` (`mark_supplier_delayed`), + `supabase/tests/rpc_supplier.test.sql`, + `apps/admin/src/routes/suppliers.tsx` + test.
 - **Depends on:** ARCHITECTURE §6; spec "Suppliers"; design A4 "By supplier".
@@ -390,7 +390,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** After 'Supplier delayed', that supplier's items show as sold out with Notify me in the app within one refresh.
 - **Done when:** `supabase test db && pnpm --filter admin test suppliers` → pass.
 
-#### [ ] M4.8 Spreadsheet import `[pilot+]`
+#### [x] M4.8 Spreadsheet import `[pilot+]`
 - **Goal:** Upload a CSV of products + sizes once; preview; then import.
 - **Files:** + `packages/shared/src/csv-import.ts` + test, + `apps/admin/src/routes/products/import.tsx` + test, + `docs/import-template.csv`.
 - **Depends on:** spec "Setting it up" (columns: Tamil name, English name, aliases, category, pack size, price, MRP, barcode, shelf).
@@ -398,7 +398,7 @@ Branch: `m4-catalogue-admin`. Module goal: the family can enter real products wi
 - **Acceptance:** Krishna's real spreadsheet of 250–300 items imports in one go, or shows every problem row before importing anything.
 - **Done when:** `pnpm --filter @sampath/shared test csv` → pass.
 
-#### [ ] M4.9 Today's prices `[pilot+]`
+#### [x] M4.9 Today's prices `[pilot+]`
 - **Goal:** One list of daily-price items (vegetables), type new prices, save all.
 - **Files:** + `apps/admin/src/routes/prices.tsx` + test; reuse product API.
 - **Depends on:** spec "Today's prices"; design 7 "Today's vegetable prices · set by the shop at 8 AM".

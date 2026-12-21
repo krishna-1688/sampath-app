@@ -111,3 +111,10 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - The monthly reminder is queued daily at 08:00 IST by `queue_monthly_reminders`, once per list per month.
 - Texts live in `packages/shared/src/i18n/{ta,en}.json` under `notify`; `supabase/functions/notify/texts.json` is a copy, and a test fails if they differ.
 - A phone with no token (no EAS project id, push refused) just gets no push; login is never blocked by push.
+
+## D-020 · Catalogue admin (M4)
+- Product photos: one photo is two `product_images` rows (a 300 px thumb and an 800 px detail, both WebP) that share a `sort` number. "At least 2 photos before it shows in the app" counts distinct `sort` numbers (migration 0045 fixed 0042, which counted addresses).
+- Deleting a photo removes its rows only; the files in R2 stay (cheap, and avoids a delete path from the browser). A cleanup job can come later.
+- `r2-sign` is hand-written AWS SigV4 (Web Crypto, no new library), checked against AWS's published example. Presigned PUT, only the host header signed, 10 minute expiry, owner only, `image/webp` only.
+- The CSV import has no supplier column, so the screen asks for one main supplier for all rows (OQ-45). Imported products start hidden (`in_delivery` false) until photos are added.
+- Menu items now navigate to real routes (`auth/paths.ts`); items whose screen is not built yet do nothing.

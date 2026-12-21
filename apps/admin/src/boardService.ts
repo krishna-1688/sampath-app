@@ -34,3 +34,13 @@ export const getListsService = (): ListsService | null => lists;
 let signer: ((path: string) => Promise<string>) | null = null;
 export const setPhotoSigner = (f: typeof signer) => void (signer = f);
 export const getPhotoSigner = () => signer;
+
+import type { CatalogueApi } from '@sampath/api';
+import type { UploadPorts } from './lib/upload';
+let catalogue: CatalogueApi | null = null;
+export const setCatalogueService = (s: CatalogueApi | null) => void (catalogue = s);
+export const getCatalogueService = (): CatalogueApi | null => catalogue;
+/** Resize + sign + PUT for product photos; set in wire.ts (the real browser and Supabase functions). */
+let uploads: UploadPorts | null = null;
+export const setUploadPorts = (p: UploadPorts | null) => void (uploads = p);
+export const getUploadPorts = (): UploadPorts | null => uploads;

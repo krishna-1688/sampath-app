@@ -64,9 +64,9 @@ describe('save_product (M4.4)', () => {
   it('cannot show in the app with fewer than 2 photos; can with 2', async () => {
     const id = await save(prod({ name_en: 'Photos', variants: [{ size_label: '1', mrp: 5, price: 5 }] }));
     await fails(save({ ...prod({ name_en: 'Photos', variants: [{ size_label: '1', mrp: 5, price: 5 }] }), id, in_delivery: true }), 'photos_needed');
-    await db.query(`insert into product_images (product_id, kind, url) values ($1,'thumb','a'),($1,'detail','a')`, [id]);
+    await db.query(`insert into product_images (product_id, kind, url, sort) values ($1,'thumb','t-a',1),($1,'detail','d-a',1)`, [id]); // ONE photo = a thumb row and a detail row
     await fails(save({ ...prod({ name_en: 'Photos', variants: [{ size_label: '1', mrp: 5, price: 5 }] }), id, in_delivery: true }), 'photos_needed'); // one picture is not two
-    await db.query(`insert into product_images (product_id, kind, url) values ($1,'thumb','b'),($1,'detail','b')`, [id]);
+    await db.query(`insert into product_images (product_id, kind, url, sort) values ($1,'thumb','t-b',2),($1,'detail','d-b',2)`, [id]);
     await save({ ...prod({ name_en: 'Photos', variants: [{ size_label: '1', mrp: 5, price: 5 }] }), id, in_delivery: true });
     expect((await db.query<{ in_delivery: boolean }>(`select in_delivery from products where id=$1`, [id])).rows[0]!.in_delivery).toBe(true);
   });

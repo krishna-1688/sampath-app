@@ -8,13 +8,14 @@ import { Route as stockRoute } from './routes/stock.route';
 import { Route as orderRoute } from './routes/orders.$id';
 import { Route as newOrderRoute } from './routes/orders.new.route';
 import { ListDetailRouteDef, ListsIndexRoute } from './routes/lists.route';
+import { CategoriesRouteDef, ImportRouteDef, PricesRouteDef, ProductFormRouteDef, ProductsIndexRoute, SuppliersRouteDef } from './routes/catalogue.route';
 import { supabase } from './supabase';
 import { wireAdmin } from './wire';
 import './index.css';
 
 if (supabase) void wireAdmin(supabase as never);
 
-const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, pickRoute, stockRoute, newOrderRoute, orderRoute, ListsIndexRoute, ListDetailRouteDef]) });
+const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, pickRoute, stockRoute, newOrderRoute, orderRoute, ListsIndexRoute, ListDetailRouteDef, ProductsIndexRoute, ProductFormRouteDef, CategoriesRouteDef, SuppliersRouteDef, PricesRouteDef, ImportRouteDef]) });
 
 declare module '@tanstack/react-router' {
   interface Register {
