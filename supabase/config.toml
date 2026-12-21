@@ -25,3 +25,13 @@ enable_confirmations = true
 919999900003 = "123456"
 919999900004 = "123456"
 919999900005 = "123456"
+
+# D-026: the gateway must verify every JWT before these run (r2-sign trusts the role claim it reads).
+[functions.r2-sign]
+verify_jwt = true
+
+[functions.notify]
+verify_jwt = true
+
+[functions.cleanup-lists]
+verify_jwt = true

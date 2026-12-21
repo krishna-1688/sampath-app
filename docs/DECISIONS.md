@@ -146,3 +146,8 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - 22 Dec: the pin screen (design 4) had no way to get coordinates without a map, so no address could be saved and no order placed from a phone. `expo-location` (~58.0.24, the version `expo install` picks for SDK 58) is already named in ARCHITECTURE §2 and runs in Expo Go.
 - Used only for "Use my location" (foreground permission, one reading, balanced accuracy) and for the street/village line under the pin (`reverseGeocodeAsync`). No background location.
 - The map itself (react-native-maps) still waits for the Google Maps key (OQ-32); until then the screen shows the design's map placeholder with the pin.
+
+## D-026 · Security audit: page sizes and search length (22 Dec 2026)
+- The catalogue RPCs that anyone with the public anon key can call (search_products, search_suggest, category_listing, similar, bought together, fillers) took any page size and any text length. Measured in PGlite: one 10 000-character search took about 16 s of database time, and p_limit 100000 ranked the whole shop.
+- Now pages are 1–50 rows and offsets are never negative (migration 0053), and search text is cut to 100 characters before it is ranked or written to search_log. 50 and 100 are technical limits, not shop numbers: the app asks for 20 per page and search box text is short.
+- `verify_jwt = true` is written out for every Edge Function in config.toml: r2-sign reads the role claim and relies on the gateway having checked the signature.
