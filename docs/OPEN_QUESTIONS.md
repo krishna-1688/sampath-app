@@ -113,3 +113,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 - There is no "Deliver to: Change" chooser inside the cart yet: to send an order to the parents' house, the customer makes it the default in Account → My addresses first. Options: (a) add a chooser in the cart (an M7 change), default for after the pilot; (b) keep it in Account only.
 - Moving the pin is not an edit (km and zone come from the pin): the customer adds a new address and deletes the old one. Deleting is soft, so past orders keep their address.
 - The screen is at `app/account/addresses.tsx` (the roadmap says `app/(customer)/account/...`, but the app has no `(customer)` group; other customer screens sit at the top level). There is no Account tab in the real app yet (BottomNav is only on the dev screen), so the screen is reached by its route.
+
+## OQ-48 · Analytics: PostHog or Firebase, and the keys (M14.2)
+- ARCHITECTURE §2 says "PostHog or Firebase Analytics: ask which". Chosen default: **PostHog** (works the same for the Expo app and the web admin, needs no Google native config, free tier is enough for the pilot), sent over plain HTTP so swapping later touches one function (`posthogSink`).
+- Needed from Krishna: a Sentry project for each app (two DSNs) and a PostHog project key and host (EU or US). Until then nothing is sent.
+- Not done, needs those accounts: the roadmap's Done-when "a test crash appears in Sentry from the preview build". Also not added yet: the Sentry Expo config plugin for source-map upload (needs the Sentry org, project and auth token in EAS secrets); crashes are reported without readable stack traces until then.

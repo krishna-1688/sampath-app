@@ -909,7 +909,7 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
 - **Acceptance:** Every screen has been read in Tamil by a parent and fixed.
 - **Done when:** list of changed keys in the session log; `pnpm --filter @sampath/shared test i18n` → pass.
 
-#### [ ] M14.2 Sentry and analytics events `[pilot]`
+#### [~] M14.2 Sentry and analytics events `[pilot]` (code, scrubbing and events built and tested; Done-when needs the Sentry DSNs and PostHog key: OQ-48)
 - **Goal:** Crashes reported from both apps; events `view_product`, `add_to_cart`, `place_order`, `submit_list`.
 - **Files:** + `apps/mobile/src/lib/telemetry.ts` + test, + `apps/admin/src/lib/telemetry.ts`.
 - **Depends on:** ARCHITECTURE §2 ("PostHog or Firebase Analytics": **ask which**).

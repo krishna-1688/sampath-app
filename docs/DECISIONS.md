@@ -130,3 +130,9 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - The owner picks whole days; the database stores `starts_at` = start day 00:00 IST and `ends_at` = the day after the end day 00:00 IST (exclusive), which `home_feed` already treats as `ends_at > now()`.
 - The "asked for" screen shows open "Ask the shop" requests grouped by text (any case), and searches with no results in the last 30 days; each empty search links to a new search word. Marking one request "Added" or "Not stocking" closes every request with the same text.
 - Admin routes: `/banners` (sections and kits), `/synonyms`, `/requests`, under the A1 menu item "Banners and kits".
+
+## D-023 · Crash reports and funnel events (M14.2)
+- New libraries: `@sentry/react-native` (mobile, version chosen by `expo install`) and `@sentry/react` (admin). Both are named in ARCHITECTURE §2 for errors. They start only when a DSN is set (`EXPO_PUBLIC_SENTRY_DSN`, `VITE_SENTRY_DSN`) and never in tests. `sendDefaultPii` is off; `beforeSend` drops the user and the request and turns phone numbers into `[phone]`.
+- Analytics: PostHog through its public HTTP capture endpoint, with no SDK (smaller bundle, nothing native). Choosing PostHog over Firebase is OQ-48. Keys: `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST`.
+- The rules live in `packages/shared/src/telemetry.ts`: the four events `view_product`, `add_to_cart`, `place_order`, `submit_list`, each with an allow-list of fields (ids, counts, totals). Any value that looks like a phone number is dropped. The distinct id is an anonymous install id, never the user id or phone.
+- Sent from: product page (view), cart store when a quantity goes up (add), `usePlaceOrder` on success (place), `useSendList` on success (submit list).

@@ -12,8 +12,10 @@ import { CategoriesRouteDef, ImportRouteDef, PricesRouteDef, ProductFormRouteDef
 import { BannersRouteDef, RequestsRouteDef, SynonymsRouteDef } from './routes/merch.route';
 import { supabase } from './supabase';
 import { wireAdmin } from './wire';
+import { initAdminTelemetry } from './lib/telemetry';
 import './index.css';
 
+initAdminTelemetry();   // M14.2: no-op until VITE_SENTRY_DSN is set
 if (supabase) void wireAdmin(supabase as never);
 
 const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, pickRoute, stockRoute, newOrderRoute, orderRoute, ListsIndexRoute, ListDetailRouteDef, ProductsIndexRoute, ProductFormRouteDef, CategoriesRouteDef, SuppliersRouteDef, PricesRouteDef, ImportRouteDef, BannersRouteDef, SynonymsRouteDef, RequestsRouteDef]) });

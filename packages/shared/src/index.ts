@@ -19,3 +19,4 @@ export * from './pick';
 export * from './lists';
 export * from './csv-import';
 export * from './product-form';
+export * from './telemetry';

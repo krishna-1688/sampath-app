@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { newIdempotencyKey, orderErrorCode, type OrderErrorCode, type PlacedOrder, type PlaceOrderInput } from '@sampath/api';
 import { useCart } from '../../stores/cart';
+import { telemetry } from '../../lib/telemetry';
 
 type State = 'idle' | 'sending' | 'moved' | 'done' | 'error';
 
@@ -35,6 +36,7 @@ export function usePlaceOrder(d: PlaceOrderDeps) {
       const cart = useCart.getState().cart;
       const placed = await d.api.placeOrder({ addressId, cart, missingRule: d.missingRule, payMode: d.payMode, slot: d.slot, key: key.current });
       useCart.getState().clear(); // the order exists now
+      telemetry.track('place_order', { order_id: placed.order_id, items: cart.length, slot_part: placed.slot_part, pay_mode: d.payMode, kind: 'cart', moved: !!placed.moved_from });
       key.current = null;
       setOrder(placed);
       setState(placed.moved_from ? 'moved' : 'done');

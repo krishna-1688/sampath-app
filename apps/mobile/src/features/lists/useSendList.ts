@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { ListError, type SubmitListInput } from '@sampath/api';
+import { telemetry } from '../../lib/telemetry';
 
 export const MAX_LIST_PHOTOS = 5;
 
@@ -61,6 +62,7 @@ export function useSendList(deps: SendListDeps) {
       try {
         const r = await d.current.api.submit({ addressId: i.addressId, paths, note: i.note, missingRule: i.missingRule, payMode: i.payMode, trust: i.trust, slot: i.slot, key });
         setOrderId(r.order_id);
+        telemetry.track('submit_list', { order_id: r.order_id, photos: paths.length });
         setSentPaths(paths);
         attempt.current = null;
       } catch (e) {

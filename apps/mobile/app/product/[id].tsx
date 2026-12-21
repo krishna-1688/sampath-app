@@ -8,6 +8,7 @@ import { useCart } from '../../src/stores/cart';
 import { makeCartHandlers } from '../../src/stores/cartActions';
 import { getDiscoveryService } from '../../src/discoveryService';
 import { rememberItems, useCached } from '../../src/lib/query';
+import { telemetry } from '../../src/lib/telemetry';
 
 // Product page (design 12).
 export default function ProductScreen() {
@@ -24,6 +25,7 @@ export default function ProductScreen() {
     if (!d || !id) return;
     void d.logView(id).catch(() => {});
   }, [id]);
+  useEffect(() => { if (id) telemetry.track('view_product', { product_id: id }); }, [id]);
   useEffect(() => {
     if (!item) return;
     setSelected((cur) => cur || item.suggested_variant_id || item.variants.find((v) => v.available)?.id || item.variants[0]?.id || '');
