@@ -66,3 +66,38 @@ describe('OutsideView (design 6)', () => {
     expect(onHome).toHaveBeenCalled();
   });
 });
+
+// M14.7j (design 6): the chosen pin on top with Change, hints under the landmark, back.
+describe('DetailsView matches design 6', () => {
+  it('shows the pinned place with its zone line, and Change goes back to the pin', async () => {
+    const onChangePin = jest.fn();
+    await render(<DetailsView {...base} place="Amman Kovil Street, Melur" zoneLine="1.2 km · Zone A · Delivery ₹10" onChangePin={onChangePin} />);
+    expect(screen.getByText('Amman Kovil Street, Melur')).toBeTruthy();
+    expect(screen.getByText('1.2 km · Zone A · Delivery ₹10')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('en').cartPage.change }));
+    expect(onChangePin).toHaveBeenCalled();
+  });
+  it('explains what makes a good landmark', async () => {
+    await render(<DetailsView {...base} />);
+    expect(screen.getByText(t('en').addrDetails.landmarkHelp)).toBeTruthy();
+  });
+});
+
+// M14.7j (design 5): distance line when known, the "noted" card, call the shop, family hint.
+describe('OutsideView matches design 5', () => {
+  const o = t('en').outsideArea;
+  it('says how far the pin is and offers a call to the shop', async () => {
+    const onCall = jest.fn();
+    await render(<OutsideView lang="en" km={12.6} onAgain={jest.fn()} onHome={jest.fn()} shopPhone="+910000000000" onCall={onCall} />);
+    expect(screen.getByText(o.howFar.replace('{km}', '12.6'))).toBeTruthy();
+    expect(screen.getByText(o.notedTitle)).toBeTruthy();
+    expect(screen.getByText(o.family)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: o.call }));
+    expect(onCall).toHaveBeenCalledWith('+910000000000');
+  });
+  it('without a distance it keeps the general line, and no call button without a phone', async () => {
+    await render(<OutsideView lang="en" km={0} onAgain={jest.fn()} onHome={jest.fn()} />);
+    expect(screen.getByText(o.body)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: o.call })).toBeNull();
+  });
+});

@@ -8,7 +8,11 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   userInterfaceStyle: 'light',
   android: { package: 'in.sampath.app' },
-  plugins: ['expo-router'],
+  plugins: [
+    'expo-router',
+    // D-025: "Use my location" on the pin screen; only while the app is open, never in the background.
+    ['expo-location', { locationWhenInUsePermission: 'Sampath uses your location to put the delivery pin on your house.', isAndroidBackgroundLocationEnabled: false }],
+  ],
   experiments: { typedRoutes: true },
 };
 

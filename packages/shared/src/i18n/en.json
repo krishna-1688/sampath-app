@@ -864,7 +864,13 @@
     "minOrder": "Minimum {min}",
     "outside": "This place is outside our delivery area.",
     "error": "Couldn't check. Please try again.",
-    "confirm": "Confirm this spot"
+    "confirm": "Confirm this spot",
+    "weDeliver": "We deliver here",
+    "kmZone": "{km} km from the shop · Zone {zone}",
+    "setPin": "Set the pin on your house",
+    "tipTitle": "Your order comes here",
+    "tipBody": "Move the map to put the pin on your house",
+    "feeFull": "Delivery {fee}, free above {free} · Minimum order {min}"
   },
   "addrDetails": {
     "title": "Address details",
@@ -885,13 +891,26 @@
     "errLandmarkLong": "The landmark must be within 120 characters.",
     "errPhoneInvalid": "Enter a valid 10-digit number.",
     "errPhoneSame": "This is your main number. Enter a different one.",
-    "errSave": "Couldn't save the address. Please try again."
+    "errSave": "Couldn't save the address. Please try again.",
+    "landmarkHelp": "Many streets have no numbers. A colour, a shop or a tree helps the rider most.",
+    "ifAny": "if any",
+    "optional": "optional",
+    "altHint": "Someone at home if you're out",
+    "landmarkTitle": "Landmark the rider can see",
+    "houseTitle": "House name, door number or street",
+    "villageTitle": "Village or area",
+    "phoneTitle": "Second phone number"
   },
   "outsideArea": {
     "title": "We don't deliver there yet",
     "body": "We've noted your village. We'll let you know when we start delivering there.",
     "again": "Mark another spot",
-    "home": "Back to home"
+    "home": "Back to home",
+    "howFar": "Your pin is {km} km from the shop. For now we deliver only nearby, so each order reaches you fresh and on time.",
+    "notedTitle": "We've noted your number",
+    "notedBody": "We'll send you a message the day we start delivering to your area.",
+    "call": "Call the shop",
+    "family": "Ordering for family nearby? Drop the pin at their house instead."
   },
   "ordersPage": {
     "title": "Your orders",

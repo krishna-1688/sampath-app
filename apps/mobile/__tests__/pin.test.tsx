@@ -78,3 +78,26 @@ describe('PinView', () => {
     expect(onConfirm).not.toHaveBeenCalled();
   });
 });
+
+// M14.7j (design 4): place line under the pin, "We deliver here" and the distance chip, back button, tooltip.
+describe('PinView matches design 4', () => {
+  const en = t('en').pin;
+  const base = { lang: 'en' as const, state: 'ok' as const, zone: okZone, locationDenied: false, onUseLocation: jest.fn(), onConfirm: jest.fn(), map: null };
+  it('names the place and shows the delivery chips', async () => {
+    await render(<PinView {...base} place="Amman Kovil Street, Melur" />);
+    expect(screen.getByText('Amman Kovil Street, Melur')).toBeTruthy();
+    expect(screen.getByText(en.weDeliver)).toBeTruthy();
+    expect(screen.getByText(en.kmZone.replace('{km}', String(okZone.km)).replace('{zone}', okZone.zone))).toBeTruthy();
+  });
+  it('without a place yet it asks to set the pin', async () => {
+    await render(<PinView {...base} state="loading" zone={null} place={null} />);
+    expect(screen.getByText(en.setPin)).toBeTruthy();
+  });
+  it('shows the "your order comes here" tooltip and a back button', async () => {
+    const onBack = jest.fn();
+    await render(<PinView {...base} onBack={onBack} />);
+    expect(screen.getByText(en.tipTitle)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: t('en').shell.back }));
+    expect(onBack).toHaveBeenCalled();
+  });
+});

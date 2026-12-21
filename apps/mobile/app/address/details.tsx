@@ -23,7 +23,7 @@ export default function DetailsScreen() {
     setError(null);
     try {
       const r = await api.save({ label: v.label, village: v.village, landmark: v.landmark, lat: draft.lat, lng: draft.lng, altPhone: v.altPhone });
-      if (r.status === 'not_serviceable') return router.replace('/address/outside' as never);
+      if (r.status === 'not_serviceable') return router.replace(`/address/outside?km=${r.km}` as never);
       draft.clear();
       router.back();
     } catch {
@@ -32,5 +32,9 @@ export default function DetailsScreen() {
       setSaving(false);
     }
   };
-  return <DetailsView lang={lang} villages={SAMPLE_VILLAGES} mainPhone={session?.phone ?? ''} saving={saving} error={error} onSave={(v) => void save(v)} />;
+  return (
+    <DetailsView lang={lang} villages={SAMPLE_VILLAGES} mainPhone={session?.phone ?? ''} saving={saving} error={error} onSave={(v) => void save(v)}
+      place={draft.place ?? (draft.lat != null ? t(lang).pin.setPin : null)} zoneLine={draft.zoneLine}
+      onChangePin={() => router.back()} onBack={() => router.back()} />
+  );
 }

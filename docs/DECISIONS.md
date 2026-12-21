@@ -141,3 +141,8 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - 21 Dec: screenshots of the app on the emulator next to the rendered design screens showed many missing parts (bottom bar, Tamil second lines, grouped categories, icons, cart sections, safe area). Krishna asked for every screen to match the design.
 - Rule: the design artifact's `.dc.html` source is the reference for sizes, colours, words and order of blocks. Where the design shows a value that is a business number (a fee, a cut-off time, a free-delivery limit), the app keeps reading it from the database or a named constant, never the number drawn in the design.
 - Where the design shows data the database does not have yet (category photos, group headings), the app shows the design's placeholder look (tinted tile) and the gap is written in OPEN_QUESTIONS.
+
+## D-025 · expo-location for the delivery pin (M14.7j)
+- 22 Dec: the pin screen (design 4) had no way to get coordinates without a map, so no address could be saved and no order placed from a phone. `expo-location` (~58.0.24, the version `expo install` picks for SDK 58) is already named in ARCHITECTURE §2 and runs in Expo Go.
+- Used only for "Use my location" (foreground permission, one reading, balanced accuracy) and for the street/village line under the pin (`reverseGeocodeAsync`). No background location.
+- The map itself (react-native-maps) still waits for the Google Maps key (OQ-32); until then the screen shows the design's map placeholder with the pin.

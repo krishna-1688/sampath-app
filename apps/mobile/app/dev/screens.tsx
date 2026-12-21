@@ -7,6 +7,9 @@ import type { OrderDetail, OrderRow } from '@sampath/api';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
 import { BillView } from '../../src/features/order/BillView';
 import { RateView } from '../../src/features/order/RateView';
+import { PinView } from '../../src/features/address/PinView';
+import { DetailsView } from '../../src/features/address/DetailsView';
+import { OutsideView } from '../../src/features/address/OutsideView';
 import { ListPhotoView } from '../../src/features/lists/ListPhotoView';
 import { ListSendView } from '../../src/features/lists/ListSendView';
 
@@ -45,6 +48,14 @@ export default function DevScreens() {
     case 'rate':
       return <RateView lang={lang} orderLine="Order #1042 · Murugan delivered it" delivered="Delivered at 5:48 PM · Paid ₹752 by UPI" stars={4} tags={['on_time', 'well_packed']}
         comment="" state="idle" onStars={noop} onTag={noop} onComment={noop} onSend={noop} onLater={noop} />;
+    case 'pin':
+      return <PinView lang={lang} state="ok" zone={{ status: 'ok', zone: 'A', km: 2.4, fee: 10, min_order: 300, free_above: 500 }} locationDenied={false}
+        onUseLocation={noop} onConfirm={noop} map={null} place="Amman Kovil Street, Melur" onBack={noop} />;
+    case 'details':
+      return <DetailsView lang={lang} villages={['Melur', 'Pudhur', 'Keezhapalayam']} mainPhone="+919999900001" saving={false} error={null} onSave={noop}
+        place="Amman Kovil Street, Melur" zoneLine="2.4 km · Zone A · Delivery ₹10" onChangePin={noop} onBack={noop} />;
+    case 'outside':
+      return <OutsideView lang={lang} km={12.6} onAgain={noop} onHome={noop} shopPhone="+910000000000" onCall={noop} />;
     case 'listphoto':
       return <ListPhotoView lang={lang} photos={['https://picsum.photos/seed/l1/300/400', 'https://picsum.photos/seed/l2/300/400']} full={false} error={null}
         onTake={noop} onPick={noop} onRemove={noop} onNext={noop} onClose={noop} />;
