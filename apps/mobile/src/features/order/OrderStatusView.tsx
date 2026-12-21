@@ -18,9 +18,13 @@ export interface OrderStatusViewProps {
   onAnswer?: (variantId: string, choice: 'similar' | 'remove') => void;
   answering?: string[];
   answerNote?: string | null;
+  /** Design 22: approve a priced list. Without it no button shows. */
+  onApprove?: () => void;
+  approving?: boolean;
+  approveNote?: string | null;
 }
 
-export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit, onAnswer, answering = [], answerNote }: OrderStatusViewProps) {
+export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit, onAnswer, answering = [], answerNote, onApprove, approving = false, approveNote }: OrderStatusViewProps) {
   const s = t(lang).orderPage;
   if (!detail) {
     return (
@@ -43,6 +47,18 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
         <View style={styles.card}>
           <AppText variant="bodyStrong">{s.rider.replace('{name}', o.rider_name)}</AppText>
           {o.rider_phone ? <Button label={s.callRider} onPress={() => onCall(o.rider_phone!)} /> : null}
+        </View>
+      ) : null}
+      {o.kind === 'list' && o.status === 'priced' && o.final_total !== null ? (
+        <View style={styles.card}>
+          <AppText variant="section">{s.listReady}</AppText>
+          <AppText variant="title">{rupees(o.final_total)}</AppText>
+          {o.bill_no ? <AppText variant="body">{s.listBillNo.replace('{no}', o.bill_no)}</AppText> : null}
+          {o.item_count ? <AppText variant="body">{s.listItems.replace('{n}', String(o.item_count))}</AppText> : null}
+          {o.shop_note ? <><AppText variant="bodyStrong">{s.listShopNote}</AppText><AppText variant="body">{o.shop_note}</AppText></> : null}
+          <AppText variant="small" color={colors.textMuted}>{s.listApproveHelp}</AppText>
+          {onApprove ? <Button label={approving ? s.listApproving : s.listApprove} onPress={onApprove} disabled={approving} /> : null}
+          {approveNote ? <AppText variant="bodyStrong" color={colors.kumkum}>{approveNote}</AppText> : null}
         </View>
       ) : null}
       <AppText variant="section" accessibilityRole="header">{s.itemsTitle}</AppText>

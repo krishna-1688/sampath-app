@@ -785,7 +785,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** Staff can bill the oldest waiting list first and send it to the customer.
 - **Done when:** `pnpm --filter admin test lists && supabase test db` → pass.
 
-#### [~] M11.5 Approve the bill (design 22) `[pilot]`
+#### [x] M11.5 Approve the bill (design 22) `[pilot]`
 - **Goal:** Customer sees total, bill no., shop note, photos; approves → `placed` with slot; trust limit skips approval.
 - **Files:** + migration `approve_list_order` + pgTAP, + `apps/mobile/app/(customer)/list/approve.tsx` + test.
 - **Depends on:** D-007 (customer sees total, bill number and note only; changes are by calling the shop, design 22); spec "Not approved within 2 hours: the shop calls once, then it moves to the next slot".

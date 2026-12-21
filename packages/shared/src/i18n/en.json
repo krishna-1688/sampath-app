@@ -621,7 +621,17 @@
     "removeIt": "Remove it",
     "swapWanted": "The shop is choosing a similar item",
     "alreadyDecided": "The shop has already decided.",
-    "answerError": "Couldn't send. Please try again."
+    "answerError": "Couldn't send. Please try again.",
+    "listReady": "Your bill is ready",
+    "listTotal": "Total",
+    "listBillNo": "Bill no. {no}",
+    "listItems": "{n} items",
+    "listShopNote": "Note from the shop",
+    "listApprove": "Approve and pick",
+    "listApproving": "Approving…",
+    "listApproveHelp": "We pack only after you approve. To change anything, call the shop.",
+    "listApproveError": "Couldn't approve. Please try again.",
+    "listApproved": "Approved. Your order is placed."
   },
   "editOrder": {
     "title": "Change order #{n}",
