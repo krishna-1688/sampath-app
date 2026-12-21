@@ -1197,16 +1197,17 @@
   },
   "listPhoto": {
     "title": "Photo of your list",
-    "count": "Photo {n} of {max}",
+    "count": "Photo {n} of up to {max}",
     "take": "Take photo",
-    "gallery": "From gallery",
+    "gallery": "Gallery",
     "remove": "Remove photo {n}",
     "next": "Next",
     "empty": "Take a photo of your handwritten list. Up to 5 photos.",
     "full": "At most {max} photos.",
-    "tip": "Take it in good light so the writing is clear.",
+    "tip": "Keep the whole page inside the corners, in good light",
     "noPermission": "Camera permission is needed. Allow it in Settings.",
-    "close": "Close"
+    "close": "Close",
+    "taken": "{n} photos taken"
   },
   "listSend": {
     "title": "Send your list",
@@ -1236,7 +1237,15 @@
       "bad_path": "A photo is not valid. Please take it again.",
       "no_address": "Add an address first.",
       "unknown": "Couldn't send. Please try again."
-    }
+    },
+    "photosTitle": "Photos of your list",
+    "addPage": "Add page",
+    "optional": "optional",
+    "listCutoff": "Lists sent before 11 AM come the same evening",
+    "payDoor": "Pay at the door",
+    "missingRow": "If something is out of stock",
+    "noteTitle": "Note for the shop",
+    "notePlaceholder": "Also Aashirvaad atta 5 kg, it's not on the paper."
   },
   "monthly": {
     "title": "My monthly list",

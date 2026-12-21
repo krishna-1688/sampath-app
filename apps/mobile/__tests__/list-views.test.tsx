@@ -96,3 +96,38 @@ describe('ListSendView save as monthly (design 21)', () => {
     expect(screen.queryByRole('switch')).toBeNull();
   });
 });
+
+// M14.7i (design 20): dark capture layout with numbered pages and an empty slot.
+describe('ListPhotoView matches design 20', () => {
+  const base = { lang: 'en' as const, photos: ['a.jpg', 'b.jpg'], full: false, error: null, onTake: jest.fn(), onPick: jest.fn(), onRemove: jest.fn(), onNext: jest.fn(), onClose: jest.fn() };
+  it('numbers the pages and says how many were taken', async () => {
+    await render(<ListPhotoView {...base} />);
+    expect(screen.getByText('1')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText(p.taken.replace('{n}', '2'))).toBeTruthy();
+  });
+  it('keeps the tip about the corners', async () => {
+    await render(<ListPhotoView {...base} photos={[]} />);
+    expect(screen.getByText(p.tip)).toBeTruthy();
+  });
+});
+
+// M14.7i (design 21): rows for address, time, out-of-stock and payment; Add page; note optional.
+describe('ListSendView matches design 21', () => {
+  const sbase = { lang: 'en' as const, count: 2, note: '', missing: 'call' as const, pay: 'cash' as const, busy: false, error: null, sentOrderId: null,
+    onNote: jest.fn(), onMissing: jest.fn(), onPay: jest.fn(), onSend: jest.fn(), onBack: jest.fn(), onViewOrder: jest.fn(),
+    photos: ['a.jpg', 'b.jpg'], address: { label: 'Home', line: 'Amman Kovil Street, Melur' }, slot: 'Today, 4 – 7 PM', onAddPage: jest.fn() };
+  it('shows the address and the slot rows', async () => {
+    await render(<ListSendView {...sbase} />);
+    expect(screen.getByText('Home')).toBeTruthy();
+    expect(screen.getByText('Amman Kovil Street, Melur')).toBeTruthy();
+    expect(screen.getByText('Today, 4 – 7 PM')).toBeTruthy();
+    expect(screen.getByText(s.listCutoff)).toBeTruthy();
+  });
+  it('Add page goes back to the camera', async () => {
+    const onAddPage = jest.fn();
+    await render(<ListSendView {...sbase} onAddPage={onAddPage} />);
+    await fireEvent.press(screen.getByRole('button', { name: s.addPage }));
+    expect(onAddPage).toHaveBeenCalled();
+  });
+});
