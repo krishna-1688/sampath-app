@@ -9,6 +9,7 @@ describe('menu paths', () => {
     expect(MENU_PATH.lists).toBe('/lists');
     expect(MENU_PATH.products).toBe('/products');
     expect(MENU_PATH.suppliers).toBe('/suppliers');
+    expect(MENU_PATH.banners).toBe('/banners');
   });
   it('only maps real menu keys', () => {
     for (const k of Object.keys(MENU_PATH)) expect(MENU_KEYS).toContain(k);
@@ -23,6 +24,9 @@ describe('menu paths', () => {
     expect(menuKeyForPath('/orders/new')).toBe('phoneOrder');
     expect(menuKeyForPath('/stock')).toBe('picking');
     expect(menuKeyForPath('/pick/7')).toBe('picking');
+    expect(menuKeyForPath('/banners')).toBe('banners');
+    expect(menuKeyForPath('/synonyms')).toBe('banners');
+    expect(menuKeyForPath('/requests')).toBe('banners');
     expect(menuKeyForPath('/unknown')).toBe('board');
   });
 });

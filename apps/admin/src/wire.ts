@@ -1,9 +1,9 @@
-import { authApi, boardApi, catalogueApi, listsApi, pickApi, staffApi, stockApi, supabaseAdapter } from '@sampath/api';
+import { authApi, boardApi, catalogueApi, listsApi, merchApi, pickApi, staffApi, stockApi, supabaseAdapter } from '@sampath/api';
 import { setAuthService, setSession } from './auth/session';
 import { adminSessionFromToken } from './auth/claims';
 import { browserPorts, makeProductImages } from './lib/resize';
 import { browserPut, UploadError } from './lib/upload';
-import { setBoardService, setBoardSubscribe, setCatalogueService, setListsService, setUploadPorts, setPhotoSigner, setPickService, setStaffService, setStockService } from './boardService';
+import { setBoardService, setBoardSubscribe, setCatalogueService, setListsService, setMerchService, setUploadPorts, setPhotoSigner, setPickService, setStaffService, setStockService } from './boardService';
 
 type Client = Parameters<typeof supabaseAdapter>[0] & Parameters<typeof authApi>[0] & {
   auth: { getSession(): Promise<{ data: { session: { access_token: string } | null } }>; onAuthStateChange(cb: (e: string, s: { access_token: string } | null) => void): unknown };
@@ -22,6 +22,7 @@ export async function wireAdmin(client: Client): Promise<void> {
   setStockService(stockApi(supabaseAdapter(client)));
   setListsService(listsApi(supabaseAdapter(client)));
   setCatalogueService(catalogueApi(supabaseAdapter(client)));
+  setMerchService(merchApi(supabaseAdapter(client)));
   setUploadPorts({
     resize: (file) => makeProductImages(file, browserPorts),
     sign: async (productId) => {

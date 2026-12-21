@@ -515,6 +515,110 @@
         "nothingImported": "Nothing was imported. Fix these rows and choose the file again.",
         "chooseSupplier": "Choose a supplier first."
       }
+    },
+    "merch": {
+      "nav": {
+        "sections": "Home sections and kits",
+        "synonyms": "Search words",
+        "requests": "Asked for"
+      },
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "up": "Move up",
+      "down": "Move down",
+      "edit": "Edit",
+      "addItem": "Add",
+      "search": "Find a product",
+      "searchHint": "Type a product name",
+      "state": {
+        "live": "Live",
+        "scheduled": "Starts later",
+        "ended": "Ended",
+        "off": "Off"
+      },
+      "kind": {
+        "banner_carousel": "Banners",
+        "category_grid": "Categories",
+        "product_rail": "Products row",
+        "buy_again": "Buy again",
+        "recently_viewed": "Recently viewed",
+        "kit_rail": "Kits",
+        "offers_rail": "Offers",
+        "list_photo_cta": "Send a list photo"
+      },
+      "sec": {
+        "title": "Home sections",
+        "add": "New section",
+        "kind": "Type",
+        "titleTa": "Title (Tamil)",
+        "titleEn": "Title (English)",
+        "startsOn": "From date",
+        "endsOn": "To date (shows till 11:59 pm)",
+        "zones": "Zones (none ticked = all)",
+        "active": "Switched on",
+        "always": "Always",
+        "items": "Products in this row",
+        "imageUrl": "Image link",
+        "link": "Opens",
+        "noItems": "No products added yet."
+      },
+      "kit": {
+        "title": "Kits",
+        "add": "New kit",
+        "nameTa": "Kit name (Tamil)",
+        "nameEn": "Kit name (English)",
+        "qty": "Qty",
+        "active": "Switched on",
+        "willSkip": "Sold out now: will be skipped when added",
+        "items": "{n} items"
+      },
+      "syn": {
+        "title": "Search words",
+        "hint": "When a customer types the first word, search also looks for the second.",
+        "term": "Customer types",
+        "mapsTo": "Also search for",
+        "save": "Add word",
+        "empty": "No search words yet."
+      },
+      "boost": {
+        "title": "Push a product up or down",
+        "q": "For the search",
+        "pick": "Choose",
+        "strength": "Strength (-1 to 1)",
+        "note": "Note",
+        "save": "Save boost",
+        "empty": "No boosts."
+      },
+      "req": {
+        "title": "Asked for",
+        "asked": "Customers asked the shop for",
+        "searched": "Searched, found nothing (30 days)",
+        "times": "{n} times",
+        "added": "Added",
+        "declined": "Not stocking",
+        "makeSynonym": "Make a search word for",
+        "emptyAsked": "No open requests.",
+        "emptySearched": "No empty searches."
+      },
+      "err": {
+        "not_allowed": "Only the owner can do this.",
+        "bad_kind": "Choose a section type.",
+        "bad_dates": "The end date is before the start date.",
+        "bad_zone": "Unknown zone.",
+        "no_such_section": "That section is gone. Reload.",
+        "names_required": "Tamil and English names are both needed.",
+        "no_items": "Add at least one item.",
+        "bad_qty": "Quantity must be 1 or more.",
+        "no_such_size": "A size in this kit no longer exists.",
+        "no_such_kit": "That kit is gone. Reload.",
+        "term_required": "Type both words.",
+        "bad_boost": "Strength must be between -1 and 1.",
+        "no_such_product": "Choose a product.",
+        "bad_status": "Unknown choice.",
+        "load": "Could not load. Check the connection.",
+        "unknown": "Something went wrong. Try again."
+      }
     }
   },
   "language": {

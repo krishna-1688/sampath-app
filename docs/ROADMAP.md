@@ -469,7 +469,7 @@ Branch: `m5-browse`. Module goal: a customer finds any product by browsing or by
 - **Acceptance:** In airplane mode, home and categories open from the last visit; a clear offline note is shown.
 - **Done when:** `pnpm --filter mobile test query` → pass.
 
-#### [ ] M5.6 Admin: home sections, kits, synonyms, "asked for" list `[pilot+]`
+#### [x] M5.6 Admin: home sections, kits, synonyms, "asked for" list `[pilot+]` (PGlite-verified; 0047 applied live; pgTAP twin pending Docker; customer kit card: OQ-46)
 - **Goal:** Owner edits home sections (with zones and dates), kits, search synonyms and boosts, and sees what customers asked for.
 - **Files:** + `apps/admin/src/routes/{banners,synonyms,requests}.tsx` + tests.
 - **Depends on:** D-004; design A1 menu "Banners and kits"; spec "Kits: one tap adds the whole kit"; research admin list.

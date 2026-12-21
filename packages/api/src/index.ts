@@ -16,3 +16,4 @@ export * from './pick';
 export * from './stock';
 export * from './lists';
 export * from './catalogue';
+export * from './merch';

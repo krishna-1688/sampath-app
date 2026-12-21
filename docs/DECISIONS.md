@@ -124,3 +124,9 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - Wired to home, categories and the product page (and its similar items). Items seen on those screens are remembered (up to 300) so search can match them offline, in Tamil or English, every word must match.
 - Rider actions are not cached here; their queue is `lib/offline-queue.ts`.
 - If TanStack Query is wanted later, `useCached` is the single place to swap.
+
+## D-022 · Home sections, kits, search words and "asked for" (M5.6)
+- All writes go through owner-only functions in migration 0047 (`save_section`, `reorder_sections`, `delete_section`, `save_kit`, `delete_kit`, `save_synonym`, `delete_synonym`, `save_boost`, `delete_boost`, `resolve_requests`). Staff can read; customers cannot.
+- The owner picks whole days; the database stores `starts_at` = start day 00:00 IST and `ends_at` = the day after the end day 00:00 IST (exclusive), which `home_feed` already treats as `ends_at > now()`.
+- The "asked for" screen shows open "Ask the shop" requests grouped by text (any case), and searches with no results in the last 30 days; each empty search links to a new search word. Marking one request "Added" or "Not stocking" closes every request with the same text.
+- Admin routes: `/banners` (sections and kits), `/synonyms`, `/requests`, under the A1 menu item "Banners and kits".

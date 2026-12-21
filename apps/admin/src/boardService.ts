@@ -44,3 +44,8 @@ export const getCatalogueService = (): CatalogueApi | null => catalogue;
 let uploads: UploadPorts | null = null;
 export const setUploadPorts = (p: UploadPorts | null) => void (uploads = p);
 export const getUploadPorts = (): UploadPorts | null => uploads;
+
+import type { MerchApi } from '@sampath/api';
+let merch: MerchApi | null = null;
+export const setMerchService = (s: MerchApi | null) => void (merch = s);
+export const getMerchService = (): MerchApi | null => merch;

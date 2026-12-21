@@ -101,3 +101,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 
 ## OQ-45 · Import needs a supplier (M4.8)
 - Every product needs one main supplier (M4.4 rule), but the spreadsheet columns in the spec have no supplier column. The import screen asks which supplier to give every row; each product can be changed afterwards.
+
+## OQ-46 · Kits: what is stored, and how a customer adds one (M5.6)
+- `kits.items` had no defined shape. Chosen default: a list of `{variant_id, qty}` (a kit names exact sizes). `kit_add_lines(kit)` returns the sizes that can be added now and the ones skipped as sold out (switched off, product not in delivery, or stock at or below zero), so the app can say "Cashew 100 g was skipped". Quantities are capped at the size's `max_qty`.
+- The customer side of kits (a kit card on home with "Add all") is not in any roadmap task's file list: `HomeView` still hides `kit_rail`. Until it is built, a Pongal promotion can be published as a dated **Products row** section, which customers see now. Options: (a) add a small task to M5 for the kit card, default; (b) leave kits admin-only until after the pilot.
+- Section dates are whole days in India time: a section dated 10–14 Jan shows from 10 Jan 00:00 to 14 Jan 23:59 IST.
