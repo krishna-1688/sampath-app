@@ -1,6 +1,8 @@
 import { addressApi, authApi, discovery, ordersApi, riderApi, supabaseAdapter } from '@sampath/api';
 import { setRiderService } from './riderService';
 import { makeListsService, setListsService } from './listsService';
+import { registerForPush, withPushSignOut } from './lib/push';
+import { makePushDeps } from './lib/pushAdapter';
 import { setAddressService } from './addressService';
 import { setAuthService } from './authService';
 import { setDiscoveryService } from './discoveryService';
@@ -21,7 +23,8 @@ export async function wireServices(client: Client): Promise<void> {
   setOrdersService(ordersApi(port));
   setAddressService(addressApi(port));
   setRiderService(riderApi(port));
-  setAuthService(authApi(client));
+  const push = makePushDeps(port);
+  setAuthService(withPushSignOut(authApi(client), push));
   setListsService(makeListsService(client));
 
   // Live order changes (My orders, order status): the row-level security on `orders` already limits what arrives to my own.
@@ -36,5 +39,9 @@ export async function wireServices(client: Client): Promise<void> {
 
   const { data } = await client.auth.getSession();
   setSession(sessionFromAccessToken(data.session?.access_token));
-  client.auth.onAuthStateChange((_event, s) => setSession(sessionFromAccessToken(s?.access_token)));
+  if (data.session) void registerForPush(push); // a phone that is already signed in at launch
+  client.auth.onAuthStateChange((event, s) => {
+    setSession(sessionFromAccessToken(s?.access_token));
+    if (event === 'SIGNED_IN' && s) void registerForPush(push);
+  });
 }

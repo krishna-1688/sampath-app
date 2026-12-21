@@ -886,5 +886,48 @@
     "saveToggle": "Save as my monthly list",
     "saved": "Saved as your monthly list.",
     "saveFailed": "Couldn't save it."
+  },
+  "notify": {
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "morning": "morning",
+    "evening": "evening",
+    "placed": {
+      "title": "Order placed",
+      "body": "Your order #{{order}} is placed. Delivery: {{slot}}."
+    },
+    "packed": {
+      "title": "Order packed",
+      "body": "Your order #{{order}} has been packed."
+    },
+    "packedChanges": {
+      "title": "Changes in your order",
+      "body": "Order #{{order}} is packed. Some items changed. See the bill."
+    },
+    "runAssigned": {
+      "title": "New delivery",
+      "body": "Order #{{order}} is assigned to you. Slot: {{slot}}."
+    },
+    "out": {
+      "title": "Out for delivery",
+      "body": "{{rider}} is bringing your order #{{order}}."
+    },
+    "returned": {
+      "title": "Delivery not completed",
+      "body": "Order #{{order}} came back to the shop. The shop will call you."
+    },
+    "delivered": {
+      "title": "Delivered",
+      "body": "Order #{{order}} has arrived. Total {{total}}. Thank you!"
+    },
+    "priced": {
+      "title": "Your bill is ready",
+      "body": "List #{{order}}: total {{total}}. Open the app to approve."
+    },
+    "riderFallback": "Our rider",
+    "monthlyReminder": {
+      "title": "Monthly list",
+      "body": "Time to send \"{{name}}\" again? Open the app and send it in one tap."
+    }
   }
 }

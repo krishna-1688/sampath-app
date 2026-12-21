@@ -88,3 +88,10 @@ it is only what Claude may build **behind the question** (for example a placehol
 
 ## OQ-42 · Nightly photo cleanup needs two Vault secrets (M11.7)
 - Migration 0038 schedules `cleanup-lists` at 03:00 IST, but only runs once the project has Vault secrets `project_url` and `service_role_key` (Dashboard → Vault). I do not put the service key in code or migrations, so the schedule does nothing until Krishna adds them. The function is deployed; `deno test` has not run (no Deno), the same cases run under Vitest.
+
+## OQ-43 · Push needs an EAS project id and Android push credentials (M13)
+- `getExpoPushTokenAsync` needs `extra.eas.projectId` in `app.config.ts`, which exists only after `eas init`, and Android needs a Firebase `google-services.json` (FCM) uploaded to EAS. I have no EAS or Firebase account access, so the app returns no token (and sends nothing) until Krishna runs `eas init` and adds the FCM credentials. Everything else (tokens table, outbox, function, texts) is built and tested.
+- `notify` and `cleanup-lists` also need the Vault secrets from OQ-42 before the database can wake them.
+
+## OQ-13 (still open) · the "Notify me when back in stock" send
+- Not built: requests are stored only. The monthly reminder part of M13.4 is built.

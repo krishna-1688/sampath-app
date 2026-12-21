@@ -862,7 +862,7 @@ Branch: `m12-rider`. Module goal: the rider delivers a run, collects money, and 
 ## M13 · Notifications (1–2 Jan)
 Branch: `m13-notify`. Module goal: every event in the spec's notification table reaches the right person, in Tamil first.
 
-#### [ ] M13.1 Device tokens `[pilot]`
+#### [x] M13.1 Device tokens `[pilot]`
 - **Goal:** App registers its Expo push token after login; removed on sign out.
 - **Files:** + `apps/mobile/src/lib/push.ts` + test; RPC `register_device` + pgTAP.
 - **Depends on:** ARCHITECTURE §8 'Notifications'; M2.2 `device_tokens`.
@@ -870,7 +870,7 @@ Branch: `m13-notify`. Module goal: every event in the spec's notification table 
 - **Acceptance:** Each signed-in phone has exactly one current token.
 - **Done when:** `pnpm --filter mobile test push && supabase test db` → pass.
 
-#### [ ] M13.2 `notify` function and trigger `[pilot]`
+#### [x] M13.2 `notify` function and trigger `[pilot]`
 - **Goal:** Insert on `order_events` → `pg_net` → `notify` Edge Function → Expo Push.
 - **Files:** + `supabase/functions/notify/index.ts` + test, + migration (trigger).
 - **Depends on:** ARCHITECTURE §8; spec 'Notifications' table; current Expo push API docs.
@@ -878,7 +878,7 @@ Branch: `m13-notify`. Module goal: every event in the spec's notification table 
 - **Acceptance:** Each order event sends at most one push per recipient.
 - **Done when:** `deno test supabase/functions/notify && supabase test db` → pass.
 
-#### [ ] M13.3 Message texts `[pilot]`
+#### [x] M13.3 Message texts `[pilot]`
 - **Goal:** Tamil and English texts for: placed, packed with changes, run assigned (rider), out for delivery, returned, delivered, list priced.
 - **Files:** ~ `packages/shared/src/i18n/{ta,en}.json` (`notify.*` keys) + test.
 - **Depends on:** spec "Notifications" table; M14.1 Tamil pass.
@@ -886,7 +886,7 @@ Branch: `m13-notify`. Module goal: every event in the spec's notification table 
 - **Acceptance:** Every message reads correctly in Tamil (checked in M14.1).
 - **Done when:** `pnpm --filter @sampath/shared test i18n` → pass.
 
-#### [ ] M13.4 Notify me and monthly reminder sends `[pilot+]` `[blocked: OQ-13]`
+#### [~] M13.4 Notify me and monthly reminder sends `[pilot+]` `[blocked: OQ-13]`
 - **Goal:** Send "back in stock" to `stock_alerts` and the monthly list reminder on the chosen day.
 - **Files:** ~ `supabase/functions/notify/index.ts`, + cron migration.
 - **Depends on:** OQ-13; spec 'Notify me', 'reminder on the 1st'.

@@ -1,0 +1,88 @@
+{
+  "ta": {
+    "today": "இன்று",
+    "tomorrow": "நாளை",
+    "morning": "காலை",
+    "evening": "மாலை",
+    "placed": {
+      "title": "ஆர்டர் பதிவானது",
+      "body": "உங்கள் ஆர்டர் #{{order}} பதிவானது. டெலிவரி: {{slot}}."
+    },
+    "packed": {
+      "title": "ஆர்டர் தயார்",
+      "body": "உங்கள் ஆர்டர் #{{order}} பேக் செய்யப்பட்டது."
+    },
+    "packedChanges": {
+      "title": "ஆர்டரில் மாற்றம்",
+      "body": "ஆர்டர் #{{order}} பேக் செய்யப்பட்டது. சில பொருட்களில் மாற்றம் உள்ளது. பில்லில் பாருங்கள்."
+    },
+    "runAssigned": {
+      "title": "புதிய டெலிவரி",
+      "body": "ஆர்டர் #{{order}} உங்களுக்கு ஒதுக்கப்பட்டது. நேரம்: {{slot}}."
+    },
+    "out": {
+      "title": "டெலிவரிக்கு புறப்பட்டது",
+      "body": "{{rider}} உங்கள் ஆர்டர் #{{order}}-ஐ கொண்டு வருகிறார்."
+    },
+    "returned": {
+      "title": "டெலிவரி முடியவில்லை",
+      "body": "ஆர்டர் #{{order}} கடைக்கு திரும்பியது. கடை உங்களை அழைக்கும்."
+    },
+    "delivered": {
+      "title": "டெலிவரி முடிந்தது",
+      "body": "ஆர்டர் #{{order}} வந்தது. மொத்தம் {{total}}. நன்றி!"
+    },
+    "priced": {
+      "title": "உங்கள் பில் தயார்",
+      "body": "பட்டியல் #{{order}}: மொத்தம் {{total}}. ஏற்றுக்கொள்ள ஆப்பைத் திறக்கவும்."
+    },
+    "riderFallback": "டெலிவரி நபர்",
+    "monthlyReminder": {
+      "title": "மாதாந்திர பட்டியல்",
+      "body": "\"{{name}}\" பட்டியலை இந்த மாதம் அனுப்பலாமா? ஆப்பைத் திறந்து ஒரே தட்டலில் அனுப்புங்கள்."
+    }
+  },
+  "en": {
+    "today": "today",
+    "tomorrow": "tomorrow",
+    "morning": "morning",
+    "evening": "evening",
+    "placed": {
+      "title": "Order placed",
+      "body": "Your order #{{order}} is placed. Delivery: {{slot}}."
+    },
+    "packed": {
+      "title": "Order packed",
+      "body": "Your order #{{order}} has been packed."
+    },
+    "packedChanges": {
+      "title": "Changes in your order",
+      "body": "Order #{{order}} is packed. Some items changed. See the bill."
+    },
+    "runAssigned": {
+      "title": "New delivery",
+      "body": "Order #{{order}} is assigned to you. Slot: {{slot}}."
+    },
+    "out": {
+      "title": "Out for delivery",
+      "body": "{{rider}} is bringing your order #{{order}}."
+    },
+    "returned": {
+      "title": "Delivery not completed",
+      "body": "Order #{{order}} came back to the shop. The shop will call you."
+    },
+    "delivered": {
+      "title": "Delivered",
+      "body": "Order #{{order}} has arrived. Total {{total}}. Thank you!"
+    },
+    "priced": {
+      "title": "Your bill is ready",
+      "body": "List #{{order}}: total {{total}}. Open the app to approve."
+    },
+    "riderFallback": "Our rider",
+    "monthlyReminder": {
+      "title": "Monthly list",
+      "body": "Time to send \"{{name}}\" again? Open the app and send it in one tap."
+    }
+  }
+}

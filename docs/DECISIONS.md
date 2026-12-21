@@ -104,3 +104,10 @@ The roadmap path `{user_id}/{order_id}/{n}.jpg` cannot be used because photos ar
 
 ## D-018 · Libraries for list photos (M11.2)
 Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (resize to 1280 px wide, JPEG 0.6 before upload, `src/lib/compress.ts`). Both are Expo SDK modules, small, and the only supported way to do this in the managed workflow. Photos are shrunk when the list is sent, so a retry after a failure re-uploads under the same draft folder and idempotency key. They cannot be tried on a real camera here: the views, hook and upload are unit-tested with fakes, and the camera flow needs one pass on a real phone before the pilot.
+
+## D-019 · Push notifications (M13)
+- Added `expo-notifications` (permission, Expo push token). Pushes go through the Expo push service from the `notify` Edge Function; no other provider.
+- Design: triggers on `order_events` (placed, packed, out, returned, delivered, priced) and on `orders.rider_id` (run assigned) write one row to `notify_outbox` (unique per event). `notify_claim` (service role only) claims unsent rows and returns the recipient's language and tokens, so each event is pushed **at most once** (a crash after claiming loses that push rather than sending twice). The function wakes through `pg_net` (`notify_kick`), which needs the Vault secrets from OQ-42.
+- The monthly reminder is queued daily at 08:00 IST by `queue_monthly_reminders`, once per list per month.
+- Texts live in `packages/shared/src/i18n/{ta,en}.json` under `notify`; `supabase/functions/notify/texts.json` is a copy, and a test fails if they differ.
+- A phone with no token (no EAS project id, push refused) just gets no push; login is never blocked by push.
