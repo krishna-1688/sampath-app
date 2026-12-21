@@ -954,7 +954,7 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
 - **How:** for each screen, render the design (`.dc.html` from the design artifact) and screenshot the emulator; list every difference; write tests that look for the missing parts (texts, labels, testIDs); see them fail; build; screenshot again.
 - **Sub-tasks (one commit each):**
   - [x] a. Shared: safe-area `Screen` wrapper, bottom bar on the four tab screens, cart bar on browse screens. Account screen built here (design 25, `my_account` RPC 0049, live) because the Account tab needed it; rows without data: OQ-49.
-  - [ ] b. Login flow: Language (1), Phone (2), OTP (3).
+  - [x] b. Login flow: Language (1), Phone (2), OTP (3). `shop_contact()` (0050) for "Call the shop"; terms line and voice code: OQ-50.
   - [ ] c. Home (7).
   - [ ] d. All categories (8) and listing (9).
   - [ ] e. Search (10), results (11), no results (11b).

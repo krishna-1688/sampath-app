@@ -26,6 +26,7 @@ export const SIGNATURES: Record<string, Record<string, string>> = {
   place_order: { p_address_id: 'uuid', p_items: 'jsonb', p_missing_rule: 'text', p_pay_mode: 'text', p_slot_day: 'date', p_slot_part: 'text', p_key: 'text' },
   my_addresses: {},
   my_account: {},
+  shop_contact: {},
   rate_order: { p_order_id: 'bigint', p_stars: 'int', p_tags: 'text[]', p_comment: 'text' },
   edit_order: { p_order_id: 'bigint', p_items: 'jsonb' },
   order_detail: { p_order_id: 'bigint' },

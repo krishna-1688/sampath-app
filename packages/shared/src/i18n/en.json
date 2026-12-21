@@ -640,7 +640,8 @@
       "send": "Send the code",
       "failed": "We couldn't send the code. Please try again.",
       "privacy": "We only ask for your name and number. No email, no card details. You pay at the door.",
-      "back": "Back"
+      "back": "Back",
+      "callShop": "Rather order by phone? Call the shop"
     },
     "otp": {
       "title": "Enter the 6-digit code",

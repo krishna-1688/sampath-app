@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { colors, formatPhone, isValidOtp, normaliseName, radii, resendIn, tap } from '@sampath/shared';
-import { AppText } from '../../src/ui/Text';
+import { AppText, FONT } from '../../src/ui/Text';
+import { Icon } from '../../src/ui/Icon';
+import { Screen } from '../../src/ui/Screen';
 import { Button } from '../../src/ui/Button';
 import { useStrings } from '../../src/i18n';
 import { getAuthService } from '../../src/authService';
@@ -11,7 +13,8 @@ import { loginTarget } from '../../src/auth/guard';
 const DIGITS = 6;
 
 export default function OtpScreen() {
-  const s = useStrings().auth.otp;
+  const strings = useStrings();
+  const s = strings.auth.otp;
   const { phone, returnTo } = useLocalSearchParams<{ phone?: string; returnTo?: string }>();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
@@ -63,8 +66,14 @@ export default function OtpScreen() {
   }
 
   return (
+    <Screen background={colors.white}>
+    <View style={styles.topBar}>
+      <Pressable accessibilityRole="button" accessibilityLabel={strings.auth.phone.back} onPress={() => router.back()} style={styles.back}>
+        <Icon name="back" size={22} strokeWidth={2.2} />
+      </Pressable>
+    </View>
     <View style={styles.screen}>
-      <AppText variant="title" accessibilityRole="header">{s.title}</AppText>
+      <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
       <View style={styles.row}>
         <AppText variant="body" color={colors.textMuted}>
           {s.sentTo} <AppText variant="bodyStrong">{phone ? formatPhone(phone) : ''}</AppText> ·{' '}
@@ -74,7 +83,7 @@ export default function OtpScreen() {
         </Pressable>
       </View>
 
-      <AppText variant="bodyStrong" style={styles.label}>{s.codeLabel}</AppText>
+      <AppText style={styles.label}>{s.codeLabel}</AppText>
       <View style={styles.boxes}>
         {Array.from({ length: DIGITS }, (_, i) => (
           <View key={i} style={[styles.box, code[i] ? styles.boxFull : i === code.length ? styles.boxNow : null]}>
@@ -108,21 +117,25 @@ export default function OtpScreen() {
       </View>
       {error ? <AppText variant="small" color={colors.kumkum}>{error === 'wrong' ? s.wrongCode : s.failed}</AppText> : null}
 
-      <AppText variant="bodyStrong" style={styles.label}>{s.nameLabel} <AppText variant="small" color={colors.textMuted}>· {s.nameFirstTime}</AppText></AppText>
+      <AppText style={styles.label}>{s.nameLabel} <AppText variant="small" color={colors.textMuted}>· {s.nameFirstTime}</AppText></AppText>
       <TextInput accessibilityLabel={s.nameLabel} value={name} onChangeText={setName} autoComplete="name" style={styles.name} />
       <AppText variant="caption" color={colors.textMuted}>{s.nameHint}</AppText>
 
       <View style={styles.spacer} />
       <Button label={s.confirm} onPress={() => void confirm()} disabled={!isValidOtp(code) || !cleanName || busy} />
     </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.white, padding: 24, gap: 8 },
+  topBar: { paddingVertical: 8, paddingHorizontal: 4 },
+  back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
+  screen: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 28, gap: 8 },
+  title: { fontFamily: FONT.title, fontSize: 27, lineHeight: 32 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
   link: { minHeight: tap.min, justifyContent: 'center' },
-  label: { marginTop: 16 },
+  label: { marginTop: 16, fontFamily: FONT.title, fontSize: 14, lineHeight: 20 },
   boxes: { flexDirection: 'row', gap: 8 },
   box: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.chipBorder, borderRadius: radii.buttonSecondary },
   boxFull: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },

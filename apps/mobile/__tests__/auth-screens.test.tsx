@@ -4,6 +4,9 @@ import { RESEND_SECONDS, t } from '@sampath/shared';
 import { AuthError } from '@sampath/api';
 import { resetLangForTests, setLang } from '../src/i18n';
 import { setAuthService } from '../src/authService';
+import { setAccountService } from '../src/accountService';
+import { resetShopPhoneForTests } from '../src/features/shop/useShopPhone';
+import { Linking } from 'react-native';
 import PhoneScreen from '../app/(auth)/phone';
 import OtpScreen from '../app/(auth)/otp';
 
@@ -197,3 +200,43 @@ describe('otp resend', () => {
     await waitFor(() => expect(resend().props.accessibilityState.disabled).toBe(true));
   });
 });
+
+// M14.7b (design 2): language switch, icons, "Call the shop", no echo of the number.
+describe('phone screen matches design 2', () => {
+  beforeEach(() => resetShopPhoneForTests());
+  it('switches to the other language from the top corner', async () => {
+    setAccountService(null);
+    await render(<PhoneScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByText(t('en').auth.phone.title)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'தமிழ்' })).toBeTruthy();
+  });
+  it('offers to call the shop once the shop number is known', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    setAccountService({ me: jest.fn(), shop: jest.fn().mockResolvedValue({ phone: '+914328000000' }) });
+    await render(<PhoneScreen />);
+    await fireEvent.press(await screen.findByText(ta.phone.callShop));
+    expect(open).toHaveBeenCalledWith('tel:+914328000000');
+  });
+  it('hides "Call the shop" while the shop number is not set', async () => {
+    setAccountService({ me: jest.fn(), shop: jest.fn().mockResolvedValue({ phone: null }) });
+    await render(<PhoneScreen />);
+    await waitFor(() => expect(screen.queryByText(ta.phone.callShop)).toBeNull());
+  });
+  it('does not repeat the typed number under the field', async () => {
+    setAccountService(null);
+    await render(<PhoneScreen />);
+    await fireEvent.changeText(screen.getByLabelText(ta.phone.label), '98421 56730');
+    expect(screen.queryByText('+91 98421 56730')).toBeNull();
+  });
+});
+
+// M14.7b (design 3): back arrow at the top like the other steps.
+describe('otp screen matches design 3', () => {
+  it('has a Back button that goes back to the phone step', async () => {
+    await render(<OtpScreen />);
+    await fireEvent.press(screen.getByRole('button', { name: ta.phone.back }));
+    expect(mockBack).toHaveBeenCalled();
+  });
+});
+

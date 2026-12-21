@@ -125,3 +125,7 @@ it is only what Claude may build **behind the question** (for example a placehol
 - Options: (a) build each (name edit RPC; a saved out-of-stock default the cart preselects; notification switches; a help page whose text Krishna writes), (b) keep them out for the pilot.
 - **Default chosen:** (b) for now. "Call the shop" shows once the owner sets `shop_phone` in settings (no number is in any document).
 - "With us since" uses the month of the customer's first order (sign-up date is not stored on our side).
+
+## OQ-50 · Sign-in screens: terms/privacy links and "code by a call" (M14.7b, designs 2 and 3)
+- Design 2 ends with "By going on you agree to our terms and privacy note" (two links). No terms or privacy page exists yet (M14.5 needs the privacy policy; where to host it is still open). **Default chosen:** the line is left out until both pages have addresses; then it is one constant to fill.
+- Design 3 has "Get the code by a call instead". That needs a voice-OTP route at the SMS provider (MSG91 can do it, M3.1 is not built). **Default chosen:** left out until M3.1 is done and Krishna says whether to pay for voice OTP.

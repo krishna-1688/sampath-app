@@ -13,5 +13,7 @@ export interface MyAccount {
 
 export const accountApi = (port: RpcPort) => ({
   me: () => port.rpc<MyAccount>('my_account', {}),
+  /** Public: the shop number for "Call the shop" (null until the owner sets it). */
+  shop: () => port.rpc<{ phone: string | null }>('shop_contact', {}),
 });
 export type AccountApi = ReturnType<typeof accountApi>;
