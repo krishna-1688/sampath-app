@@ -15,3 +15,4 @@ export * from './staff';
 export * from './pick';
 export * from './stock';
 export * from './lists';
+export * from './catalogue';
