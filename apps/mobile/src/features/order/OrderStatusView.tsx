@@ -14,9 +14,13 @@ export interface OrderStatusViewProps {
   onRetry: () => void;
   onCall: (phone: string) => void;
   onEdit: () => void;
+  /** Design 17: the customer answers a waiting line. Without it no buttons show. */
+  onAnswer?: (variantId: string, choice: 'similar' | 'remove') => void;
+  answering?: string[];
+  answerNote?: string | null;
 }
 
-export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit }: OrderStatusViewProps) {
+export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit, onAnswer, answering = [], answerNote }: OrderStatusViewProps) {
   const s = t(lang).orderPage;
   if (!detail) {
     return (
@@ -51,6 +55,13 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
                 <AppText variant="body">{`${name(i)} · ${i.size} × ${i.qty}`}</AppText>
                 {i.line_status === 'swapped' && (lang === 'ta' ? i.swap_name_ta : i.swap_name_en) ? <AppText variant="small" color={colors.textMuted}>{s.swapped.replace('{name}', (lang === 'ta' ? i.swap_name_ta : i.swap_name_en)!)}</AppText> : null}
                 {i.line_status === 'waiting_customer' ? <AppText variant="small" color={colors.kumkum}>{s.waiting}</AppText> : null}
+                {i.line_status === 'swap_wanted' ? <AppText variant="small" color={colors.textMuted}>{s.swapWanted}</AppText> : null}
+                {i.line_status === 'waiting_customer' && onAnswer ? (
+                  <View style={styles.answers}>
+                    <Button label={s.takeSimilar} disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'similar')} />
+                    <Button label={s.removeIt} variant="secondary" disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'remove')} />
+                  </View>
+                ) : null}
               </View>
               {state ? <AppText variant="small" color={i.line_status === 'missing' ? colors.kumkum : colors.shopGreen}>{(i.line_status === 'missing' ? '✕ ' : '✓ ') + state}</AppText> : null}
             </View>
@@ -58,6 +69,7 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
         })}
         {o.total != null ? <AppText variant="price">{rupees(o.total)}</AppText> : null}
       </View>
+      {answerNote ? <AppText variant="small" color={colors.kumkum} accessibilityRole="alert">{answerNote}</AppText> : null}
       {beforePicking ? (
         <>
           <AppText variant="small" color={colors.textMuted}>{s.editNote}</AppText>
@@ -79,4 +91,5 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.border },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  answers: { gap: 8, marginTop: 6 },
 });

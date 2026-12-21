@@ -472,7 +472,12 @@
     "editNote": "You can change this until we start picking.",
     "pickingNote": "We have started picking. Call the shop to change anything.",
     "error": "Couldn't load the order.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "takeSimilar": "Take a similar one",
+    "removeIt": "Remove it",
+    "swapWanted": "The shop is choosing a similar item",
+    "alreadyDecided": "The shop has already decided.",
+    "answerError": "Couldn't send. Please try again."
   },
   "editOrder": {
     "title": "Change order #{n}",
