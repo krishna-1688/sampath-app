@@ -98,3 +98,6 @@ Affects: M3.5, M5.5, every screen service.
 
 ## D-016 · Phone orders go through `place_order_phone` (M9.3)
 `place_order` keeps its signature and is customer-only. Staff place orders for a customer with `place_order_phone(p_user_id, ...)`, allowed for billing and owner. Both call one internal body `_place_order_for(uid, actor, kind, ...)` (migration 0033), so pricing, slots and cutoffs are identical. Phone orders store `kind='phone'`, `source='phone'` and the staff member as the actor on the `placed` event.
+
+## D-017 · List photo paths use a draft folder (M11)
+The roadmap path `{user_id}/{order_id}/{n}.jpg` cannot be used because photos are uploaded before the order exists. Photos go to `lists/{user_id}/{draft_id}/{n}.jpg` (the app makes `draft_id`), and `submit_list_order` checks every path starts with the caller's own `{user_id}/`. Bucket rules (0035): private, JPEG only, 1 MB per file, customers read/write/delete only their folder, staff read all. Checked on the live project with `apps/mobile/scripts/check-lists-bucket.mjs` (PGlite has no storage schema). `list_photos.delete_after` is set to 60 days after the order is delivered or cancelled (trigger in 0034).

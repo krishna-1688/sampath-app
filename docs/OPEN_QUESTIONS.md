@@ -75,3 +75,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Options:** (a) staff can only order for customers who have signed in to the app once (built); (b) an Edge Function `create-customer` that creates the Auth user and a first address by village.
 - **Default chosen:** (a). The screen says "they must sign in to the app once first". (b) is a later task once OQ-31 and OQ-32 are answered.
 - **Also decided:** phone orders use a separate staff-only RPC `place_order_phone` (not an extra argument on `place_order`), so a customer can never pass another user id. Both share one body, `_place_order_for`, so the price, slot and cutoff rules cannot drift.
+
+## OQ-40 · List bill and delivery fee (M11.4)
+- **Question:** For a list order, does the typed bill amount already include the delivery charge, or is the fee added on top?
+- **Default chosen:** `final_total` is the typed bill amount (D-007: the bill is final). `orders.fee` stores the zone fee, or 0 from ₹1,500, for information only. Change it by adding `fee` to the total in `price_list_order` and the approve screen.
+- **Also decided (defaults):** a second slot place for over 40 items is refused with `slot_full` if the slot has no room (staff can then call the customer); the trust limit for "pack directly" is the setting `list_trust_limit` = 3000 (OQ-12 placeholder); the 2-hour "not approved" alert is not built yet (M11.5 board alert, with M13 notifications).

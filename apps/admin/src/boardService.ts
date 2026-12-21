@@ -1,4 +1,4 @@
-import type { boardApi, pickApi, staffApi, stockApi } from '@sampath/api';
+import type { boardApi, listsApi, pickApi, staffApi, stockApi } from '@sampath/api';
 
 export type BoardService = ReturnType<typeof boardApi>;
 let service: BoardService | null = null;
@@ -24,3 +24,13 @@ export type StockService = ReturnType<typeof stockApi>;
 let stock: StockService | null = null;
 export const setStockService = (s: StockService | null) => void (stock = s);
 export const getStockService = (): StockService | null => stock;
+
+export type ListsService = ReturnType<typeof listsApi>;
+let lists: ListsService | null = null;
+export const setListsService = (s: ListsService | null) => void (lists = s);
+export const getListsService = (): ListsService | null => lists;
+
+/** Signed address for a private list photo (staff may read every folder). */
+let signer: ((path: string) => Promise<string>) | null = null;
+export const setPhotoSigner = (f: typeof signer) => void (signer = f);
+export const getPhotoSigner = () => signer;

@@ -753,7 +753,7 @@ Branch: `m10-picking`. Module goal: picking lowers stock, out-of-stock reaches t
 ## M11 · List photo orders (29–31 Dec)
 Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list and gets an approved order.
 
-#### [ ] M11.1 Storage bucket and policies `[pilot]`
+#### [x] M11.1 Storage bucket and policies `[pilot]`
 - **Goal:** Private bucket `lists`, path `{user_id}/{order_id}/{n}.jpg`; owner inserts/reads own folder; staff read all.
 - **Files:** + migration (bucket + storage policies), + `supabase/tests/storage_lists.test.sql`.
 - **Depends on:** ARCHITECTURE §7.
@@ -769,7 +769,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** Up to 5 readable photos of about 200 KB each.
 - **Done when:** `pnpm --filter mobile test list` → pass.
 
-#### [ ] M11.3 Send the list (design 21) and `submit_list_order` `[pilot]` (trust limit: OQ-12)
+#### [~] M11.3 Send the list (design 21) and `submit_list_order` `[pilot]` (trust limit: OQ-12)
 - **Goal:** Photos + note + address + slot + missing rule + pay + "pack directly, I trust you" + "save as my monthly list"; upload then submit.
 - **Files:** + migration (`submit_list_order`) + pgTAP, + `apps/mobile/app/(customer)/list/send.tsx` + test.
 - **Depends on:** spec "List photo orders" (11 AM cutoff; minimum ₹500; free delivery above ₹1,500 in all zones); design 21; OQ-12.
@@ -777,7 +777,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** A list sent at 10:59 lands in today's evening slot, one at 11:00 in tomorrow morning.
 - **Done when:** `supabase test db && pnpm --filter mobile test send` → pass.
 
-#### [ ] M11.4 Lists to bill (design A2) `[pilot]`
+#### [x] M11.4 Lists to bill (design A2) `[pilot]`
 - **Goal:** Oldest first, waiting time, photo viewer (zoom, rotate, pages), customer note, call; staff bill the list in the billing software, then enter bill number, bill amount, number of items and a note to the customer.
 - **Files:** + `apps/admin/src/routes/lists.tsx`, + `apps/admin/src/routes/lists.$id.tsx` + tests, + migration `price_list_order(order_id, bill_no, amount, item_count, note)` + pgTAP.
 - **Depends on:** D-007; design A2 ("Over the ₹500 minimum", "Free delivery starts at ₹1,500", "ANITHA SEES" preview); spec list rules (minimum ₹500, free above ₹1,500, more than 40 lines = two slot places).
@@ -785,7 +785,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** Staff can bill the oldest waiting list first and send it to the customer.
 - **Done when:** `pnpm --filter admin test lists && supabase test db` → pass.
 
-#### [ ] M11.5 Approve the bill (design 22) `[pilot]`
+#### [~] M11.5 Approve the bill (design 22) `[pilot]`
 - **Goal:** Customer sees total, bill no., shop note, photos; approves → `placed` with slot; trust limit skips approval.
 - **Files:** + migration `approve_list_order` + pgTAP, + `apps/mobile/app/(customer)/list/approve.tsx` + test.
 - **Depends on:** D-007 (customer sees total, bill number and note only; changes are by calling the shop, design 22); spec "Not approved within 2 hours: the shop calls once, then it moves to the next slot".
@@ -793,7 +793,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** An approved list becomes a normal order in the chosen slot.
 - **Done when:** `supabase test db && pnpm --filter mobile test approve` → pass.
 
-#### [ ] M11.6 Monthly list and reminder `[pilot+]`
+#### [~] M11.6 Monthly list and reminder `[pilot+]`
 - **Goal:** Saved monthly list (Account, design 25 "Send now") and a reminder on the 1st.
 - **Files:** + `apps/mobile/app/(customer)/account/monthly-list.tsx` + test; reminder in M13.
 - **Depends on:** design 21 'Save as my monthly list', design 25; spec step 5; D-007 (lists have no item lines in the app, so the photos are what is saved).
@@ -801,7 +801,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** A saved monthly list can be sent again in one tap.
 - **Done when:** `pnpm --filter mobile test monthly` → pass.
 
-#### [ ] M11.7 Delete old list photos `[pilot+]`
+#### [~] M11.7 Delete old list photos `[pilot+]`
 - **Goal:** `cleanup-lists` deletes photos 60 days after delivery (pg_cron 03:00 IST); priced data stays.
 - **Files:** + `supabase/functions/cleanup-lists/index.ts` + test, + cron migration.
 - **Depends on:** spec 'Photos are deleted 60 days after delivery'; ARCHITECTURE §8 'Scheduled'.
