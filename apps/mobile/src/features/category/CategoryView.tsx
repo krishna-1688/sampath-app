@@ -79,6 +79,11 @@ export function CategoryView(p: CategoryViewProps) {
       style={styles.screen}
       contentContainerStyle={styles.content}
       numColumns={2}
+      // Smoothness on 3 GB phones: a small first render, small batches, a short window kept in memory.
+      initialNumToRender={6}
+      maxToRenderPerBatch={6}
+      windowSize={7}
+      removeClippedSubviews
       columnWrapperStyle={styles.col}
       data={p.items}
       keyExtractor={(i) => i.id}

@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii, tap } from '@sampath/shared';
 import { AppText } from './Text';
-import { tapHaptic } from './press';
+import { tapHaptic, useReducedMotion } from './press';
 
 export interface StepperLabels {
   increase: string;
@@ -23,6 +24,15 @@ export interface StepperProps {
 export function Stepper({ value, max, onChange, onRemove, labels, testID }: StepperProps) {
   const shown = Math.max(0, value);
   const atMax = shown >= max;
+  const reduced = useReducedMotion();
+  const pop = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduced) return;
+    pop.setValue(1.22);
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true }).start();
+  }, [shown, reduced, pop]);
   return (
     <View testID={testID} style={styles.box} accessibilityLabel={labels.value(shown)}>
       <Pressable
@@ -38,7 +48,9 @@ export function Stepper({ value, max, onChange, onRemove, labels, testID }: Step
       >
         <AppText variant="price" color={colors.white} style={styles.sign}>−</AppText>
       </Pressable>
-      <AppText variant="price" color={colors.white}>{String(shown)}</AppText>
+      <Animated.View testID="stepper-value" style={{ transform: [{ scale: pop }] }}>
+        <AppText variant="price" color={colors.white}>{String(shown)}</AppText>
+      </Animated.View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={atMax ? labels.max : labels.increase}

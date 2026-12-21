@@ -120,6 +120,11 @@ export function ResultsView(p: ResultsViewProps) {
         style={styles.grid}
         contentContainerStyle={styles.content}
         numColumns={2}
+      // Smoothness on 3 GB phones: a small first render, small batches, a short window kept in memory.
+      initialNumToRender={6}
+      maxToRenderPerBatch={6}
+      windowSize={7}
+      removeClippedSubviews
         columnWrapperStyle={styles.col}
         data={p.result.items}
         keyExtractor={(i: Item) => i.id}

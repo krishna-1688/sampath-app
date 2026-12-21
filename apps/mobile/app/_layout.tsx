@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Stack, router } from 'expo-router';
+import { useReducedMotion } from '../src/ui/press';
 import { isLangChosen, loadLang } from '../src/i18n';
 import { landingRoute } from '../src/auth/guard';
 import { useSession } from '../src/auth/session';
@@ -19,6 +20,7 @@ void SplashScreen.preventAutoHideAsync();
 if (supabase) void wireServices(supabase as never);
 
 export default function RootLayout() {
+  const reduced = useReducedMotion();
   const [loaded, error] = useFonts({ Catamaran_800ExtraBold, HindMadurai_400Regular, HindMadurai_600SemiBold });
 
   const session = useSession();
@@ -42,5 +44,14 @@ export default function RootLayout() {
   }, [loaded, error]);
 
   if (!loaded && !error) return null;
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // Smoothness pass: native slide between screens; the cart and list camera rise from the bottom like sheets.
+  // Phones set to reduce motion get no animation.
+  const slide = reduced ? 'none' : 'slide_from_right';
+  const rise = reduced ? 'none' : 'slide_from_bottom';
+  return (
+    <Stack screenOptions={{ headerShown: false, animation: slide, gestureEnabled: true }}>
+      <Stack.Screen name="cart" options={{ animation: rise }} />
+      <Stack.Screen name="list-photo" options={{ animation: rise }} />
+    </Stack>
+  );
 }

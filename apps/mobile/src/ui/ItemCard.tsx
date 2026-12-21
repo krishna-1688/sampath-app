@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import { colors, pickName, radii, rupees, tap, type Lang } from '@sampath/shared';
@@ -32,7 +33,7 @@ export interface ItemCardProps {
   onNotify: (productId: string) => void;
 }
 
-export function ItemCard(p: ItemCardProps) {
+function ItemCardBase(p: ItemCardProps) {
   const { item, lang, qty, labels } = p;
   const reduced = useReducedMotion();
   const v =
@@ -154,3 +155,10 @@ const styles = StyleSheet.create({
   notify: { borderColor: colors.chipBorder, maxWidth: 124 },
   addText: { fontSize: 14, letterSpacing: 0.5 },
 });
+
+/** Re-render only when what the card shows changes. Callbacks are left out: they only call the cart store and look up
+ *  this card's own item, which is in every list the card was rendered from. */
+export const itemCardPropsEqual = (a: ItemCardProps, b: ItemCardProps): boolean =>
+  a.item === b.item && a.lang === b.lang && a.qty === b.qty && a.variantId === b.variantId && a.labels === b.labels;
+
+export const ItemCard = memo(ItemCardBase, itemCardPropsEqual);
