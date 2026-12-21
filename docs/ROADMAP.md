@@ -949,6 +949,26 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
 - **Acceptance:** Written after OQ-11.
 - **Done when:** written after OQ-11.
 
+#### [ ] M14.7 Design match pass (all customer and rider screens) `[pilot]` (D-024)
+- **Goal:** every phone screen matches its design screen element by element: layout, order of blocks, icons, Tamil second lines, bottom bar, cart bar, safe area. Found on 21 Dec by putting emulator screenshots next to the designs: the first builds had the data and rules right but left out many visual parts.
+- **How:** for each screen, render the design (`.dc.html` from the design artifact) and screenshot the emulator; list every difference; write tests that look for the missing parts (texts, labels, testIDs); see them fail; build; screenshot again.
+- **Sub-tasks (one commit each):**
+  - [x] a. Shared: safe-area `Screen` wrapper, bottom bar on the four tab screens, cart bar on browse screens. Account screen built here (design 25, `my_account` RPC 0049, live) because the Account tab needed it; rows without data: OQ-49.
+  - [ ] b. Login flow: Language (1), Phone (2), OTP (3).
+  - [ ] c. Home (7).
+  - [ ] d. All categories (8) and listing (9).
+  - [ ] e. Search (10), results (11), no results (11b).
+  - [ ] f. Product (12) and size sheet (13).
+  - [ ] g. Cart (14), empty cart (14b), slot sheet (15), placed (16).
+  - [ ] h. Orders (23), status (17, 18), bill (24), rate (19).
+  - [ ] i. List photo (20, 21, 22).
+  - [ ] j. Address (4, 5, 6) and Account (25).
+  - [ ] k. Rider (R1–R4).
+- **Depends on:** design screens; D-024; tokens.ts.
+- **Tests first:** per sub-task, Jest tests that find each design element missing today.
+- **Acceptance:** side-by-side screenshots show the same blocks in the same order with the same words.
+- **Done when:** `pnpm check` green after each sub-task; screenshots compared.
+
 **Gate M14:** every earlier gate tag exists · `pnpm gate:module` on `main` · one real order end to end on production with a family member as customer.
 
 ---

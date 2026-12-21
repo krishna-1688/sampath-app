@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import type { HomeSection } from '@sampath/api';
 import { colors } from '@sampath/shared';
 import { AppText } from '../src/ui/Text';
+import { Screen } from '../src/ui/Screen';
+import { TabShell } from '../src/ui/TabShell';
 import { HomeView } from '../src/features/home/HomeView';
 import { SlotHeader } from '../src/features/home/SlotHeader';
 import { useLang } from '../src/i18n';
@@ -36,7 +38,8 @@ export default function Home() {
     return undefined;
   });
   return (
-    <View style={styles.screen}>
+    <Screen top={colors.headerGreen}>
+    <TabShell active="home" cartBar>
       <AppText variant="title" color={colors.white} style={styles.brand}>Sampath Super Market</AppText>
       <SlotHeader now={new Date()} lang={lang} address={null} />
       <SizeSheetHost items={homeItems} lang={lang} onAdd={handlers.onAdd} onChange={handlers.onChange} onRemove={handlers.onRemove}>
@@ -59,7 +62,8 @@ export default function Home() {
       />
       )}
       </SizeSheetHost>
-    </View>
+    </TabShell>
+    </Screen>
   );
 }
 

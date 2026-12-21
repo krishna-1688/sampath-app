@@ -6,6 +6,8 @@ import { getOrdersRealtime, getOrdersService } from '../src/ordersService';
 import { getDiscoveryService } from '../src/discoveryService';
 import { repeatOrder, useRepeatNotice } from '../src/stores/repeat';
 import { useLang } from '../src/i18n';
+import { Screen } from '../src/ui/Screen';
+import { TabShell } from '../src/ui/TabShell';
 
 const NONE = { myOrders: () => Promise.reject(new Error('no orders service')) };
 
@@ -25,9 +27,13 @@ export default function OrdersScreen() {
     router.push('/cart' as never);
   };
   return (
+    <Screen>
+    <TabShell active="orders">
     <OrdersView lang={lang} tab={tab} rows={o.rows} loading={o.loading} error={o.error} hasMore={o.hasMore}
       onTab={setTab} onLoadMore={() => void o.loadMore()} onRetry={() => void o.reload()}
       onOpen={(id) => router.push(`/order/${id}` as never)}
       onRepeat={(id) => void repeat(id)} onBill={(id) => router.push(`/order/${id}/bill` as never)} onBack={() => router.back()} />
+    </TabShell>
+    </Screen>
   );
 }

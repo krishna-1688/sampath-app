@@ -1221,5 +1221,48 @@
     "errSave": "Couldn't save. Please try again.",
     "retry": "Try again",
     "checkoutHint": "Orders go to your default address."
+  },
+  "shell": {
+    "nav": {
+      "main": "Main",
+      "home": "Home",
+      "categories": "Categories",
+      "orders": "Orders",
+      "account": "Account"
+    },
+    "cart": {
+      "items": "{n} items",
+      "oneItem": "1 item",
+      "moreForFree": "Add {amount} more for free delivery",
+      "free": "Free delivery unlocked",
+      "view": "View cart"
+    },
+    "back": "Back"
+  },
+  "account": {
+    "since": "with us since {month}",
+    "edit": "Edit",
+    "monthly": "My monthly list",
+    "monthlyLine": "{n} items · Send again on {day} {month}",
+    "monthlyNoDay": "{n} items",
+    "sendNow": "Send now",
+    "monthlyNone": "Save the list you buy every month",
+    "monthlyNoneLine": "Send it again with one tap",
+    "monthlySet": "Set up",
+    "addresses": "ADDRESSES",
+    "addressLine": "{place} · Zone {zone}",
+    "addAddress": "Add another address",
+    "settings": "SETTINGS",
+    "language": "Language",
+    "languageTa": "தமிழ் · Tamil",
+    "languageEn": "English",
+    "help": "HELP",
+    "callShop": "Call the shop",
+    "callShopLine": "Order by phone, or ask anything",
+    "signOut": "Sign out",
+    "signedOutTitle": "Your account",
+    "signedOutLine": "Sign in to see your orders, addresses and monthly list.",
+    "signIn": "Sign in with your phone",
+    "months": "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"
   }
 }

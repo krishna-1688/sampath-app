@@ -17,3 +17,4 @@ export * from './stock';
 export * from './lists';
 export * from './catalogue';
 export * from './merch';
+export * from './account';

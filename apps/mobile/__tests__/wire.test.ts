@@ -4,6 +4,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 
 import { wireServices } from '../src/wireServices';
 import { getAddressService } from '../src/addressService';
+import { getAccountService } from '../src/accountService';
 import { getOrdersService, getOrdersRealtime } from '../src/ordersService';
 import { getDiscoveryService } from '../src/discoveryService';
 import { getAuthService } from '../src/authService';
@@ -43,6 +44,7 @@ describe('wireServices', () => {
     expect(getDiscoveryService()).not.toBeNull();
     expect(getOrdersService()).not.toBeNull();
     expect(getAddressService()).not.toBeNull();
+    expect(getAccountService()).not.toBeNull();
     expect(getRiderService()).not.toBeNull();
     expect(typeof getAuthService().sendCode).toBe('function');
     expect(getSession()).toMatchObject({ role: 'owner', phone: '+919999900005' });

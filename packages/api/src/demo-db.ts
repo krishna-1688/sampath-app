@@ -48,6 +48,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0046_stock_alert_rpc.sql',
   'migrations/0047_merch_admin.sql',
   'migrations/0048_manage_addresses.sql',
+  'migrations/0049_my_account.sql',
   'seed.sql',
 ] as const;
 

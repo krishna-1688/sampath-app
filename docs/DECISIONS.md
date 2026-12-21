@@ -136,3 +136,8 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - Analytics: PostHog through its public HTTP capture endpoint, with no SDK (smaller bundle, nothing native). Choosing PostHog over Firebase is OQ-48. Keys: `EXPO_PUBLIC_POSTHOG_KEY`, `EXPO_PUBLIC_POSTHOG_HOST`.
 - The rules live in `packages/shared/src/telemetry.ts`: the four events `view_product`, `add_to_cart`, `place_order`, `submit_list`, each with an allow-list of fields (ids, counts, totals). Any value that looks like a phone number is dropped. The distinct id is an anonymous install id, never the user id or phone.
 - Sent from: product page (view), cart store when a quantity goes up (add), `usePlaceOrder` on success (place), `useSendList` on success (submit list).
+
+## D-024 · Design match pass before the pilot (M14.7)
+- 21 Dec: screenshots of the app on the emulator next to the rendered design screens showed many missing parts (bottom bar, Tamil second lines, grouped categories, icons, cart sections, safe area). Krishna asked for every screen to match the design.
+- Rule: the design artifact's `.dc.html` source is the reference for sizes, colours, words and order of blocks. Where the design shows a value that is a business number (a fee, a cut-off time, a free-delivery limit), the app keeps reading it from the database or a named constant, never the number drawn in the design.
+- Where the design shows data the database does not have yet (category photos, group headings), the app shows the design's placeholder look (tinted tile) and the gap is written in OPEN_QUESTIONS.

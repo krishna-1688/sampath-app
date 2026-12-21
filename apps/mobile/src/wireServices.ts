@@ -1,9 +1,10 @@
-import { addressApi, authApi, discovery, ordersApi, riderApi, supabaseAdapter } from '@sampath/api';
+import { accountApi, addressApi, authApi, discovery, ordersApi, riderApi, supabaseAdapter } from '@sampath/api';
 import { setRiderService } from './riderService';
 import { makeListsService, setListsService } from './listsService';
 import { registerForPush, withPushSignOut } from './lib/push';
 import { makePushDeps } from './lib/pushAdapter';
 import { setAddressService } from './addressService';
+import { setAccountService } from './accountService';
 import { setAuthService } from './authService';
 import { setDiscoveryService } from './discoveryService';
 import { setOrdersRealtime, setOrdersService } from './ordersService';
@@ -22,6 +23,7 @@ export async function wireServices(client: Client): Promise<void> {
   setDiscoveryService(discovery(port));
   setOrdersService(ordersApi(port));
   setAddressService(addressApi(port));
+  setAccountService(accountApi(port));
   setRiderService(riderApi(port));
   const push = makePushDeps(port);
   setAuthService(withPushSignOut(authApi(client), push));

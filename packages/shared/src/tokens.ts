@@ -18,6 +18,13 @@ export const colors = {
   chipBg: '#F1F3F0',
   border: '#E3E8E4',
   chipBorder: '#D6DDD8',
+  /** M14.7 (design 25 and others): second lines on the green header, icon tiles, row dividers, cream cards, sign out. */
+  onGreenMuted: '#DCEFE3',
+  iconBg: '#F1F5F2',
+  divider: '#EDF1EE',
+  cream: '#FFF4D1',
+  creamInk: '#7A5A00',
+  danger: '#A31D22',
 } as const;
 
 /** Small status tags (design: FREE DELIVERY, FULL, SWAPPED). BEST VALUE is turmeric with dark text; offers are kumkum with white text. */

@@ -118,3 +118,10 @@ it is only what Claude may build **behind the question** (for example a placehol
 - ARCHITECTURE §2 says "PostHog or Firebase Analytics: ask which". Chosen default: **PostHog** (works the same for the Expo app and the web admin, needs no Google native config, free tier is enough for the pilot), sent over plain HTTP so swapping later touches one function (`posthogSink`).
 - Needed from Krishna: a Sentry project for each app (two DSNs) and a PostHog project key and host (EU or US). Until then nothing is sent.
 - Not done, needs those accounts: the roadmap's Done-when "a test crash appears in Sentry from the preview build". Also not added yet: the Sentry Expo config plugin for source-map upload (needs the Sentry org, project and auth token in EAS secrets); crashes are reported without readable stack traces until then.
+
+## OQ-49 · Account rows with nothing behind them yet (M14.7, design 25)
+- The Account design also shows: **Edit** (name), **If an item is out of stock: Call me first** (a saved default), **Messages from the shop** (order updates / offers settings) and **How delivery works** (a help page).
+- None of these has a database field, a setting or written content yet, so the screen leaves them out rather than show buttons that do nothing.
+- Options: (a) build each (name edit RPC; a saved out-of-stock default the cart preselects; notification switches; a help page whose text Krishna writes), (b) keep them out for the pilot.
+- **Default chosen:** (b) for now. "Call the shop" shows once the owner sets `shop_phone` in settings (no number is in any document).
+- "With us since" uses the month of the customer's first order (sign-up date is not stored on our side).
