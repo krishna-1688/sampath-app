@@ -47,4 +47,15 @@ describe('wireAdmin', () => {
     off();
     expect(client.removeChannel).toHaveBeenCalled();
   });
+  it('the live feed listens to orders and order lines, so a customer answer reaches the picker', async () => {
+    const seen: string[] = [];
+    const client = {
+      rpc: vi.fn(), auth: { signInWithOtp: vi.fn(), verifyOtp: vi.fn(), signOut: vi.fn(), getSession: vi.fn().mockResolvedValue({ data: { session: null } }), onAuthStateChange: vi.fn() },
+      channel: vi.fn(() => { const ch = { on: vi.fn((_e: string, f: { table: string }) => (seen.push(f.table), ch)), subscribe: vi.fn(() => ch) }; return ch; }),
+      removeChannel: vi.fn(),
+    };
+    await wireAdmin(client as never);
+    getBoardSubscribe()!(() => {});
+    expect(seen.sort()).toEqual(['order_items', 'orders']);
+  });
 });
