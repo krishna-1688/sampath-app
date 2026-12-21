@@ -1,0 +1,24 @@
+{
+  // Terminal → Run Task… → "Phone: start emulator", then "Phone: open app on emulator".
+  // The emulator is the Android SDK one in %LOCALAPPDATA%\Android\Sdk (ANDROID_HOME); the phone window opens beside VS Code.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Phone: start emulator",
+      "type": "shell",
+      "command": "${env:LOCALAPPDATA}\\Android\\Sdk\\emulator\\emulator.exe",
+      "args": ["-avd", "sampath_phone", "-no-snapshot-save", "-no-boot-anim"],
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent", "panel": "dedicated" }
+    },
+    {
+      "label": "Phone: open app on emulator",
+      "type": "shell",
+      "command": "pnpm --filter mobile exec expo start --android",
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated" }
+    }
+  ]
+}
