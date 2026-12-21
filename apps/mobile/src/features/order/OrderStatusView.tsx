@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { buildTimeline, colors, orderChip, radii, rupees, t, tap, type CustomerStep, type Lang, type OrderStatus } from '@sampath/shared';
+import { buildTimeline, colors, orderChip, radii, rupees, t, tags, tap, type CustomerStep, type Lang, type OrderStatus } from '@sampath/shared';
 import type { OrderDetail } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
@@ -72,10 +72,51 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
   if (o.rider_name && (o.status === 'out' || o.status === 'delivered')) details.out = s.withRider.replace('{name}', o.rider_name);
   if (!terminal && o.status !== 'delivered') details.delivered = s.payThenRate;
 
+  const other: Lang = lang === 'ta' ? 'en' : 'ta';
+  const live = detail.items.filter((i) => i.line_status !== 'missing');
+  const pickedN = live.filter((i) => (i.picked_qty ?? 0) > 0).length;
+  const missingN = detail.items.length - live.length;
+  const totalN = detail.items.length;
+  const pickStart = detail.events.find((e) => e.status === 'picking')?.at ?? null;
   const billed = o.kind !== 'list' || o.status !== 'priced';
   const finalTotal = o.final_total;
   const showBill = billed && finalTotal != null && !terminal && o.status !== 'placed' && o.status !== 'picking';
   const swaps = detail.items.filter((i) => i.line_status === 'swapped' && (lang === 'ta' ? i.swap_name_ta : i.swap_name_en));
+
+  const itemsCard = (
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <AppText accessibilityRole="header" style={styles.sec}>{s.itemsTitle}</AppText>
+            {o.status === 'picking' ? <AppText style={styles.note}>{s.updates}</AppText> : null}
+          </View>
+          {detail.items.map((i) => {
+            const state = i.line_status === 'missing' ? s.outOfStock : i.picked_qty && i.picked_qty > 0 ? s.picked : null;
+            return (
+              <View key={i.variant_id} style={styles.line} accessible accessibilityLabel={state ? `${name(i)}, ${state}` : name(i)}>
+                <View style={styles.flex}>
+                  <AppText style={styles.itemName}>{name(i)}</AppText>
+                  <AppText style={styles.note}>{`${other === 'ta' ? i.name_ta : i.name_en} · ${i.size} × ${i.qty}`}</AppText>
+                  {i.line_status === 'swapped' && (lang === 'ta' ? i.swap_name_ta : i.swap_name_en) ? <AppText variant="small" color={colors.textMuted}>{s.swapped.replace('{name}', (lang === 'ta' ? i.swap_name_ta : i.swap_name_en)!)}</AppText> : null}
+                  {i.line_status === 'waiting_customer' ? <AppText style={styles.waiting}>{s.waiting}</AppText> : null}
+                  {i.line_status === 'swap_wanted' ? <AppText variant="small" color={colors.textMuted}>{s.swapWanted}</AppText> : null}
+                  {i.line_status === 'waiting_customer' && onAnswer ? (
+                    <View style={styles.answers}>
+                      <Button label={s.takeSimilar} variant="secondary" style={styles.flex} disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'similar')} />
+                      <Button label={s.removeIt} variant="secondary" style={styles.flex} disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'remove')} />
+                    </View>
+                  ) : null}
+                </View>
+                {state ? (
+                  <View style={[styles.pill, i.line_status === 'missing' ? styles.pillBad : styles.pillGood]}>
+                    {i.line_status !== 'missing' ? <Icon name="check" size={12} color={colors.shopGreen} strokeWidth={2.8} /> : null}
+                    <AppText style={[styles.pillText, { color: i.line_status === 'missing' ? colors.kumkum : colors.shopGreen }]}>{state}</AppText>
+                  </View>
+                ) : null}
+              </View>
+            );
+          })}
+        </View>
+  );
 
   return (
     <View style={styles.screen}>
@@ -99,7 +140,26 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hero}>
           <AppText style={styles.kicker}>{chipLabel}</AppText>
-          {hero ? <AppText style={styles.heroBig}>{hero}</AppText> : null}
+          {o.status === 'picking' ? (
+            <>
+              <AppText style={styles.heroBig}>{o.packed_by ? s.pickingBy.replace('{name}', o.packed_by) : s.pickingHero}</AppText>
+              <AppText style={styles.heroOther}>{t(other).orderPage.pickingHero}</AppText>
+              {totalN > 0 ? (
+                <>
+                  <View style={styles.countRow}>
+                    <AppText style={styles.count}>{s.pickedOf.replace('{n}', String(pickedN)).replace('{total}', String(totalN))}</AppText>
+                    {missingN > 0 ? <AppText style={styles.countMuted}>{s.missingCount.replace('{n}', String(missingN))}</AppText> : null}
+                  </View>
+                  <View style={styles.pickBar}>
+                    <View style={[styles.pickDone, { flex: pickedN }]} />
+                    <View style={[styles.pickMissing, { flex: missingN }]} />
+                    <View style={{ flex: Math.max(0, totalN - pickedN - missingN) }} />
+                  </View>
+                </>
+              ) : null}
+              <AppText style={styles.heroSmall}>{[pickStart ? s.startedAt.replace('{time}', hhmm(pickStart)) : null, hero].filter(Boolean).join(' · ')}</AppText>
+            </>
+          ) : hero ? <AppText style={styles.heroBig}>{hero}</AppText> : null}
           {o.status === 'out' && o.rider_name ? (
             <View style={styles.rider}>
               <View style={styles.avatar}><AppText style={styles.avatarText}>{o.rider_name.trim().charAt(0).toUpperCase()}</AppText></View>
@@ -130,6 +190,7 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
           </View>
         ) : null}
 
+        {picking ? itemsCard : null}
         <View style={styles.card}>
           <AppText accessibilityRole="header" style={styles.sec}>{s.progress}</AppText>
           <Timeline lang={lang} data={timeline} details={details} />
@@ -159,30 +220,7 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
           </View>
         ) : null}
 
-        <View style={styles.card}>
-          <AppText accessibilityRole="header" style={styles.sec}>{s.itemsTitle}</AppText>
-          {detail.items.map((i) => {
-            const state = i.line_status === 'missing' ? s.outOfStock : i.picked_qty && i.picked_qty > 0 ? s.picked : null;
-            return (
-              <View key={i.variant_id} style={styles.line} accessible accessibilityLabel={state ? `${name(i)}, ${state}` : name(i)}>
-                <View style={styles.flex}>
-                  <AppText style={styles.itemName}>{`${name(i)} · ${i.size} × ${i.qty}`}</AppText>
-                  {i.line_status === 'swapped' && (lang === 'ta' ? i.swap_name_ta : i.swap_name_en) ? <AppText variant="small" color={colors.textMuted}>{s.swapped.replace('{name}', (lang === 'ta' ? i.swap_name_ta : i.swap_name_en)!)}</AppText> : null}
-                  {i.line_status === 'waiting_customer' ? <AppText variant="small" color={colors.kumkum}>{s.waiting}</AppText> : null}
-                  {i.line_status === 'swap_wanted' ? <AppText variant="small" color={colors.textMuted}>{s.swapWanted}</AppText> : null}
-                  {i.line_status === 'waiting_customer' && onAnswer ? (
-                    <View style={styles.answers}>
-                      <Button label={s.takeSimilar} disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'similar')} />
-                      <Button label={s.removeIt} variant="secondary" disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'remove')} />
-                    </View>
-                  ) : null}
-                </View>
-                {state ? <AppText variant="small" color={i.line_status === 'missing' ? colors.kumkum : colors.shopGreen}>{(i.line_status === 'missing' ? '✕ ' : '✓ ') + state}</AppText> : null}
-              </View>
-            );
-          })}
-          {o.total != null && !showBill ? <AppText style={styles.total}>{rupees(o.total)}</AppText> : null}
-        </View>
+        {!picking ? itemsCard : null}
         {answerNote ? <AppText variant="small" color={colors.kumkum} accessibilityRole="alert">{answerNote}</AppText> : null}
 
         {o.village ? (
@@ -192,6 +230,15 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
           </View>
         ) : null}
 
+        {!showBill && !terminal && (o.est_total ?? o.total) != null && !(o.kind === 'list' && o.status === 'priced') ? (
+          <View style={styles.estimate}>
+            <View style={styles.rowBetween}>
+              <AppText style={styles.small}>{s.estimateSoFar}</AppText>
+              <AppText style={styles.estAmt}>{rupees((o.est_total ?? o.total)!)}</AppText>
+            </View>
+            <AppText style={styles.note}>{s.estimateHelp}</AppText>
+          </View>
+        ) : null}
         {beforePicking ? (
           <View style={styles.card}>
             <AppText style={styles.small}>{s.editNote}</AppText>
@@ -227,6 +274,14 @@ const styles = StyleSheet.create({
   body: { padding: 12, gap: 12, paddingBottom: 32 },
   hero: { backgroundColor: colors.headerGreen, borderRadius: radii.surface, padding: 16, gap: 4 },
   kicker: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, letterSpacing: 1, color: colors.turmeric },
+  heroOther: { fontSize: 14, lineHeight: 20, color: colors.onGreenSoft },
+  countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 12 },
+  count: { fontFamily: FONT.title, fontSize: 16, lineHeight: 21, color: colors.white },
+  countMuted: { fontSize: 13, lineHeight: 18, color: colors.onGreenSoft },
+  pickBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.headerChip, marginTop: 8 },
+  pickDone: { backgroundColor: colors.turmeric },
+  pickMissing: { backgroundColor: tags.full.bg },
+  heroSmall: { fontSize: 12, lineHeight: 17, color: colors.onGreenSoft, marginTop: 8 },
   heroBig: { fontFamily: FONT.title, fontSize: 24, lineHeight: 30, color: colors.white },
   rider: { marginTop: 12, backgroundColor: colors.white, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
@@ -247,8 +302,16 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   itemName: { fontSize: 14, lineHeight: 20 },
   total: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22, textAlign: 'right' },
-  answers: { gap: 8, marginTop: 6 },
+  answers: { flexDirection: 'row', gap: 8, marginTop: 8, backgroundColor: colors.cream, borderRadius: 12, padding: 10 },
+  waiting: { fontSize: 13, lineHeight: 18, color: colors.creamInk, fontWeight: '700', marginTop: 4 },
   addr: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   addrText: { fontSize: 14, lineHeight: 20 },
+  note: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+  pillGood: { backgroundColor: colors.shopGreenTint },
+  pillBad: { backgroundColor: tags.full.bg },
+  pillText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16 },
+  estimate: { paddingHorizontal: 4, gap: 8 },
+  estAmt: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24 },
   lockRow: { flexDirection: 'row', gap: 10 },
 });

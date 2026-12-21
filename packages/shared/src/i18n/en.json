@@ -983,7 +983,15 @@
     "estimate": "{amount} estimate",
     "payRider": "Pay {amount} to the rider by UPI or cash.",
     "shop": "Shop",
-    "progress": "Order progress"
+    "progress": "Order progress",
+    "pickingHero": "We are picking your items",
+    "pickingBy": "{name} is picking your items",
+    "pickedOf": "{n} of {total} picked",
+    "missingCount": "{n} out of stock",
+    "startedAt": "Started {time}",
+    "estimateSoFar": "Estimate so far",
+    "estimateHelp": "The final bill comes from our billing counter once it's packed. Out of stock items are taken off.",
+    "updates": "Updates as we pick"
   },
   "editOrder": {
     "title": "Change order #{n}",
@@ -1046,7 +1054,9 @@
     "repeat": "Repeat this order",
     "callShop": "Something wrong? Call the shop",
     "error": "Couldn't load the bill.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "itemsTotal": "Items total",
+    "saved": "You saved {amount} on this order"
   },
   "ratePage": {
     "later": "Later",
@@ -1075,7 +1085,10 @@
     "send": "Send rating",
     "thanks": "Thank you! We got your rating.",
     "error": "Couldn't send. Please try again.",
-    "tooLong": "The comment must be within 500 characters."
+    "tooLong": "The comment must be within 500 characters.",
+    "deliveredAt": "Delivered at {time}",
+    "paidBy": "Paid {amount} by {mode}",
+    "riderDelivered": "{name} delivered it"
   },
   "riderRun": {
     "brand": "SAMPATH RIDER",

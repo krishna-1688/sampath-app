@@ -112,3 +112,19 @@ describe('OrderStatusView matches design 17', () => {
     expect(onBill).toHaveBeenCalled();
   });
 });
+
+// M14.7h (design 19): while picking, the green card counts picked and out-of-stock lines.
+describe('OrderStatusView while picking (design 19)', () => {
+  const items = [item('Oil', { picked_qty: 1 }), item('Dal', { picked_qty: 2 }), item('Rice', { picked_qty: 1 }), item('Toor', { line_status: 'missing', picked_qty: 0 })];
+  it('counts picked lines and out-of-stock lines', async () => {
+    await render(<OrderStatusView {...base} detail={mk('picking', {}, items)} />);
+    expect(screen.getByText(en.pickedOf.replace('{n}', '3').replace('{total}', '4'))).toBeTruthy();
+    expect(screen.getByText(en.missingCount.replace('{n}', '1'))).toBeTruthy();
+    expect(screen.getByText(en.pickingHero)).toBeTruthy();
+  });
+  it('shows the estimate so far until the bill is made', async () => {
+    await render(<OrderStatusView {...base} detail={mk('picking', { est_total: 764 }, items)} />);
+    expect(screen.getByText(en.estimateSoFar)).toBeTruthy();
+    expect(screen.getByText('₹764')).toBeTruthy();
+  });
+});

@@ -73,3 +73,22 @@ describe('RateView (design 19)', () => {
     expect(screen.getByText(en.tooLong)).toBeTruthy();
   });
 });
+
+// M14.7h (design 24): close button, delivered pill, ticked tags.
+describe('RateView matches design 24', () => {
+  it('a close button leaves like Later', async () => {
+    const onLater = jest.fn();
+    await render(<RateView {...base} onLater={onLater} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('en').sizeSheet.close }));
+    expect(onLater).toHaveBeenCalled();
+  });
+  it('shows the delivered pill when given', async () => {
+    await render(<RateView {...base} delivered="Delivered at 5:48 PM · Paid ₹752 by UPI" />);
+    expect(screen.getByText('Delivered at 5:48 PM · Paid ₹752 by UPI')).toBeTruthy();
+  });
+  it('a chosen tag shows a tick', async () => {
+    await render(<RateView {...base} />);
+    expect(screen.getByTestId('tick-on_time')).toBeTruthy();
+    expect(screen.queryByTestId('tick-well_packed')).toBeNull();
+  });
+});

@@ -5,6 +5,8 @@ import { SlotSheet } from '../../src/features/checkout/SlotSheet';
 import { OrdersView } from '../../src/features/orders/OrdersView';
 import type { OrderDetail, OrderRow } from '@sampath/api';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
+import { BillView } from '../../src/features/order/BillView';
+import { RateView } from '../../src/features/order/RateView';
 
 // Hidden developer preview (M14.7): signed-in screens with sample props, so they can be compared with the
 // designs on the emulator without signing in to the hosted project. Renders nothing outside dev builds.
@@ -29,6 +31,18 @@ export default function DevScreens() {
     events: [ev('placed', '2027-01-04T06:12:00Z'), ev('picking', '2027-01-04T07:50:00Z'), ev('billed', '2027-01-04T08:35:00Z'), ev('out', '2027-01-04T10:50:00Z')],
   };
   switch (s) {
+    case 'bill':
+      return <BillView lang={lang} onRetry={noop} onRepeat={noop} onCall={noop} onShare={noop} onBack={noop} error={false}
+        detail={{ ...detail, order: { ...detail.order, status: 'delivered', paid_upi: 752, paid_cash: 0, customer_name: 'Lakshmi', village: 'Melur', packed_by: 'Selvi', rating: { stars: 4, comment: 'On time, well packed' } },
+          items: detail.items.map((i, n) => ({ ...i, qty: n + 1, price: [156, 320, 138, 20][n]!, mrp: [168, 345, 150, 22][n]! })) }} />;
+    case 'picking':
+      return <OrderStatusView lang={lang} today={today} onRetry={noop} onCall={noop} onEdit={noop} onAnswer={noop} error={false}
+        detail={{ ...detail, order: { ...detail.order, status: 'picking', final_total: null, bill_no: null, packed_by: 'Selvi', est_total: 764 },
+          items: [it('Gingelly oil', 'நல்லெண்ணெய்'), it('Urad dal', 'உளுத்தம் பருப்பு'), { ...it('Toor dal', 'துவரம் பருப்பு', 'waiting_customer'), picked_qty: 0 }, { ...it('Rice', 'அரிசி'), picked_qty: null }],
+          events: detail.events.slice(0, 2) }} />;
+    case 'rate':
+      return <RateView lang={lang} orderLine="Order #1042 · Murugan delivered it" delivered="Delivered at 5:48 PM · Paid ₹752 by UPI" stars={4} tags={['on_time', 'well_packed']}
+        comment="" state="idle" onStars={noop} onTag={noop} onComment={noop} onSend={noop} onLater={noop} />;
     case 'tracking':
       return <OrderStatusView lang={lang} detail={detail} error={false} today={today} onRetry={noop} onCall={noop} onEdit={noop} onBill={noop} onBack={noop} />;
     case 'orders':

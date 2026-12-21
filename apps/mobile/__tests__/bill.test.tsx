@@ -73,3 +73,26 @@ describe('BillView (design 24)', () => {
     expect(base.onRetry).toHaveBeenCalled();
   });
 });
+
+// M14.7h (design 18): header with order and status, items total from the bill, savings, share.
+describe('BillView matches design 18', () => {
+  it('the header names the order and its status', async () => {
+    await render(<BillView {...base} />);
+    expect(screen.getByText(`${t('en').orderPage.title.replace('{n}', '1042')} · ${t('en').ordersPage.chip.delivered}`)).toBeTruthy();
+  });
+  it('items total is the bill amount without the delivery fee, never the sum of the lines', async () => {
+    await render(<BillView {...base} detail={detail({ final_total: 762, fee: 10 })} />);
+    expect(screen.getByText(en.itemsTotal)).toBeTruthy();
+    expect(screen.getByText('₹752')).toBeTruthy();
+  });
+  it('shows what was saved against MRP', async () => {
+    await render(<BillView {...base} detail={detail({}, [line('Urad dal', { mrp: 150 }), line('Salt', { qty: 1, price: 20, mrp: 25 })])} />);
+    expect(screen.getByText(en.saved.replace('{amount}', '₹29'))).toBeTruthy();
+  });
+  it('Share sends the bill', async () => {
+    const onShare = jest.fn();
+    await render(<BillView {...base} onShare={onShare} />);
+    await fireEvent.press(screen.getByRole('button', { name: t('en').product.share }));
+    expect(onShare).toHaveBeenCalled();
+  });
+});
