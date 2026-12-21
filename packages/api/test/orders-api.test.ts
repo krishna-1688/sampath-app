@@ -12,6 +12,7 @@ describe('orderErrorCode', () => {
     ['place_order: unavailable', 'unavailable'], ['place_order: below_min', 'below_min'], ['place_order: max_qty', 'max_qty'],
     ['place_order: first_order_call', 'first_order_call'], ['place_order: login_required', 'login_required'],
     ['place_order: blocked', 'blocked'], ['place_order: no_slot', 'no_slot'], ['place_order: bad_address', 'bad_address'],
+    ['place_order: too_many_lines', 'too_many_lines'], // D-027
   ])('%s -> %s', (msg, code) => expect(orderErrorCode(new RpcError('place_order', msg.replace('place_order: ', '')))).toBe(code));
   it('anything else is "unknown"', () => {
     expect(orderErrorCode(new RpcError('place_order', 'connection reset'))).toBe('unknown');

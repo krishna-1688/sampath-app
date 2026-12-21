@@ -151,3 +151,7 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - The catalogue RPCs that anyone with the public anon key can call (search_products, search_suggest, category_listing, similar, bought together, fillers) took any page size and any text length. Measured in PGlite: one 10 000-character search took about 16 s of database time, and p_limit 100000 ranked the whole shop.
 - Now pages are 1–50 rows and offsets are never negative (migration 0053), and search text is cut to 100 characters before it is ranked or written to search_log. 50 and 100 are technical limits, not shop numbers: the app asks for 20 per page and search box text is short.
 - `verify_jwt = true` is written out for every Edge Function in config.toml: r2-sign reads the role claim and relies on the gateway having checked the signature.
+
+## D-027 · Security audit: cart size cap and closed helpers (22 Dec 2026)
+- cart_quote works before login (anon) and a 1500-line cart took about 2.8 s of database time in PGlite. cart_quote, place_order and place_order_phone now refuse more than 200 lines with `too_many_lines` (migration 0054). 200 is a technical ceiling, not a shop rule: a family's monthly order is well under 100 lines.
+- Internal helpers (correct_query, expand_query, query_words, tamil_match, bought_together_ids, item_json) are no longer callable with the app keys; the definer functions that use them are unchanged.

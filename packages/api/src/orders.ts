@@ -27,9 +27,9 @@ export const ORDERS_PAGE = 20;
 
 export type OrderErrorCode =
   | 'login_required' | 'blocked' | 'empty_cart' | 'bad_qty' | 'bad_address' | 'no_zone' | 'unavailable' | 'max_qty'
-  | 'not_editable' | 'no_such_order' | 'below_min' | 'first_order_call' | 'no_slot' | 'bad_missing_rule' | 'bad_pay_mode' | 'unknown';
+  | 'not_editable' | 'no_such_order' | 'below_min' | 'first_order_call' | 'too_many_lines' | 'no_slot' | 'bad_missing_rule' | 'bad_pay_mode' | 'unknown';
 
-const CODES: OrderErrorCode[] = ['login_required', 'blocked', 'empty_cart', 'bad_qty', 'bad_address', 'no_zone', 'unavailable', 'max_qty', 'below_min', 'first_order_call', 'no_slot', 'bad_missing_rule', 'bad_pay_mode', 'not_editable', 'no_such_order'];
+const CODES: OrderErrorCode[] = ['login_required', 'blocked', 'empty_cart', 'bad_qty', 'bad_address', 'no_zone', 'unavailable', 'max_qty', 'below_min', 'first_order_call', 'too_many_lines', 'no_slot', 'bad_missing_rule', 'bad_pay_mode', 'not_editable', 'no_such_order'];
 
 /** Turns a failed place_order into a code the app maps to a Tamil/English message. */
 export function orderErrorCode(e: unknown): OrderErrorCode {

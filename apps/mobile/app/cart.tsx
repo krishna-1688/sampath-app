@@ -29,7 +29,7 @@ import type { OrderErrorCode } from '@sampath/api';
 const NO_ORDERS = { placeOrder: () => Promise.reject(new Error('no orders service')) };
 const errorText = (lang: 'ta' | 'en', c: OrderErrorCode): string => {
   const p = t(lang).placed;
-  return ({ unavailable: p.errUnavailable, max_qty: p.errMaxQty, below_min: p.errBelowMin, first_order_call: p.errFirstOrder, no_slot: p.errNoSlot, blocked: p.errBlocked } as Partial<Record<OrderErrorCode, string>>)[c] ?? p.errUnknown;
+  return ({ unavailable: p.errUnavailable, max_qty: p.errMaxQty, below_min: p.errBelowMin, first_order_call: p.errFirstOrder, too_many_lines: p.errTooMany, no_slot: p.errNoSlot, blocked: p.errBlocked } as Partial<Record<OrderErrorCode, string>>)[c] ?? p.errUnknown;
 };
 
 // Cart (designs 14, 14b) and placing the order (M7.6). Payment is taken at the door, so the order is sent as 'cash'

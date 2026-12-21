@@ -851,7 +851,8 @@
     "watchNote": "You can watch each item get picked, and we send the final bill once it's packed.",
     "missCall": "Call me first",
     "missReplace": "Replace with similar",
-    "missRemove": "Remove it from the bill"
+    "missRemove": "Remove it from the bill",
+    "errTooMany": "Your cart has too many lines. Please split it into two orders."
   },
   "pin": {
     "title": "Pin your house",
