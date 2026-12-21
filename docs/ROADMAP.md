@@ -761,7 +761,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** List photos are private to the customer and staff.
 - **Done when:** `supabase test db` → pass.
 
-#### [ ] M11.2 Photo of your list (design 20) `[pilot]`
+#### [~] M11.2 Photo of your list (design 20) `[pilot]`
 - **Goal:** Camera with page corners, up to 5 photos, gallery, compress to ≈1280 px JPEG 0.6 (≈200 KB).
 - **Files:** + `apps/mobile/app/(customer)/list/capture.tsx` + test, + `apps/mobile/src/lib/compress.ts` + test.
 - **Depends on:** design 20; ARCHITECTURE §8 'List order' (≈1280 px, JPEG 0.6).
@@ -769,7 +769,7 @@ Branch: `m11-lists`. Module goal: a customer sends photos of a handwritten list 
 - **Acceptance:** Up to 5 readable photos of about 200 KB each.
 - **Done when:** `pnpm --filter mobile test list` → pass.
 
-#### [~] M11.3 Send the list (design 21) and `submit_list_order` `[pilot]` (trust limit: OQ-12)
+#### [x] M11.3 Send the list (design 21) and `submit_list_order` `[pilot]` (trust limit: OQ-12)
 - **Goal:** Photos + note + address + slot + missing rule + pay + "pack directly, I trust you" + "save as my monthly list"; upload then submit.
 - **Files:** + migration (`submit_list_order`) + pgTAP, + `apps/mobile/app/(customer)/list/send.tsx` + test.
 - **Depends on:** spec "List photo orders" (11 AM cutoff; minimum ₹500; free delivery above ₹1,500 in all zones); design 21; OQ-12.

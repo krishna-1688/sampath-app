@@ -819,5 +819,48 @@
     "back": "Back to my run",
     "doneTitle": "Thank you!",
     "doneText": "Give the cash to the shop. They will count it and close the run."
+  },
+  "listPhoto": {
+    "title": "Photo of your list",
+    "count": "Photo {n} of {max}",
+    "take": "Take photo",
+    "gallery": "From gallery",
+    "remove": "Remove photo {n}",
+    "next": "Next",
+    "empty": "Take a photo of your handwritten list. Up to 5 photos.",
+    "full": "At most {max} photos.",
+    "tip": "Take it in good light so the writing is clear.",
+    "noPermission": "Camera permission is needed. Allow it in Settings.",
+    "close": "Close"
+  },
+  "listSend": {
+    "title": "Send your list",
+    "photos": "{n} photos",
+    "note": "Note to the shop (optional)",
+    "missing": "If an item is missing",
+    "call": "Call me",
+    "replace": "Replace with similar",
+    "remove": "Remove it",
+    "pay": "How will you pay?",
+    "cash": "Cash",
+    "upi": "UPI",
+    "how": "The shop will bill your list and send you the amount. We pack only after you approve it.",
+    "send": "Send list",
+    "sending": "Sending…",
+    "back": "Back",
+    "sentTitle": "List sent",
+    "sentBody": "You will be told as soon as the shop has billed it.",
+    "viewOrder": "View order",
+    "err": {
+      "no_photos": "At least one photo is needed.",
+      "upload": "Couldn't upload a photo. Check your internet and try again.",
+      "blocked": "This account cannot place orders.",
+      "bad_address": "The address is not right.",
+      "no_zone": "We do not deliver to your address.",
+      "too_many_photos": "At most 5 photos.",
+      "bad_path": "A photo is not valid. Please take it again.",
+      "no_address": "Add an address first.",
+      "unknown": "Couldn't send. Please try again."
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { addressApi, authApi, discovery, ordersApi, riderApi, supabaseAdapter } from '@sampath/api';
 import { setRiderService } from './riderService';
+import { makeListsService, setListsService } from './listsService';
 import { setAddressService } from './addressService';
 import { setAuthService } from './authService';
 import { setDiscoveryService } from './discoveryService';
@@ -7,7 +8,7 @@ import { setOrdersRealtime, setOrdersService } from './ordersService';
 import { sessionFromAccessToken } from './auth/claims';
 import { setSession } from './auth/session';
 
-type Client = Parameters<typeof supabaseAdapter>[0] & Parameters<typeof authApi>[0] & {
+type Client = Parameters<typeof supabaseAdapter>[0] & Parameters<typeof authApi>[0] & Parameters<typeof makeListsService>[0] & {
   auth: { getSession(): Promise<{ data: { session: { access_token: string } | null } }>; onAuthStateChange(cb: (e: string, s: { access_token: string } | null) => void): unknown };
   channel(name: string): { on(...a: unknown[]): unknown; subscribe(): unknown };
   removeChannel(ch: unknown): unknown;
@@ -21,6 +22,7 @@ export async function wireServices(client: Client): Promise<void> {
   setAddressService(addressApi(port));
   setRiderService(riderApi(port));
   setAuthService(authApi(client));
+  setListsService(makeListsService(client));
 
   // Live order changes (My orders, order status): the row-level security on `orders` already limits what arrives to my own.
   setOrdersRealtime((onChange) => {

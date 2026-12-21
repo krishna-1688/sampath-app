@@ -101,3 +101,6 @@ Affects: M3.5, M5.5, every screen service.
 
 ## D-017 · List photo paths use a draft folder (M11)
 The roadmap path `{user_id}/{order_id}/{n}.jpg` cannot be used because photos are uploaded before the order exists. Photos go to `lists/{user_id}/{draft_id}/{n}.jpg` (the app makes `draft_id`), and `submit_list_order` checks every path starts with the caller's own `{user_id}/`. Bucket rules (0035): private, JPEG only, 1 MB per file, customers read/write/delete only their folder, staff read all. Checked on the live project with `apps/mobile/scripts/check-lists-bucket.mjs` (PGlite has no storage schema). `list_photos.delete_after` is set to 60 days after the order is delivered or cancelled (trigger in 0034).
+
+## D-018 · Libraries for list photos (M11.2)
+Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (resize to 1280 px wide, JPEG 0.6 before upload, `src/lib/compress.ts`). Both are Expo SDK modules, small, and the only supported way to do this in the managed workflow. Photos are shrunk when the list is sent, so a retry after a failure re-uploads under the same draft folder and idempotency key. They cannot be tried on a real camera here: the views, hook and upload are unit-tested with fakes, and the camera flow needs one pass on a real phone before the pilot.
