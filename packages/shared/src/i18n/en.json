@@ -372,6 +372,7 @@
         "supplier_main": "Choose exactly one main supplier.",
         "photos_needed": "Add at least 2 photos before showing it in the app.",
         "size_in_use": "A size that was already ordered cannot be removed.",
+        "dup_sku": "Another size already uses this SKU.",
         "bad_category": "That category does not exist.",
         "too_deep": "Only two levels are allowed: a category and its sub-categories.",
         "category_in_use": "Products still use this category.",

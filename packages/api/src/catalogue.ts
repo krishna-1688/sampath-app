@@ -1,6 +1,6 @@
 import { RpcError, type RpcPort } from './port';
 
-export const CATALOGUE_CODES = ['not_allowed', 'names_required', 'no_sizes', 'bad_price', 'price_over_mrp', 'dup_size', 'supplier_main', 'photos_needed', 'size_in_use', 'bad_category',
+export const CATALOGUE_CODES = ['not_allowed', 'names_required', 'no_sizes', 'bad_price', 'price_over_mrp', 'dup_size', 'supplier_main', 'photos_needed', 'size_in_use', 'dup_sku', 'bad_category',
   'no_such_product', 'too_deep', 'no_such_parent', 'no_such_category', 'category_in_use', 'has_children', 'no_such_size', 'name_required', 'no_such_supplier', 'bad_url'] as const;
 export type CatalogueCode = (typeof CATALOGUE_CODES)[number] | 'unknown';
 
