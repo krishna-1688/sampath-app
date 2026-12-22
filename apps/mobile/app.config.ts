@@ -18,8 +18,10 @@ const config: ExpoConfig = {
   android: { package: 'in.sampath.app', allowBackup: false, config: { googleMaps: { apiKey: mapsKey || 'not-set' } } },
   plugins: [
     'expo-router',
-    // D-025: "Use my location" on the pin screen; only while the app is open, never in the background.
-    ['expo-location', { locationWhenInUsePermission: 'Sampath uses your location to put the delivery pin on your house.', isAndroidBackgroundLocationEnabled: false }],
+    // D-025: "Use my location" on the pin screen, only while the app is open.
+    // D-037: during a delivery run the rider's phone goes on sharing behind Google Maps, through Android's location service with a
+    // notice on the screen. That needs no "all the time" location permission, so it stays off.
+    ['expo-location', { locationWhenInUsePermission: 'Sampath uses your location to put the delivery pin on your house.', isAndroidBackgroundLocationEnabled: false, isAndroidForegroundServiceEnabled: true }],
   ],
   experiments: { typedRoutes: true },
 };

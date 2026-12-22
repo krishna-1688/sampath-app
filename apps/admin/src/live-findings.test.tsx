@@ -158,7 +158,7 @@ describe('Riders and cash', () => {
   it('shows today in India, records the counted cash and asks again', async () => {
     const riderCashDay = vi.fn().mockResolvedValueOnce([row]).mockResolvedValue([{ ...row, settled: { received: 412, expected: 412, difference: 0, note: null } }]);
     const settle = vi.fn().mockResolvedValue({ expected: 412, received: 412, difference: 0 });
-    setCashService({ riderCashDay, settle });
+    setCashService({ ridersLive: async () => [], riderCashDay, settle });
     render(<RidersRoute now={new Date('2026-12-22T20:00:00Z')} />); // 23 Dec, 1:30 am in India
     await act(async () => {});
     expect(riderCashDay).toHaveBeenCalledWith('2026-12-23');
@@ -167,13 +167,13 @@ describe('Riders and cash', () => {
     expect(screen.getByText(en.ridersPage.settled)).toBeTruthy();
   });
   it('says what went wrong: already settled, no permission or connection', async () => {
-    setCashService({ riderCashDay: vi.fn().mockResolvedValue([row]), settle: vi.fn().mockRejectedValue(new CashError('already_settled', 'x')) });
+    setCashService({ ridersLive: async () => [], riderCashDay: vi.fn().mockResolvedValue([row]), settle: vi.fn().mockRejectedValue(new CashError('already_settled', 'x')) });
     render(<RidersRoute />);
     await act(async () => {});
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: `${en.ridersPage.settle} Murugan` })); });
     expect(screen.getByRole('alert').textContent).toBe(en.ridersPage.already);
     cleanup();
-    setCashService({ riderCashDay: vi.fn().mockRejectedValue(new Error('net')), settle: vi.fn() });
+    setCashService({ ridersLive: async () => [], riderCashDay: vi.fn().mockRejectedValue(new Error('net')), settle: vi.fn() });
     render(<RidersRoute />);
     await act(async () => {});
     expect(screen.getByRole('alert').textContent).toBe(en.boardPage.loadError);
@@ -182,7 +182,7 @@ describe('Riders and cash', () => {
   it('an older answer for another day does not replace the day on screen', async () => {
     let first: (r: unknown[]) => void = () => {};
     const riderCashDay = vi.fn().mockImplementationOnce(() => new Promise((r) => { first = r; })).mockResolvedValue([{ ...row, name: 'Selvam' }]);
-    setCashService({ riderCashDay, settle: vi.fn() } as never);
+    setCashService({ ridersLive: async () => [], riderCashDay, settle: vi.fn() } as never);
     render(<RidersRoute />);
     await act(async () => { fireEvent.change(screen.getByLabelText(en.ridersPage.day), { target: { value: '2026-12-20' } }); });
     await act(async () => { first([row]); });

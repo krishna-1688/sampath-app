@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { buildTimeline, colors, orderChip, radii, rupees, shadows, t, tags, tap, type CustomerStep, type Lang, type OrderStatus } from '@sampath/shared';
 import type { OrderDetail } from '@sampath/api';
@@ -30,13 +31,15 @@ export interface OrderStatusViewProps {
   /** Design 17: "See full bill" (design 18). */
   onBill?: () => void;
   onBack?: () => void;
+  /** D-037: the live map; shown only while the order is out. */
+  riderMap?: ReactNode;
 }
 
 const SLOT_END = { morning: '1 PM', evening: '7 PM' } as const;
 const istDay = (iso: string) => new Date(new Date(iso).getTime() + 330 * 60_000).toISOString().slice(0, 10);
 const addDays = (ymd: string, n: number) => new Date(new Date(`${ymd}T00:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10);
 
-export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit, onAnswer, answering = [], answerNote, onApprove, approving = false, approveNote, onBill, onBack }: OrderStatusViewProps) {
+export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit, onAnswer, answering = [], answerNote, onApprove, approving = false, approveNote, onBill, onBack, riderMap }: OrderStatusViewProps) {
   const all = t(lang);
   const s = all.orderPage;
   if (!detail) {
@@ -172,7 +175,7 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
           ) : null}
         </View>
 
-
+        {o.status === 'out' ? riderMap : null}
         {picking ? itemsCard : null}
         <View style={styles.card}>
           <AppText accessibilityRole="header" style={styles.sec}>{s.progress}</AppText>

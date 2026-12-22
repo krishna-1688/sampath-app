@@ -71,6 +71,17 @@
       "save": "Save",
       "belowBooked": "Can't go below what is already booked"
     },
+    "live": {
+      "title": "On the road now",
+      "orders": "{n} orders with this rider",
+      "order": "1 order with this rider",
+      "fromShop": "{d} from the shop",
+      "now": "just now",
+      "minutesAgo": "{n} min ago",
+      "noPlace": "Location not shared",
+      "openMap": "Open map",
+      "call": "Call"
+    },
     "ridersPage": {
       "title": "Riders and cash",
       "day": "Day",
@@ -975,6 +986,11 @@
     "swapped": "Swapped: {name}",
     "waiting": "Waiting for your reply",
     "rider": "Your rider from Sampath",
+    "riderAway": "Your rider is {d} away",
+    "riderComing": "Your rider is on the way",
+    "minutesAgo": "{n} min ago",
+    "riderMap": "Map: your rider and your house",
+    "showRider": "Show the rider and my house",
     "callRider": "Call",
     "callShop": "Call the shop",
     "edit": "Change / cancel",
@@ -1156,7 +1172,12 @@
     "refused": "The shop did not accept what you sent for {orders}. Please call the shop.",
     "refusedOk": "OK, seen",
     "loadFailed": "Some orders couldn't be marked loaded. Try again.",
-    "waiting": "{n} actions waiting to send"
+    "waiting": "{n} actions waiting to send",
+    "sharingOn": "The shop and your customers can see where you are until your last delivery.",
+    "sharingOff": "Your location is off, so customers can't see you coming.",
+    "turnOn": "Turn on location",
+    "noticeTitle": "Sampath delivery is on",
+    "noticeBody": "Your location is shared until the last delivery."
   },
   "riderStop": {
     "back": "Back",
@@ -1165,7 +1186,7 @@
     "paidAlready": "ALREADY PAID",
     "landmark": "Landmark:",
     "noLandmark": "No landmark given",
-    "navigate": "Navigate",
+    "navigate": "Open map",
     "call": "Call",
     "message": "Message",
     "smsBody": "Hello, I am from Sampath Super Market with your order.",
@@ -1174,7 +1195,7 @@
     "metres": "{n} m",
     "km": "{n} km",
     "finding": "Finding where you are...",
-    "locationOff": "Your location is off. Navigate still works.",
+    "locationOff": "Your location is off. Open map still works.",
     "showBoth": "Show me and the house",
     "map": "Map: you and the house",
     "items": "Items",

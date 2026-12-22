@@ -65,8 +65,18 @@ export interface PlaceOrderInput {
   note?: string;
 }
 
+/** D-037: the rider of an order that is out. `secondsAgo` is by the server's clock. */
+export interface RiderPosition { rider: { lat: number; lng: number }; house: { lat: number; lng: number } | null; secondsAgo: number }
+
 export function ordersApi(port: RpcPort) {
   return {
+    /** Null unless the order is out and its rider shares a place. */
+    async riderPosition(orderId: number): Promise<RiderPosition | null> {
+      const r = await port.rpc<Record<string, unknown> | null>('order_rider_position', { p_order_id: orderId });
+      if (!r) return null;
+      return { rider: { lat: Number(r.lat), lng: Number(r.lng) }, secondsAgo: Number(r.seconds_ago ?? 0),
+        house: r.house_lat == null || r.house_lng == null ? null : { lat: Number(r.house_lat), lng: Number(r.house_lng) } };
+    },
     placeOrder: (i: PlaceOrderInput) =>
       port.rpc<PlacedOrder>('place_order', {
         p_address_id: i.addressId,

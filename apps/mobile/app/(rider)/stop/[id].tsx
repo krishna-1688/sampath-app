@@ -7,6 +7,8 @@ import { StopView } from '../../../src/features/rider/StopView';
 import { openNavigation } from '../../../src/features/rider/openNavigation';
 import { useMyPosition, type WatchPort } from '../../../src/features/rider/useMyPosition';
 import { useRiderStop } from '../../../src/features/rider/useRiderStop';
+import { useSharing } from '../../../src/features/rider/shareLocation';
+import { riderSharer } from '../../../src/riderSharing';
 import { getRiderService } from '../../../src/riderService';
 import { riderQueue } from '../../../src/riderQueue';
 import { useLang } from '../../../src/i18n';
@@ -32,6 +34,7 @@ export default function StopScreen() {
   } as Parameters<typeof useRiderStop>[0]['api'];
   const r = useRiderStop({ api, orderId: Number(id) });
   const mine = useMyPosition(phone);
+  useSharing(riderSharer, r.stop?.order.status === 'out');
   const { lat = null, lng = null } = r.stop?.order ?? {};
   const house = useMemo(() => (lat !== null && lng !== null ? { lat, lng } : null), [lat, lng]);
   tries.current = r.stop?.order.tries ?? 0;

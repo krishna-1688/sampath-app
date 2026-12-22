@@ -10,6 +10,7 @@ import { useStaffActions } from '../features/board/useStaffActions';
 import { getBoardService, getBoardSubscribe, getStaffService } from '../boardService';
 import { useSession } from '../auth/session';
 import { useLang } from '../lang';
+import { LiveRiders } from '../features/live/LiveRiders';
 
 const istToday = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 const NO_SERVICE = { boardDay: () => Promise.reject(new Error('board service not configured')) };
@@ -30,6 +31,7 @@ export function IndexPage({ lang: given, pickOnly = false }: { lang?: Lang; pick
     labels: { assigned: (n) => (n === 1 ? b.assign.doneOne : b.assign.done).replace('{n}', String(n)), assignFailed: b.assign.err } });
   return (
     <>
+      {staff.enabled ? <LiveRiders lang={lang} /> : null}
       <BoardPage detailHref={pickOnly ? undefined : (o) => `/orders/${o.id}`} pickHref={(o) => `/pick/${o.id}`} lang={lang} day={day} now={now} data={pickOnly && board.data ? { ...board.data, lists_waiting: { count: 0, oldest_at: null } } : board.data} error={board.error} onDay={setDay} onRetry={() => void board.reload()} onBillLists={() => window.location.assign('/lists')}
         actions={staff.enabled ? { selected: staff.selected, onToggle: staff.toggle, onEnterBill: staff.openBill, riders: staff.riders, onAssign: (r) => void staff.assign(r), assignNote: staff.assignNote } : undefined} />
       {staff.billing ? (

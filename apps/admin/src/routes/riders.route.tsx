@@ -6,6 +6,7 @@ import { Route as rootRoute } from './__root';
 import { RidersPage } from './riders';
 import { getCashService } from '../boardService';
 import { useLang } from '../lang';
+import { LiveRiders } from '../features/live/LiveRiders';
 
 /** Riders and cash (M12.5): what each rider should hand over for a day, and recording that it was counted. Owner only (guard and RPC). */
 export function RidersRoute({ lang: given, now }: { lang?: Lang; now?: Date }) {
@@ -41,7 +42,12 @@ export function RidersRoute({ lang: given, now }: { lang?: Lang; now?: Date }) {
       setError(code);
     }
   };
-  return <RidersPage lang={lang} day={day} rows={rows} error={error} onDay={(d) => { if (d) setDay(d); }} onSettle={(id, n, note) => void settle(id, n, note)} />;
+  return (
+    <>
+      <LiveRiders lang={lang} />
+      <RidersPage lang={lang} day={day} rows={rows} error={error} onDay={(d) => { if (d) setDay(d); }} onSettle={(id, n, note) => void settle(id, n, note)} />
+    </>
+  );
 }
 
 export const Route = createRoute({ getParentRoute: () => rootRoute, path: '/riders', component: () => <RidersRoute /> });

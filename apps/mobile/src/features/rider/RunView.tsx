@@ -7,6 +7,7 @@ import { Skeleton } from '../../ui/Skeleton';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
+import type { Sharing } from './shareLocation';
 
 export interface RunViewProps {
   lang: Lang;
@@ -21,6 +22,9 @@ export interface RunViewProps {
   /** Orders whose saved payment or failed delivery the server refused after the rider had left the screen. */
   refusedOrders?: number[];
   onDismissRefused?: () => void;
+  /** D-037: whether this phone shares its place with the shop and the customers. */
+  sharing?: Sharing;
+  onShare?: () => void;
   onLoadAll: () => void;
   onLoadOne: (orderId: number) => void;
   onOpenStop: (orderId: number) => void;
@@ -69,6 +73,15 @@ export function RunView(p: RunViewProps) {
           </View>
         ) : null}
         {p.waiting ? <AppText variant="bodyStrong" color={colors.kumkum} style={styles.note}>{s.waiting.replace('{n}', String(p.waiting))}</AppText> : null}
+        {p.sharing === 'on' && orders.some((o) => o.status === 'out') ? (
+          <View style={styles.share}><Icon name="locate" size={18} color={colors.shopGreen} /><AppText variant="small" style={styles.flex}>{s.sharingOn}</AppText></View>
+        ) : null}
+        {(p.sharing === 'denied' || p.sharing === 'error') && orders.some((o) => o.status === 'out') ? (
+          <View style={styles.shareOff}>
+            <AppText variant="bodyStrong" color={colors.kumkum}>{s.sharingOff}</AppText>
+            <Button label={s.turnOn} variant="secondary" onPress={() => p.onShare?.()} />
+          </View>
+        ) : null}
         {p.stale ? <AppText variant="bodyStrong" color={tags.swapped.fg} style={styles.note}>{s.offline}</AppText> : null}
         {p.error ? (
           <View style={styles.center}>
@@ -150,6 +163,8 @@ function Total({ value, label }: { value: string; label: string }) {
 }
 
 const styles = StyleSheet.create({
+  share: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: radii.image, backgroundColor: colors.shopGreenTint },
+  shareOff: { gap: 10, padding: 14, borderRadius: radii.surface, backgroundColor: colors.white, boxShadow: shadows.card },
   screen: { flex: 1, backgroundColor: colors.page },
   header: { backgroundColor: colors.text, paddingHorizontal: 16, paddingBottom: 18, gap: 14, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   brand: { fontFamily: FONT.title, fontSize: 11, lineHeight: 15, letterSpacing: 1, color: colors.turmeric },

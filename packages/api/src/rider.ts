@@ -38,6 +38,10 @@ export function riderApi(port: RpcPort) {
       const r = await port.rpc<{ status: string; cod_blocked: boolean }>('report_failed_delivery', { p_order_id: orderId, p_reason: reason });
       return { status: r.status, codBlocked: r.cod_blocked === true };
     },
+    /** D-037: where the rider is now. False: no order is out any more, so the phone should stop sharing. */
+    async sharePosition(lat: number, lng: number): Promise<boolean> {
+      return (await port.rpc<boolean>('rider_share_position', { p_lat: lat, p_lng: lng })) === true;
+    },
     /** Today's run for the signed-in rider (M12.1), numbers converted from Postgres' numeric strings. */
     async run(): Promise<RiderRun> {
       const r = await port.rpc<{ orders: Record<string, unknown>[]; delivered: unknown; collected: unknown; to_collect: unknown }>('rider_run', {});

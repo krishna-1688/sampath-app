@@ -1,12 +1,19 @@
 import { Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useLang } from '../../src/i18n';
+import { AppText } from '../../src/ui/Text';
+import { riderSharer } from '../../src/riderSharing';
+import { useSharing } from '../../src/features/rider/shareLocation';
+import { setRiderService } from '../../src/riderService';
+import { SHOP_PIN } from '../../src/shopConfig';
 import { PlacedView } from '../../src/features/checkout/PlacedView';
 import { SlotSheet } from '../../src/features/checkout/SlotSheet';
 import { OrdersView } from '../../src/features/orders/OrdersView';
 import type { OrderDetail, OrderRow } from '@sampath/api';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
+import { RiderMap } from '../../src/features/order/RiderMap';
 import { BillView } from '../../src/features/order/BillView';
 import { RateView } from '../../src/features/order/RateView';
 import { openNavigation } from '../../src/features/rider/openNavigation';
@@ -37,6 +44,20 @@ function DevStopMap() {
   return <StopMap lang={useLang()} house={HOUSE} me={mine.me} state={mine.state} />;
 }
 
+/** A rider on the way from the shop to the house, one step every 4 seconds; the place gets old at the end. */
+function DevRiderMap() {
+  const [n, setN] = useState(0);
+  useEffect(() => { const id = setInterval(() => setN((x) => x + 1), 4000); return () => clearInterval(id); }, []);
+  const f = Math.min(1, n / 8) * 0.93;
+  const rider = { lat: SHOP_PIN.lat + (HOUSE.lat - SHOP_PIN.lat) * f, lng: SHOP_PIN.lng + (HOUSE.lng - SHOP_PIN.lng) * f };
+  return <RiderMap lang={useLang()} pos={{ rider, house: HOUSE, secondsAgo: n > 10 ? 130 : 5 }} />;
+}
+
+function DevShareTry() {
+  const st = useSharing(riderSharer, true);
+  return <AppText>{`SHARE ${st}`}</AppText>;
+}
+
 export default function DevScreens() {
   const lang = useLang();
   const { s } = useLocalSearchParams<{ s?: string }>();
@@ -56,6 +77,11 @@ export default function DevScreens() {
       return <BillView lang={lang} onRetry={noop} onRepeat={noop} onCall={noop} onShare={noop} onBack={noop} error={false}
         detail={{ ...detail, order: { ...detail.order, status: 'delivered', paid_upi: 752, paid_cash: 0, customer_name: 'Lakshmi', village: 'Melur', packed_by: 'Selvi', rating: { stars: 4, comment: 'On time, well packed' } },
           items: detail.items.map((i, n) => ({ ...i, qty: n + 1, price: [156, 320, 138, 20][n]!, mrp: [168, 345, 150, 22][n]! })) }} />;
+    case 'sharetry':
+      setRiderService({ sharePosition: async (a: number, b: number) => { console.log('SHARETRY', a, b); return true; } } as never);
+      return <DevShareTry />;
+    case 'track':
+      return <OrderStatusView lang={lang} today={today} onRetry={noop} onCall={noop} onEdit={noop} error={false} detail={detail} riderMap={<DevRiderMap />} />;
     case 'picking':
       return <OrderStatusView lang={lang} today={today} onRetry={noop} onCall={noop} onEdit={noop} onAnswer={noop} error={false}
         detail={{ ...detail, order: { ...detail.order, status: 'picking', final_total: null, bill_no: null, packed_by: 'Selvi', est_total: 764 },

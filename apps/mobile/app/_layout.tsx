@@ -6,6 +6,7 @@ import { landingRoute } from '../src/auth/guard';
 import { useSession } from '../src/auth/session';
 import { supabase } from '../src/supabase';
 import { wireServices } from '../src/wireServices';
+import '../src/riderSharing'; // Android wakes the location task by name, so it must be defined at the start (D-037)
 import { initTelemetry } from '../src/lib/telemetry';
 import { nativeTelemetryConfig } from '../src/lib/telemetryNative';
 import * as SplashScreen from 'expo-splash-screen';
