@@ -30,6 +30,7 @@ beforeAll(async () => {
 
 describe('shop location', () => {
   it('refuses to compute anything while the shop pin is not set', async () => {
+    await db.exec(`update settings set value='null' where key in ('shop_lat', 'shop_lng')`); // 0056 fills them
     await expect(save(U1, 11.01, 78.01)).rejects.toMatchObject({ message: expect.stringContaining('shop_location_not_set') });
     await db.exec(`update settings set value='11.0' where key='shop_lat'; update settings set value='78.0' where key='shop_lng'`);
   });

@@ -863,6 +863,7 @@
     "search": "Search village or street",
     "useLocation": "Use my location",
     "denied": "Location permission is off. You can still move the map to mark your house.",
+    "noLocation": "Couldn't find your location. Move the map to mark your house.",
     "checking": "Checking…",
     "zoneLine": "Delivery fee {fee}",
     "free": "Free delivery",

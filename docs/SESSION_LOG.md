@@ -178,3 +178,13 @@ Seen on the emulator: Tamil home, categories, account, cart, orders, addresses, 
 Not run: pgTAP, `supabase db reset`, `gen:types`, task gate database part (Docker does not answer).
 Open: 0055 still not applied to sampath-pilot; DLT registration for real SMS not started (M0.1, M3.1); village list (OQ-32).
 Next: Google Maps on the pin page (separate commit), then the first Android build.
+
+## 2026-12-22 (night) · m1-design-system · Google Maps on the pin page (D-032)
+Done: real Google map on "Pin your house" (M6.2), key only in the Android manifest, migration 0056 with the shop's position, 0056 added to `demo-db.ts`.
+Found on the emulator and fixed, tests first: without a GPS answer the page said "Checking..." for ever (now 10 s, then the last known position, then a message); the location button did nothing visible while it searched or failed (now a spinner and a message); "Unnamed Road" was shown as the street.
+Test changed: `save-address.test.ts` empties the shop position before its "not set" check, because 0056 now fills it. The assertion is the same.
+Tests: mobile 682 and api 534 green. The 150 ms cart-quote speed test failed once while everything ran together and passes alone.
+Seen on the emulator in Expo Go (Expo's own map key): map, drag, place name, "Use my location" with a fed-in position, Tamil. Not seen: our own key (needs an Android build), a fee on the page (needs 0056 live), an iPhone.
+Not run: pgTAP (`shop_location.test.sql` is new), `supabase db reset`, `gen:types` (Docker does not answer).
+Open: **0055 and 0056 are not applied to sampath-pilot**; until 0056 is, "Confirm this spot" stays off and no address can be saved. Lock the key to `in.sampath.app` + SHA-1 after the first build. Village list still 4 samples (OQ-32).
+Next: apply 0055 and 0056 after Krishna's go-ahead, then the first Android build.

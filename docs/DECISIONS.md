@@ -181,3 +181,14 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - Motion uses React Native `Animated` with the native driver and is skipped when the phone asks for reduced motion. **No new library** (D-011 stays).
 - A category or product without a photo shows a tinted tile with an emoji picked from its English name (`src/ui/picture-emoji.ts`), so the shop does not look empty before the photos arrive.
 - `fontWeight` is not used on our fonts: Android then drops the font file and shows a system font. Strong text uses `FONT.bodyStrong`.
+
+## D-032 · Google Maps on the pin page, and the shop's position (22 Dec 2026)
+- **New library: `react-native-maps` 1.29.11** (the version Expo SDK 58 lists). Reason: "Pin your house" needs a real map, and this is the one Expo documents for Google Maps on Android. It works in Expo Go without setup.
+- The pin stays in the middle and the customer moves the map under it. When the map stops, the middle is the house: the fee is asked after the usual 500 ms and the street and village name is looked up on the phone. Only a move by hand sets the pin; "Use my location" brings the map to the phone.
+- Location refused: the map opens on the shop, but **the shop is never taken as the house**. Confirm stays off until the customer has moved the map.
+- An app build without the native map shows the drawn map of the design instead of crashing. The rider's stop page still opens Google Maps by link.
+- **The key** is read from `GOOGLE_MAPS_ANDROID_API_KEY` in `app.config.ts` and goes only into `android.config.googleMaps`. Expo's docs show it in the `plugins` list; we do not do that, because `plugins` stays in the public config that the dev server and the app show, while `android.config` is stripped there. Checked with a fake key: it is in the generated Android manifest and not in the public config.
+- Without the variable the config only warns, and the manifest gets the text `not-set`: the map is then empty, whereas no entry at all crashes Google's map.
+- An EAS build does not see `.env.local`: the variable must be set in EAS too. Any key inside an Android app can be read out of it, so the key must be restricted in Google Cloud to Maps SDK for Android and to the package `in.sampath.app` with the SHA-1 of the signing certificate (the EAS one, and later also the Play one).
+- **Shop position (OQ-31):** Sampath Supermarket, Siruvachur 621113, at 11.1885845, 78.869925, read from its public Google Maps listing on 22 Dec 2026 after Krishna named it. Migration 0056 sets it only while both halves are still empty. The app keeps a copy (`SHOP_PIN`) only to open the map; distances and fees use the server's.
+- "Use my location" waits at most 10 s for the phone (a technical limit, not a shop rule), then takes its last known position; without one the customer moves the map.

@@ -1,4 +1,4 @@
-import { locate, type LocationPort } from '../src/features/address/locate';
+import { LOCATE_WAIT_MS, placeName, locate, type LocationPort } from '../src/features/address/locate';
 
 // M14.7j (D-025): "Use my location" fills the pin draft and names the place under it.
 const port = (over: Partial<LocationPort> = {}): LocationPort => ({
@@ -33,4 +33,29 @@ describe('locate', () => {
     expect(r).toEqual({ status: 'ok', lat: 11.23, lng: 78.88, place: null });
     expect(set).toHaveBeenCalled();
   });
+});
+
+// Seen on the test phone: with no GPS answer the page said "Checking..." for ever and the button stayed off.
+describe('a phone that finds no position', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+  const never = () => new Promise<never>(() => {});
+  it('uses the last known position after the wait', async () => {
+    const set = jest.fn();
+    const r = locate({ ...port(), getCurrentPositionAsync: never, getLastKnownPositionAsync: async () => ({ coords: { latitude: 11.2, longitude: 78.8 } }) }, set);
+    await jest.advanceTimersByTimeAsync(LOCATE_WAIT_MS);
+    expect((await r).status).toBe('ok');
+    expect(set).toHaveBeenCalledWith(11.2, 78.8);
+  });
+  it('gives up when there is none, so the customer can move the map', async () => {
+    const set = jest.fn();
+    const r = locate({ ...port(), getCurrentPositionAsync: never, getLastKnownPositionAsync: async () => null }, set);
+    await jest.advanceTimersByTimeAsync(LOCATE_WAIT_MS);
+    expect((await r).status).toBe('error');
+    expect(set).not.toHaveBeenCalled();
+  });
+});
+
+it('leaves out "Unnamed Road"', async () => {
+  expect(await placeName({ reverseGeocodeAsync: async () => [{ street: 'Unnamed Road', city: 'Perambalur' }] }, 1, 2)).toBe('Perambalur');
 });

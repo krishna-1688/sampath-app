@@ -55,6 +55,7 @@ export const DEMO_SQL_FILES = [
   'migrations/0053_page_limits.sql',
   'migrations/0054_line_caps.sql',
   'migrations/0055_audit_fixes.sql',
+  'migrations/0056_shop_location.sql',
   'seed.sql',
 ] as const;
 
