@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   sub: { fontSize: 13, lineHeight: 18, color: colors.textMuted },
   list: { flexGrow: 0, flexShrink: 1 },
   listBody: { padding: 16, gap: 14 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 16, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   rowOn: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
   rowOff: { backgroundColor: colors.page },
   best: { position: 'absolute', top: -10, left: 12, zIndex: 1 },

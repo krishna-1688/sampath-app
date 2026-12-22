@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Keyboard, StyleSheet, Text } from 'react-native';
-import { t, tileTints } from '@sampath/shared';
+import { contrastRatio, t, tileTints } from '@sampath/shared';
 import type { Item } from '@sampath/api';
 import { FONT } from '../src/ui/Text';
 import { Header } from '../src/ui/Header';
@@ -15,6 +15,7 @@ import { BottomNav } from '../src/ui/BottomNav';
 import { ItemCard } from '../src/ui/ItemCard';
 import { itemLabels } from '../src/ui/itemLabels';
 import { cardQty } from '../src/ui/cardQty';
+import { Button } from '../src/ui/Button';
 import { BottomBar } from '../src/ui/BottomBar';
 import { pictureEmoji, tintFor } from '../src/ui/picture-emoji';
 import { getLang, resetLangForTests } from '../src/i18n';
@@ -169,5 +170,15 @@ describe('BottomBar and the keyboard', () => {
     await act(async () => on.keyboardDidHide!());
     expect(flat('bb').paddingBottom).toBe(34);
     spy.mockRestore();
+  });
+});
+
+// "Add ₹27 more" on the cart button tells the customer what to do, so it must be readable while the button is off.
+describe('Button that is off', () => {
+  it('keeps its text readable', async () => {
+    await render(<Button testID="b" label="Add more" onPress={() => {}} disabled />);
+    const box = flat('b');
+    expect(box.opacity ?? 1).toBe(1);
+    expect(contrastRatio(StyleSheet.flatten(screen.getByText('Add more').props.style).color as string, box.backgroundColor as string)).toBeGreaterThanOrEqual(4.5);
   });
 });

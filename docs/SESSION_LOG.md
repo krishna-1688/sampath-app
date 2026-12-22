@@ -168,3 +168,13 @@ Tests: api 530+, shared 188, mobile 620, admin 311, all green. Two of my new tes
 Not run: pgTAP (`rpc_audit_fixes.test.sql` is new), `supabase db reset`, `pnpm gen:types`, `gate:task` database part, `deno test`: Docker does not answer and deno is not installed. Nothing tried on a phone or emulator.
 Open issues: **0055 is not applied to sampath-pilot.** Until it is, `demand_lines` is probably readable there with the public key (seen in PGlite with Supabase's default grants, not checked live), names typed at login are not kept, and an order with a cart note fails. S-1 (test OTP numbers) is still open. Choices for Krishna: OQ-58.
 Next: apply 0055 after Krishna's go-ahead, then Docker first-run and the module gate.
+
+## 2026-12-22 (evening) · m1-design-system · Premium redesign of the mobile app (D-031)
+Done: every customer, rider and gate screen moved to one set of parts (`src/ui`: Header, Field, LanguageSwitch, AddButton/Stepper, CartBar, BottomBar, SheetModal, Picture, Skeleton). Back header on every page that has somewhere to go back to; one font for typed values; loading shows a skeleton, not a blank page.
+Found by looking at it on the Android emulator (Expo Go, live dev data) and fixed: the button floated far above the open keyboard (Android counts the keyboard into the bottom inset); dark clock icons on green headers; "Ponni Boiled Rice" drawn as an oil bottle; banner with a missing photo showed an empty box; switched-off buttons were unreadable; Tamil answer buttons broke a word in half.
+Tests: mobile, admin 311, api 530, shared 193 green. In parallel runs five mobile tests sometimes pass the 5 s limit on this computer; they pass when run with less load.
+Test fixtures corrected in my own new tests only: `back-headers` now supplies a pending orders service (without one the page rightly shows "failed").
+Seen on the emulator: Tamil home, categories, account, cart, orders, addresses, results, list photo, login, OTP, language and all `/dev/screens` previews; English home, results, product, size sheet, cart, search. Not checked: small 360 dp phones, large system font, Krishna's own phone.
+Not run: pgTAP, `supabase db reset`, `gen:types`, task gate database part (Docker does not answer).
+Open: 0055 still not applied to sampath-pilot; DLT registration for real SMS not started (M0.1, M3.1); village list (OQ-32).
+Next: Google Maps on the pin page (separate commit), then the first Android build.

@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
   tax: { fontSize: 12, lineHeight: 16, color: colors.textMuted, marginTop: 4 },
   sec: { fontFamily: FONT.title, fontSize: 18, lineHeight: 25 },
   sizes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, rowGap: 16, marginTop: 14 },
-  size: { width: '31%', minHeight: 84, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 12, gap: 2, justifyContent: 'center' },
+  size: { width: '31%', minHeight: 92, borderRadius: 14, paddingHorizontal: 10, paddingTop: 18, paddingBottom: 12, gap: 2, justifyContent: 'center' },
   sizeOn: { borderWidth: 1.5, borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
   sizeOff: { borderWidth: 1.5, borderColor: colors.chipBorder, backgroundColor: colors.white },
   bestTag: { position: 'absolute', top: -10, right: 6, left: 6, alignItems: 'flex-end', zIndex: 1 },
