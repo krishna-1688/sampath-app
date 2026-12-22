@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
-import { t } from '@sampath/shared';
+import { landmarkLine, t } from '@sampath/shared';
 import { DetailsView } from '../../src/features/address/DetailsView';
 import { usePinDraft } from '../../src/features/address/pinDraft';
 import { getAddressService } from '../../src/addressService';
 import { useSession } from '../../src/auth/session';
 import { bumpAddresses } from '../../src/stores/addressVersion';
+import { VILLAGES } from '../../src/shopConfig';
 import { useLang } from '../../src/i18n';
-
-// Real village list comes from Krishna (OQ-32); these are the design's samples.
-const SAMPLE_VILLAGES = ['Melur', 'Pudhur', 'Keezhapalayam', 'Mettu Theru'];
 
 export default function DetailsScreen() {
   const lang = useLang();
@@ -23,7 +21,7 @@ export default function DetailsScreen() {
     setSaving(true);
     setError(null);
     try {
-      const r = await api.save({ label: v.label, village: v.village, landmark: v.landmark, lat: draft.lat, lng: draft.lng, altPhone: v.altPhone });
+      const r = await api.save({ label: v.label, village: v.village, landmark: landmarkLine(v), lat: draft.lat, lng: draft.lng, altPhone: v.altPhone });
       if (r.status === 'not_serviceable') return router.replace(`/address/outside?km=${r.km}` as never);
       draft.clear();
       bumpAddresses();
@@ -36,7 +34,7 @@ export default function DetailsScreen() {
     }
   };
   return (
-    <DetailsView lang={lang} villages={SAMPLE_VILLAGES} mainPhone={session?.phone ?? ''} saving={saving} error={error} onSave={(v) => void save(v)}
+    <DetailsView lang={lang} villages={VILLAGES} mainPhone={session?.phone ?? ''} saving={saving} error={error} onSave={(v) => void save(v)}
       place={draft.place ?? (draft.lat != null ? t(lang).pin.setPin : null)} zoneLine={draft.zoneLine}
       onChangePin={() => router.back()} onBack={() => router.back()} />
   );

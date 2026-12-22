@@ -76,13 +76,16 @@ export function DetailsView({ lang, villages, mainPhone, saving, error, onSave, 
           </View>
         ) : null}
         <Title text={s.villageTitle} />
-        <View style={styles.chips}>
-          {villageList.map((v) => (
-            <Pressable key={v} accessibilityRole="radio" accessibilityLabel={v} accessibilityState={{ checked: village === v }} onPress={() => setVillage(v)} style={[styles.chip, village === v && styles.chipOn]}>
-              <AppText style={[styles.chipText, village === v && styles.chipTextOn]}>{v}</AppText>
-            </Pressable>
-          ))}
-        </View>
+        <Field accessibilityLabel={s.villageTitle} value={village} onChangeText={setVillage} style={styles.input} />
+        {villageList.length ? (
+          <View style={styles.chips}>
+            {villageList.map((v) => (
+              <Pressable key={v} accessibilityRole="radio" accessibilityLabel={v} accessibilityState={{ checked: village === v }} onPress={() => setVillage(v)} style={[styles.chip, village === v && styles.chipOn]}>
+                <AppText style={[styles.chipText, village === v && styles.chipTextOn]}>{v}</AppText>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         <Err k="village" />
         <Title text={s.houseTitle} extra={s.ifAny} />
         <Field accessibilityLabel={s.house} value={house} onChangeText={setHouse} style={styles.input} />

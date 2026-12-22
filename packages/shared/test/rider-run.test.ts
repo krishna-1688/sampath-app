@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canEndRun, crateCount, nextStop, openStops, totalKm, type RunStop } from '../src/rider-run';
+import { canEndRun, crateCount, nextStop, openStops, kmText, totalKm, type RunStop } from '../src/rider-run';
 
 const s = (id: number, status: RunStop['status'], km: number | null = 1): RunStop => ({ order_id: id, status, village: 'Melur', landmark: null, km, total: 100, pay_mode: 'cash', paid_upi: 0, paid_cash: 0, name: 'A', phone: null });
 
@@ -24,5 +24,11 @@ describe('rider run rules (M12.2)', () => {
   });
   it('total km adds the known distances and ignores missing ones, to one decimal', () => {
     expect(totalKm([s(1, 'out', 0.6), s(2, 'out', 1.1), s(3, 'out', null)])).toBe(1.7);
+  });
+});
+
+describe('kmText', () => {
+  it('shows one decimal at most', () => {
+    expect([0.766, 1.2, 5, 259.607, 0.04].map(kmText)).toEqual(['0.8', '1.2', '5', '259.6', '0.1']);
   });
 });

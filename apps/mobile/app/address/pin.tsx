@@ -10,7 +10,7 @@ import { getAddressService } from '../../src/addressService';
 import { goBack } from '../../src/ui/goBack';
 import { useLang } from '../../src/i18n';
 import { SHOP_PIN } from '../../src/shopConfig';
-import { rupees, t } from '@sampath/shared';
+import { kmText, rupees, t } from '@sampath/shared';
 
 // Pin your house (design 4). The middle of the map is the house (D-032); "Use my location" (D-025) brings the map to the phone.
 const NO_API = { zoneForPin: () => Promise.reject(new Error('no address service')) };
@@ -82,7 +82,7 @@ export default function PinScreen() {
       onUseLocation={() => void useMine()}
       onConfirm={() => {
         const fee = zone ? (zone.fee === 0 ? s.free : s.zoneLine.replace('{fee}', rupees(zone.fee))) : '';
-        draft.setInfo(place, zone ? `${s.kmZone.replace('{km}', String(zone.km)).replace('{zone}', zone.zone)} · ${fee}` : null);
+        draft.setInfo(place, zone ? `${s.kmZone.replace('{km}', kmText(zone.km)).replace('{zone}', zone.zone)} · ${fee}` : null);
         router.push('/address/details' as never);
       }} />
   );

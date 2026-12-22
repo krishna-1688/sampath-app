@@ -27,6 +27,11 @@ const props = (o: Partial<HomeViewProps> = {}): HomeViewProps => ({
 
 // M14.7c (design 7): the Home screen block by block.
 describe('Home header (design 7)', () => {
+  it('names the saved address in the customer\'s language', async () => {
+    await render(<HomeView {...props({ lang: 'ta', address: { label: 'home', line: 'Melur' } })} />);
+    expect(screen.queryByText('home')).toBeNull();
+    expect(screen.getByText(t('ta').addrDetails.home)).toBeTruthy();
+  });
   it('shows the delivery slot label, the slot, and "Set your location" before an address exists', async () => {
     const p = props();
     await render(<HomeView {...p} />);

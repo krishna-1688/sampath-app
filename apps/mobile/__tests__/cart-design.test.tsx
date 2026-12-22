@@ -49,6 +49,11 @@ describe('Cart (design 14)', () => {
     await fireEvent.press(screen.getByRole('radio', { name: en.payCash }));
     expect(onPayMode).toHaveBeenCalledWith('cash');
   });
+  it('names the saved address in the customer\'s language', async () => {
+    await render(<CartView {...base} lang="ta" address={{ label: 'home', line: 'Near Amman temple, Melur' }} />);
+    expect(screen.queryByText(/home/)).toBeNull();
+    expect(screen.getByText(t('ta').cartPage.deliverTo.replace('{label}', t('ta').addrDetails.home))).toBeTruthy();
+  });
   it('shows where it is delivered, with Change', async () => {
     const onChangeAddress = jest.fn();
     await render(<CartView {...base} onChangeAddress={onChangeAddress} />);

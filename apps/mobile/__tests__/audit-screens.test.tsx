@@ -183,7 +183,7 @@ describe('address', () => {
     usePinDraft.getState().set(11, 78);
     setAddressService({ save: jest.fn().mockResolvedValue({ status: 'ok' }) } as never);
     await render(<DetailsScreen />);
-    await fireEvent.press(screen.getByRole('radio', { name: 'Melur' }));
+    await fireEvent.changeText(screen.getByLabelText(t('en').addrDetails.villageTitle), 'Melur');
     await fireEvent.press(screen.getByRole('radio', { name: en.addrDetails.home }));
     await fireEvent.changeText(screen.getByLabelText(en.addrDetails.landmark), 'Near the temple');
     await fireEvent.press(screen.getByRole('button', { name: en.addrDetails.save }));

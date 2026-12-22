@@ -42,6 +42,19 @@ describe('DetailsView', () => {
     expect(screen.getByText(en.errVillage)).toBeTruthy();
     expect(screen.getByText(en.errLabel)).toBeTruthy();
   });
+  it('a village that is not on the list can be typed', async () => {
+    await render(<DetailsView {...base} villages={[]} />);
+    await fireEvent.changeText(screen.getByLabelText(en.villageTitle), ' Siruvachur ');
+    await fireEvent.press(screen.getByRole('radio', { name: en.home }));
+    await fireEvent.changeText(screen.getByLabelText(en.landmark), 'near the temple');
+    await fireEvent.press(screen.getByRole('button', { name: en.save }));
+    expect(base.onSave).toHaveBeenCalledWith(expect.objectContaining({ village: 'Siruvachur' }));
+  });
+  it('a village button fills the box', async () => {
+    await render(<DetailsView {...base} />);
+    await fireEvent.press(screen.getByRole('radio', { name: 'Pudhur' }));
+    expect(screen.getByLabelText(en.villageTitle).props.value).toBe('Pudhur');
+  });
   it('does not save twice while saving', async () => {
     await render(<DetailsView {...base} saving />);
     await fill('near the temple');

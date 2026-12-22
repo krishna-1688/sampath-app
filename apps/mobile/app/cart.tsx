@@ -26,6 +26,7 @@ import { Button } from '../src/ui/Button';
 import { TabShell } from '../src/ui/TabShell';
 import { useHomeFeed } from '../src/features/home/useHomeFeed';
 import type { OrderErrorCode } from '@sampath/api';
+import { labelName } from '../src/features/address/labelName';
 
 const NO_ORDERS = { placeOrder: () => Promise.reject(new Error('no orders service')) };
 const errorText = (lang: 'ta' | 'en', c: OrderErrorCode): string => {
@@ -125,7 +126,7 @@ export default function CartScreen() {
 
   if (flow.order && flow.state === 'done')
     return <PlacedView lang={lang} order={flow.order} today={today} payMode={payMode} missingRule={missing ?? 'call'} itemCount={placedCount}
-      address={address ? `${address.label} · ${address.line}` : null} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
+      address={address ? `${labelName(lang, address.label)} · ${address.line}` : null} onTrack={() => router.replace('/orders' as never)} onHome={() => router.replace('/' as never)} />;
 
   const content = (
     <View style={{ flex: 1 }}>

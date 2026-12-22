@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { colors, radii, t, type Lang } from '@sampath/shared';
+import { kmText, colors, radii, t, type Lang } from '@sampath/shared';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { BottomBar } from '../../ui/BottomBar';
@@ -36,7 +36,7 @@ export function OutsideView({ lang, km, onAgain, onHome, shopPhone, onCall }: Ou
           <View style={styles.pin}><Icon name="pin" size={36} color={colors.kumkum} strokeWidth={2.6} /></View>
         </View>
         <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
-        <AppText style={styles.text}>{km > 0 ? s.howFar.replace('{km}', String(km)) : s.body}</AppText>
+        <AppText style={styles.text}>{km > 0 ? s.howFar.replace('{km}', kmText(km)) : s.body}</AppText>
         <AppText style={styles.text}>{other.title}</AppText>
         <View style={styles.noted}>
           <Icon name="bell" size={22} color={colors.text} />

@@ -8,6 +8,7 @@ import { Header } from '../../ui/Header';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { Icon, type IconName } from '../../ui/Icon';
+import { labelName } from '../address/labelName';
 
 export type ListMissing = 'call' | 'replace' | 'remove';
 export type ListPay = 'cash' | 'upi';
@@ -100,8 +101,8 @@ export function ListSendView(p: ListSendViewProps) {
         </View>
 
         <View style={styles.card}>
-          {p.address ? row('pin', p.address.label, p.address.line, p.onChangeAddress ? (
-            <Pressable accessibilityRole="button" accessibilityLabel={`${all.cartPage.change} ${p.address.label}`} onPress={p.onChangeAddress} style={styles.change}>
+          {p.address ? row('pin', labelName(p.lang, p.address.label), p.address.line, p.onChangeAddress ? (
+            <Pressable accessibilityRole="button" accessibilityLabel={`${all.cartPage.change} ${labelName(p.lang, p.address.label)}`} onPress={p.onChangeAddress} style={styles.change}>
               <AppText style={styles.link}>{all.cartPage.change}</AppText>
             </Pressable>
           ) : undefined, undefined, true) : null}

@@ -192,3 +192,5 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - An EAS build does not see `.env.local`: the variable must be set in EAS too. Any key inside an Android app can be read out of it, so the key must be restricted in Google Cloud to Maps SDK for Android and to the package `in.sampath.app` with the SHA-1 of the signing certificate (the EAS one, and later also the Play one).
 - **Shop position (OQ-31):** Sampath Supermarket, Siruvachur 621113, at 11.1885845, 78.869925, read from its public Google Maps listing on 22 Dec 2026 after Krishna named it. Migration 0056 sets it only while both halves are still empty. The app keeps a copy (`SHOP_PIN`) only to open the map; distances and fees use the server's.
 - "Use my location" waits at most 10 s for the phone (a technical limit, not a shop rule), then takes its last known position; without one the customer moves the map.
+- Applied to `sampath-pilot` on 22 Dec 2026 with Krishna's yes (0055, then 0056), after Krishna confirmed that the spot is the shop.
+- Distances are shown with one decimal (`kmText`); the server keeps three.

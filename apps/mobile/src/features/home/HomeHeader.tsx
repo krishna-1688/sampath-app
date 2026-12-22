@@ -3,6 +3,7 @@ import { colors, nextSlot, slotLabel, t, tap, type Lang } from '@sampath/shared'
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { LanguagePill } from '../../ui/LanguagePill';
+import { labelName } from '../address/labelName';
 
 /** "13:00" -> "1 PM". */
 export function clock(hhmm: string): string {
@@ -48,7 +49,7 @@ export function HomeHeader(p: HomeHeaderProps) {
             <Icon name="pin" size={14} color={colors.onGreenSoft} strokeWidth={2.2} />
             {p.address ? (
               <>
-                <AppText style={styles.addrLabel}>{p.address.label}</AppText>
+                <AppText style={styles.addrLabel}>{labelName(p.lang, p.address.label)}</AppText>
                 <AppText style={styles.addrLine} numberOfLines={1}>{`· ${p.address.line}`}</AppText>
               </>
             ) : (

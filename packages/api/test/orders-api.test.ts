@@ -1,5 +1,5 @@
 // M7.6 (API part) and M8.1 (status wrapper): typed calls, error codes the app can show in Tamil, and idempotency.
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { RpcError, type RpcPort } from '../src';
 import { ordersApi, orderErrorCode, newIdempotencyKey } from '../src/orders';
 import { setOrderStatus } from '../src/status';
@@ -114,5 +114,16 @@ describe('ordersApi.answerMissing (M10.3)', () => {
     const port = { rpc: async (n: string, a: Record<string, unknown> = {}) => { calls.push([n, a]); return { status: 'removed' } as never; } };
     expect(await ordersApi(port).answerMissing(5, 'v1', 'remove')).toEqual({ status: 'removed' });
     expect(calls).toEqual([['answer_missing_item', { p_order_id: 5, p_variant_id: 'v1', p_choice: 'remove' }]]);
+  });
+});
+
+// Found on the test phone, 22 Dec 2026: Hermes (Android) has no `crypto`, so every "Place order" press threw before anything was sent.
+describe('newIdempotencyKey on a phone without crypto', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it.each([['no crypto', undefined], ['crypto without getRandomValues', {}]])('%s: still makes long keys that differ', (_n, value) => {
+    vi.stubGlobal('crypto', value);
+    const keys = new Set(Array.from({ length: 2000 }, () => newIdempotencyKey()));
+    expect(keys.size).toBe(2000);
+    for (const k of keys) expect(k).toMatch(/^[0-9a-f]{32}$/);
   });
 });

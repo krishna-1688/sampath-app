@@ -16,6 +16,7 @@ import { RadioMark } from '../../ui/RadioMark';
 import { Skeleton } from '../../ui/Skeleton';
 import { pressScale, tapHaptic, useReducedMotion } from '../../ui/press';
 import { itemLabels } from '../../ui/itemLabels';
+import { labelName } from '../address/labelName';
 
 export type MissingChoice = 'call' | 'replace' | 'remove';
 export type PayMode = 'upi' | 'cash';
@@ -153,7 +154,7 @@ export function CartView(p: CartViewProps) {
   const options: [MissingChoice, string][] = [['call', c.missCall], ['replace', c.missReplace], ['remove', c.missRemove]];
   const pays: [PayMode, string, string][] = [['upi', c.payUpi, c.payUpiHint], ['cash', c.payCash, c.payCashHint]];
   const progress = q.free_delivery_gap > 0 ? Math.round((q.subtotal / (q.subtotal + q.free_delivery_gap)) * 100) : 100;
-  const deliverTo = p.address ? c.deliverTo.replace('{label}', p.address.label) : '';
+  const deliverTo = p.address ? c.deliverTo.replace('{label}', labelName(p.lang, p.address.label)) : '';
 
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.screen}>

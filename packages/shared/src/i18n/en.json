@@ -890,7 +890,7 @@
     "other": "Other",
     "altPhone": "Second phone (optional)",
     "save": "Save address",
-    "errVillage": "Choose your village.",
+    "errVillage": "Enter your village or area.",
     "errLabel": "Choose Home, Parents' house or Other.",
     "errLandmarkRequired": "A landmark is required.",
     "errLandmarkShort": "The landmark needs at least 5 characters.",

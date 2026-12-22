@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
-import { FAIL_REASONS, callUrl, colors, navigateUrl, payLabel, radii, rupees, shadows, smsUrl, t, tags, type FailReason, type Lang, type RiderStop, type StopItem } from '@sampath/shared';
+import { kmText, FAIL_REASONS, callUrl, colors, navigateUrl, payLabel, radii, rupees, shadows, smsUrl, t, tags, type FailReason, type Lang, type RiderStop, type StopItem } from '@sampath/shared';
 import { BottomBar } from '../../ui/BottomBar';
 import { EmptyState } from '../../ui/EmptyState';
 import { Header } from '../../ui/Header';
@@ -66,7 +66,7 @@ export function StopView(p: StopViewProps) {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
-      <Header safeTop tone="dark" title={s.orderNo.replace('{n}', String(o.id))} onBack={p.onBack} backLabel={s.back} right={o.km != null ? <View style={styles.kmPill}><AppText style={styles.kmText}>{`${o.km} km`}</AppText></View> : null} />
+      <Header safeTop tone="dark" title={s.orderNo.replace('{n}', String(o.id))} onBack={p.onBack} backLabel={s.back} right={o.km != null ? <View style={styles.kmPill}><AppText style={styles.kmText}>{`${kmText(o.km)} km`}</AppText></View> : null} />
       <ScrollView contentContainerStyle={styles.body}>
         {nav ? (
           <View style={styles.map} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">

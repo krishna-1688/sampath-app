@@ -11,6 +11,7 @@ import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { Skeleton } from '../../ui/Skeleton';
 import { DetailsView } from './DetailsView';
+import { labelName } from './labelName';
 
 export interface AddressesViewProps {
   lang: Lang;
@@ -36,7 +37,6 @@ export function AddressesView(p: AddressesViewProps) {
   const d = t(p.lang).addrDetails;
   const [editing, setEditing] = useState<SavedAddress | null>(null);
   const [confirm, setConfirm] = useState<SavedAddress | null>(null);
-  const labelName = (l: string) => ({ home: d.home, parents: d.parents, other: d.other } as Record<string, string>)[l] ?? l;
   const errText = p.error === 'load' ? s.errLoad : p.error === 'address_in_use' ? s.inUse : p.error === 'bad_landmark' ? d.errLandmarkShort : p.error ? s.errSave : null;
 
   if (editing) {
@@ -64,7 +64,7 @@ export function AddressesView(p: AddressesViewProps) {
       {!p.loading && p.addresses.length === 0 && p.error !== 'load' ? <EmptyState icon="pin" title={s.empty} /> : null}
       {p.loading && p.addresses.length === 0 ? <Skeleton rows={3} rowHeight={130} /> : null}
       {[...p.addresses].sort((x, y) => Number(!!y.is_default) - Number(!!x.is_default)).map((a) => {
-        const name = labelName(a.label);
+        const name = labelName(p.lang, a.label);
         return (
           <View key={a.id} style={[styles.card, a.is_default && styles.cardDefault]}>
             <View style={styles.row}>
@@ -94,7 +94,7 @@ export function AddressesView(p: AddressesViewProps) {
       <BottomBar><Button icon="plus" label={s.add} onPress={p.onAdd} /></BottomBar>
       <Sheet visible={confirm !== null} onClose={() => setConfirm(null)} title={s.confirmTitle}>
         <View style={styles.sheetBody}>
-          {confirm ? <AppText variant="body">{labelName(confirm.label)}: {confirm.landmark}, {confirm.village}</AppText> : null}
+          {confirm ? <AppText variant="body">{labelName(p.lang, confirm.label)}: {confirm.landmark}, {confirm.village}</AppText> : null}
           <Button label={s.confirmYes} onPress={() => { if (confirm) p.onDelete(confirm.id); setConfirm(null); }} />
           <Button label={s.confirmNo} variant="secondary" onPress={() => setConfirm(null)} />
         </View>

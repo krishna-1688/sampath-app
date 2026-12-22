@@ -1,5 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
-import { canEndRun, colors, crateCount, nextStop, radii, rupees, shadows, t, tags, tap, totalKm, type Lang, type RiderRun, type RunStop } from '@sampath/shared';
+import { kmText, canEndRun, colors, crateCount, nextStop, radii, rupees, shadows, t, tags, tap, totalKm, type Lang, type RiderRun, type RunStop } from '@sampath/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomBar } from '../../ui/BottomBar';
 import { EmptyState } from '../../ui/EmptyState';
@@ -112,7 +112,7 @@ export function RunView(p: RunViewProps) {
                         {isNext ? <View style={styles.nextTag}><AppText variant="caption" color={colors.text}>{s.next}</AppText></View> : null}
                       </View>
                       <AppText variant="small" color={colors.textMuted}>
-                        {[o.village, o.status === 'delivered' ? s.doneLabel : o.status === 'returned' ? s.returnedLabel : o.landmark, !done && o.km != null ? `${o.km} km` : null].filter(Boolean).join(' · ')}
+                        {[o.village, o.status === 'delivered' ? s.doneLabel : o.status === 'returned' ? s.returnedLabel : o.landmark, !done && o.km != null ? `${kmText(o.km)} km` : null].filter(Boolean).join(' · ')}
                       </AppText>
                     </View>
                     <View style={styles.amt}>

@@ -40,3 +40,6 @@ export function crateCount(stops: RunStop[]): { loaded: number; total: number; a
 }
 
 export const totalKm = (stops: RunStop[]): number => Math.round(stops.reduce((n, s) => n + (s.km ?? 0), 0) * 10) / 10;
+
+/** "0.8": a distance for people. Never "0" for a house that is a few steps away. */
+export const kmText = (km: number): string => String(km > 0 ? Math.max(0.1, Math.round(km * 10) / 10) : 0);

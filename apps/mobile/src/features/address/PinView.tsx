@@ -1,7 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, StatusBar, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, rupees, shadows, t, tags, tap, type Lang } from '@sampath/shared';
+import { kmText, colors, rupees, shadows, t, tags, tap, type Lang } from '@sampath/shared';
 import type { PinZone } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
@@ -91,7 +91,7 @@ export function PinView({ lang, state, zone, locationDenied, locationMissing = f
               <AppText style={[styles.chipText, { color: tags.free.fg }]}>{s.weDeliver}</AppText>
             </View>
             <View style={[styles.chip, { backgroundColor: colors.chipBg }]}>
-              <AppText style={styles.chipText}>{s.kmZone.replace('{km}', String(zone.km)).replace('{zone}', zone.zone)}</AppText>
+              <AppText style={styles.chipText}>{s.kmZone.replace('{km}', kmText(zone.km)).replace('{zone}', zone.zone)}</AppText>
             </View>
           </View>
         ) : null}

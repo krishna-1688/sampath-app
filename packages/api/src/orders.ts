@@ -37,10 +37,20 @@ export function orderErrorCode(e: unknown): OrderErrorCode {
   return CODES.find((c) => e.message.includes(c)) ?? 'unknown';
 }
 
-/** One key per "Place order" press; resending the same key can never create a second order. */
+/**
+ * One key per "Place order" press; resending the same key can never create a second order.
+ * Phones (Hermes) have no `crypto`. The key is not a secret: it only has to differ between one customer's own orders.
+ */
 export function newIdempotencyKey(): string {
   const bytes = new Uint8Array(16);
-  globalThis.crypto.getRandomValues(bytes);
+  const c = (globalThis as { crypto?: Partial<Crypto> }).crypto;
+  if (typeof c?.getRandomValues === 'function') c.getRandomValues(bytes);
+  else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+    // The time in the first 6 bytes: two presses can only meet within the same millisecond.
+    let now = Date.now();
+    for (let i = 5; i >= 0; i--) { bytes[i] = now % 256; now = Math.floor(now / 256); }
+  }
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 

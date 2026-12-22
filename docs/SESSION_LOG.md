@@ -188,3 +188,15 @@ Seen on the emulator in Expo Go (Expo's own map key): map, drag, place name, "Us
 Not run: pgTAP (`shop_location.test.sql` is new), `supabase db reset`, `gen:types` (Docker does not answer).
 Open: **0055 and 0056 are not applied to sampath-pilot**; until 0056 is, "Confirm this spot" stays off and no address can be saved. Lock the key to `in.sampath.app` + SHA-1 after the first build. Village list still 4 samples (OQ-32).
 Next: apply 0055 and 0056 after Krishna's go-ahead, then the first Android build.
+
+## 2026-12-22 (late) · m1-design-system · 0055 and 0056 live, first real order from a phone
+Done: 0055 and 0056 applied to `sampath-pilot` (Krishna's yes). Shop position set; the numbers of orders, addresses, products and customers did not change.
+**Bug found by pressing the real button: no phone could place an order.** `newIdempotencyKey` used `crypto.getRandomValues`, which Hermes does not have; it threw before anything was sent and the app said "check your connection". Node has `crypto`, so every test passed. Fixed with a fallback; the test now removes `crypto`.
+Also fixed, tests first: the typed house name was never saved (OQ-59); four invented villages were the only choice (OQ-32); "home" in English inside Tamil text; "0.766 km".
+Checked on live data: one whole order as customer, picker, billing and rider (pin, address, order with note, picking, packed, bill, assign, out, UPI payment, delivered) in a transaction that was rolled back. On the emulator, in Tamil: map, fee, confirm, address form, save, Home, My addresses, cart, order placed, My orders, tracking.
+Left on live as test customer 99999 00001: address "Test House, near the temple, Siruvachur" and order #197 (23 Dec, morning, ₹412). Order numbers 193 to 196 are gaps from the undone checks.
+Correction: the audit said outsiders could probably read `demand_lines`. On live, the public key had no right to read it even before 0055.
+Not checked on a phone: the rider app and list photos with live data (needs a rider login; the run only shows today's orders). The shop tablet pages were tested by unit tests only.
+Not run: pgTAP, `supabase db reset`, `gen:types` (Docker does not answer).
+Next: Krishna's own phone test, then the first Android build (Expo account), which is also the first use of our own map key.
+Tests: mobile 687, shared 196, admin 311 green; api 164 (orders, addresses, quote, simulation) after the last change, all 534 before it. `audit-screens.test.tsx`: the "both address screens close" test pressed the invented "Melur" button; it now types the village. Its checks are the same.

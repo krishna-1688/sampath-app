@@ -8,6 +8,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Header } from '../../ui/Header';
 import { Skeleton } from '../../ui/Skeleton';
 import { Icon, type IconName } from '../../ui/Icon';
+import { labelName } from '../address/labelName';
 
 export interface AccountViewProps {
   lang: Lang;
@@ -135,7 +136,7 @@ export function AccountView(p: AccountViewProps) {
         <Group title={s.addresses}>
           {p.addresses.map((ad, i) => (
             <View key={ad.id} style={i > 0 && styles.divider}>
-              <Row icon={i === 0 ? 'home' : 'people'} title={ad.label ?? ''} line={s.addressLine.replace('{place}', [ad.landmark, ad.village].filter(Boolean).join(', ')).replace('{zone}', ad.zone ?? '')} onPress={p.onAddresses} />
+              <Row icon={i === 0 ? 'home' : 'people'} title={labelName(p.lang, ad.label ?? '')} line={s.addressLine.replace('{place}', [ad.landmark, ad.village].filter(Boolean).join(', ')).replace('{zone}', ad.zone ?? '')} onPress={p.onAddresses} />
             </View>
           ))}
           <View style={p.addresses.length > 0 && styles.divider}>
