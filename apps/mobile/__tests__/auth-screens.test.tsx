@@ -213,13 +213,13 @@ describe('phone screen matches design 2', () => {
   });
   it('offers to call the shop once the shop number is known', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
-    setAccountService({ me: jest.fn(), shop: jest.fn().mockResolvedValue({ phone: '+914328000000' }) });
+    setAccountService({ me: jest.fn(), saveName: jest.fn(), shop: jest.fn().mockResolvedValue({ phone: '+914328000000' }) });
     await render(<PhoneScreen />);
     await fireEvent.press(await screen.findByText(ta.phone.callShop));
     expect(open).toHaveBeenCalledWith('tel:+914328000000');
   });
   it('hides "Call the shop" while the shop number is not set', async () => {
-    setAccountService({ me: jest.fn(), shop: jest.fn().mockResolvedValue({ phone: null }) });
+    setAccountService({ me: jest.fn(), saveName: jest.fn(), shop: jest.fn().mockResolvedValue({ phone: null }) });
     await render(<PhoneScreen />);
     await waitFor(() => expect(screen.queryByText(ta.phone.callShop)).toBeNull());
   });

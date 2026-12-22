@@ -158,3 +158,11 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 
 ## D-028 · Android backup off (22 Dec 2026)
 - The Supabase session (refresh token) is kept in AsyncStorage on the phone. `android.allowBackup: false` stops Android from copying app storage into device or cloud backups. Moving the session to expo-secure-store is OQ-57.
+
+## D-029 · Fixes from the full code audit (22 Dec 2026)
+- Defects were reproduced by a failing test first (except a few one-line ones, listed in SESSION_LOG): `packages/api/test/audit-fixes.test.ts`, `apps/mobile/__tests__/audit-hooks.test.tsx`, `audit-screens.test.tsx`. Database fixes are in migration 0055.
+- `demand_lines` (all customers' purchases) was readable through the API by any app key. It now runs with the caller's rights and no app role may select it.
+- `place_order` got a last optional argument `p_note`, because the note typed in the cart was thrown away. The old signature is dropped, so there is still one function. **0055 must be applied before an app build that sends the note.**
+- `save_my_name(text)` keeps the name from the login screen, first time only, 2 to 40 letters as the screen already asks (answers the "where is it saved" part of OQ-24).
+- A saved rider action that the server refuses after the rider left the screen is kept on the phone and shown on the run page until dismissed. A refusal caused only by a missing or expired login is retried instead.
+- The home feed is cached per signed-in number, because it contains "buy again".

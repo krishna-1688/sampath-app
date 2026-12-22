@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, orderChip, radii, rupees, t, tags, tap, type Lang, type OrderStatus } from '@sampath/shared';
+import { colors, fromPaise, orderChip, radii, rupees, t, tags, tap, toPaise, type Lang, type OrderStatus } from '@sampath/shared';
 import type { OrderDetail } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
@@ -40,9 +40,11 @@ export function BillView({ lang, detail, error, onRetry, onRepeat, onCall, onSha
   const name = (i: OrderDetail['items'][number]) => (lang === 'ta' ? i.name_ta : i.name_en);
   const chipLabel = (all.ordersPage.chip as Record<string, string>)[orderChip(o.status as OrderStatus).key];
   const itemsTotal = billed ? o.final_total! - (o.fee ?? 0) : null;
+  /** What went out: the picked count for a normal line; a swapped or missing line keeps the ordered count. */
+  const sent = (i: OrderDetail['items'][number]) => (i.line_status === 'ok' ? Math.min(i.picked_qty ?? i.qty, i.qty) : i.qty);
   // Savings against MRP, only from lines that went out and only when the MRP is known.
   const saved = detail.items.filter((i) => i.line_status !== 'missing' && i.mrp != null && i.mrp > i.price)
-    .reduce((sum, i) => sum + (i.mrp! - i.price) * i.qty, 0);
+    .reduce((sum, i) => sum + (i.mrp! - i.price) * sent(i), 0);
 
   return (
     <View style={styles.page}>
@@ -100,9 +102,9 @@ export function BillView({ lang, detail, error, onRetry, onRepeat, onCall, onSha
                     {i.line_status === 'swapped' ? <View style={styles.swapTag}><AppText style={styles.swapTagText}>{s.swapped}</AppText></View> : null}
                     {i.line_status === 'swapped' && swapName ? <AppText variant="small" color={colors.textMuted}>{s.swappedNote.replace('{name}', swapName).replace('{price}', rupees(i.price))}</AppText> : null}
                   </View>
-                  <AppText variant="body" style={[styles.cNum, gone && styles.struck]}>{String(i.qty)}</AppText>
+                  <AppText variant="body" style={[styles.cNum, gone && styles.struck]}>{String(sent(i))}</AppText>
                   <AppText variant="body" style={[styles.cNum, gone && styles.struck]}>{String(i.price)}</AppText>
-                  <AppText variant="body" style={[styles.cNum, gone && styles.struck]}>{String(i.price * i.qty)}</AppText>
+                  <AppText variant="body" style={[styles.cNum, gone && styles.struck]}>{String(fromPaise(toPaise(i.price) * sent(i)))}</AppText>
                 </View>
               );
             })}

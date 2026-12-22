@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { HomeSection, SortKey } from '@sampath/api';
+import type { SortKey } from '@sampath/api';
 import { colors } from '@sampath/shared';
 import { Screen } from '../../src/ui/Screen';
 import { ShellCartBar } from '../../src/ui/TabShell';
-import { getDiscoveryService } from '../../src/discoveryService';
-import { useCached } from '../../src/lib/query';
+import { useHomeFeed } from '../../src/features/home/useHomeFeed';
 import { CategoryView } from '../../src/features/category/CategoryView';
 import { useCategoryListing } from '../../src/features/category/useCategoryListing';
 import { useLang } from '../../src/i18n';
@@ -21,7 +20,7 @@ export default function CategoryScreen() {
   const { items, loading, error, loadMore } = useCategoryListing(Number(id), sort);
   const cart = useCart((c) => c.cart);
   // The name comes from the cached home feed (same cache as Home and Categories); no extra request.
-  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
+  const feed = useHomeFeed();
   const grid = (feed.data ?? []).find((x) => x.kind === 'category_grid');
   const category = grid?.kind === 'category_grid' ? grid.items.find((c) => c.id === Number(id)) ?? null : null;
   const h = makeCartHandlers((variantId) => {

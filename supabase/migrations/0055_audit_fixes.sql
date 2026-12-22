@@ -424,3 +424,36 @@ begin
   end loop;
   return pid;
 end $$;
+
+-- 13. save_my_name: the name typed on the login screen was never stored (OQ-24). First time only; 2 to 40 letters as on the screen.
+create or replace function public.save_my_name(p_name text) returns text
+language plpgsql volatile security definer set search_path = public as $$
+declare uid uuid := auth.uid(); n text := btrim(regexp_replace(coalesce(p_name, ''), '\s+', ' ', 'g')); saved text;
+begin
+  if uid is null then raise exception 'login_required' using errcode = '42501'; end if;
+  if length(n) < 2 or length(n) > 40 then raise exception 'bad_name'; end if;
+  update profiles set name = n where id = uid and btrim(coalesce(name, '')) = '';
+  select name into saved from profiles where id = uid;
+  return saved;
+end $$;
+revoke execute on function public.save_my_name(text) from public, anon;
+grant execute on function public.save_my_name(text) to authenticated;
+
+-- 14. place_order takes the note typed in the cart (the picker already sees orders.note). A new last argument needs a new
+--     function, so the old one is dropped; callers that send no note keep working.
+drop function public.place_order(uuid, jsonb, text, text, date, text, text);
+create function public.place_order(
+  p_address_id uuid, p_items jsonb, p_missing_rule text, p_pay_mode text,
+  p_slot_day date default null, p_slot_part text default null, p_key text default null, p_note text default null) returns jsonb
+language plpgsql volatile security definer set search_path = public as $$
+declare r jsonb; n text := nullif(btrim(coalesce(p_note, '')), '');
+begin
+  if jsonb_typeof(p_items) = 'array' and jsonb_array_length(p_items) > 200 then
+    raise exception 'too_many_lines' using errcode = '22023', detail = '200';
+  end if;
+  r := public._place_order_at(p_address_id, p_items, p_missing_rule, p_pay_mode, p_slot_day, p_slot_part, p_key, now());
+  if n is not null and not (r->>'repeat')::boolean then update orders set note = n where id = (r->>'order_id')::bigint; end if;
+  return r;
+end $$;
+revoke execute on function public.place_order(uuid, jsonb, text, text, date, text, text, text) from public, anon;
+grant execute on function public.place_order(uuid, jsonb, text, text, date, text, text, text) to authenticated;

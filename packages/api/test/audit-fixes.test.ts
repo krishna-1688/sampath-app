@@ -215,3 +215,31 @@ describe('save_product gives a clear reason', () => {
     await expect(save(body({ suppliers: [...suppliers, { id: s, is_main: false }] }))).resolves.toBeTruthy();
   });
 });
+
+describe('what the customer types is kept', () => {
+  const save = (by: string, name: string) => as(by, () => one<string | null>(`select public.save_my_name($1) r`, [name]));
+  const nameOf = (u: string) => one<string | null>(`select name r from profiles where id=$1`, [u]);
+  it('the name from the login screen is saved the first time only', async () => {
+    await db.query(`update profiles set name=null where id=$1`, [CUST]);
+    expect(await save(CUST, '  Lakshmi  ')).toBe('Lakshmi');
+    expect(await save(CUST, 'Someone')).toBe('Lakshmi');
+    expect(await nameOf(CUST)).toBe('Lakshmi');
+    expect(await nameOf(OTHER)).toBe('N-customer');
+  });
+  it('a name that is too short or too long is refused, and so is a call without login', async () => {
+    await expect(save(CUST, 'x')).rejects.toMatchObject(msg('bad_name'));
+    await expect(save(CUST, 'x'.repeat(41))).rejects.toMatchObject(msg('bad_name'));
+    await db.query(`select set_config('request.jwt.claims', '', false)`);
+    await db.exec('set role anon');
+    try { await expect(db.query(`select public.save_my_name('Lakshmi')`)).rejects.toMatchObject({ code: '42501' }); } finally { await db.exec('reset role'); }
+  });
+  it('the note from the cart reaches the picker, and a repeated call does not change it', async () => {
+    const a = await one<string>(`insert into addresses (user_id,label,zone) values ($1,'home','A') returning id r`, [CUST]);
+    const v = await variant('noted', 600);
+    const place = (note: string | null) => as(CUST, () => one<{ order_id: number }>(`select public.place_order(p_address_id => $1, p_items => $2::jsonb, p_missing_rule => 'call', p_pay_mode => 'upi', p_key => 'note-1', p_note => $3) r`, [a, JSON.stringify([{ variant_id: v, qty: 1 }]), note]));
+    const o = await place('  ripe tomatoes  ');
+    await place('other');
+    const seen = await as(PICKER, () => one<{ order: { note: string } }>(`select public.pick_order($1) r`, [o.order_id]));
+    expect(seen.order.note).toBe('ripe tomatoes');
+  });
+});

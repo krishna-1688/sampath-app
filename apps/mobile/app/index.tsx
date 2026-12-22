@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
 import { router } from 'expo-router';
-import type { HomeSection } from '@sampath/api';
 import { colors } from '@sampath/shared';
 import { Screen } from '../src/ui/Screen';
 import { TabShell } from '../src/ui/TabShell';
@@ -14,8 +13,8 @@ import { useSession } from '../src/auth/session';
 import { useCart } from '../src/stores/cart';
 import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
-import { getDiscoveryService } from '../src/discoveryService';
-import { rememberItems, useCached } from '../src/lib/query';
+import { rememberItems } from '../src/lib/query';
+import { useHomeFeed } from '../src/features/home/useHomeFeed';
 
 // Home (design 7). Works signed out (D-008): no address yet, so the header says "Set your location".
 export default function Home() {
@@ -35,7 +34,7 @@ export default function Home() {
     void getAccountService()?.me().then((me) => { if (live) setInitial(me.name ? me.name.trim().charAt(0).toUpperCase() : null); }).catch(() => undefined);
     return () => { live = false; };
   }, [signedIn]);
-  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
+  const feed = useHomeFeed();
   const sections = feed.data ?? [];
   const offline = feed.offline;
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AddressError, type AddressEdit, type SavedAddress } from '@sampath/api';
 import type { AddressService } from '../../addressService';
+import { bumpAddresses, useAddressVersion } from '../../stores/addressVersion';
 
 type Api = Pick<AddressService, 'mine' | 'setDefault' | 'update' | 'remove'>;
 
@@ -19,7 +20,9 @@ export function useAddresses(api: Api | null) {
     if (!a) { setError('load'); setLoading(false); return; }
     try { setAddresses(await a.mine()); setError((e) => (e === 'load' ? null : e)); } catch { setError('load'); } finally { setLoading(false); }
   }, []);
-  useEffect(() => { void reload(); }, [reload]);
+  // Also after an address was added on the map screens.
+  const version = useAddressVersion((s) => s.version);
+  useEffect(() => { if (!running.current) void reload(); }, [reload, version]);
 
   const act = async (fn: (a: Api) => Promise<unknown>): Promise<boolean> => {
     const a = ref.current;
@@ -27,6 +30,7 @@ export function useAddresses(api: Api | null) {
     running.current = true; setBusy(true); setError(null);
     let ok = true;
     try { await fn(a); } catch (e) { ok = false; setError(e instanceof AddressError && e.code !== 'unknown' ? e.code : 'save'); }
+    if (ok) bumpAddresses();
     await reload();
     running.current = false; setBusy(false);
     return ok;

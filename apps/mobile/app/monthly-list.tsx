@@ -20,9 +20,10 @@ export default function MonthlyListScreen() {
   const m = useMonthlyLists({ uid, api: svc?.api ?? NONE, copy: (a, b) => (svc ? svc.copy(a, b) : Promise.reject(new Error('no lists service'))), newDraft: newId, key: newId });
   const send = async (id: string) => {
     setLocal(null);
-    const mine = await (getAddressService()?.mine() ?? Promise.resolve([])).catch(() => []);
-    if (!uid || mine.length === 0) return setLocal('no_address');
-    await m.sendAgain(id, { addressId: mine[0]!.id, missingRule: 'call', payMode: 'cash' });
+    const mine = await (getAddressService()?.mine() ?? Promise.resolve(null)).catch(() => null);
+    if (!uid || !mine) return setLocal('unknown'); // no answer is not the same as "no address saved"
+    if (mine.length === 0) return setLocal('no_address');
+    await m.sendAgain(id, { addressId: (mine.find((a) => a.is_default) ?? mine[0]!).id, missingRule: 'call', payMode: 'cash' });
   };
   return (
     <MonthlyListView lang={lang} lists={m.lists} busy={m.busy} error={local ?? m.error} sentOrderId={m.sentOrderId} onSend={(id) => void send(id)}

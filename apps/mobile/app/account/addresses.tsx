@@ -16,7 +16,7 @@ export default function AddressesScreen() {
   return (
     <AddressesView lang={lang} villages={SAMPLE_VILLAGES} mainPhone={session?.phone ?? ''} addresses={a.addresses} loading={a.loading} error={a.error} busy={a.busy}
       onMakeDefault={(id) => void a.makeDefault(id)} onDelete={(id) => void a.remove(id)}
-      onSave={(id, v) => void a.update(id, { label: v.label, village: v.village, landmark: v.landmark, altPhone: v.altPhone })}
+      onSave={(id, v) => a.update(id, { label: v.label, village: v.village, landmark: v.landmark, altPhone: v.altPhone })}
       onAdd={() => router.push('/address/pin' as never)} onRetry={() => void a.reload()} />
   );
 }

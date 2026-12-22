@@ -234,7 +234,7 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
         {beforePicking ? (
           <View style={styles.card}>
             <AppText style={styles.small}>{s.editNote}</AppText>
-            <Button label={s.edit} variant="secondary" onPress={onEdit} />
+            <Button label={o.kind === 'list' ? t(lang).editOrder.cancel : s.edit} variant="secondary" onPress={onEdit} />
           </View>
         ) : null}
         {picking && o.shop_phone ? (

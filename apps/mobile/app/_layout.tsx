@@ -32,11 +32,12 @@ export default function RootLayout() {
   }, []);
 
   // One guard decides where the user belongs (M3.5); '/' (browsing) is left alone.
+  // It moves the user only when the answer changes: the session is a new object after every token refresh, and moving
+  // then would take a rider off the payment screen.
+  const to = langReady ? landingRoute({ langChosen: isLangChosen(), session }) : null;
   useEffect(() => {
-    if (!langReady) return;
-    const to = landingRoute({ langChosen: isLangChosen(), session });
-    if (to !== '/') router.replace(to as never);
-  }, [langReady, session]);
+    if (to && to !== '/') router.replace(to as never);
+  }, [to]);
 
   useEffect(() => {
     // Hide the splash once fonts are ready; on a font error still show the app with system fonts.

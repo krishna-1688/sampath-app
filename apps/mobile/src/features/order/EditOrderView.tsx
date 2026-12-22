@@ -14,6 +14,8 @@ export interface EditOrderViewProps {
   state: 'idle' | 'saving' | 'saved' | 'cancelled' | 'error';
   errorCode: OrderErrorCode | null;
   dirty: boolean;
+  /** A photo list has no lines to change; it can only be cancelled. */
+  cancelOnly?: boolean;
   onQty: (variantId: string, qty: number) => void;
   onRemove: (variantId: string) => void;
   onSave: () => void;
@@ -38,7 +40,7 @@ export function EditOrderView(p: EditOrderViewProps) {
       ))}
       {message ? <AppText variant="bodyStrong" color={p.state === 'error' ? colors.kumkum : colors.shopGreen}>{message}</AppText> : null}
       {p.state === 'error' && p.errorCode === 'not_editable' ? <Button label={t(p.lang).orderPage.callShop} variant="secondary" onPress={p.onShopCall} /> : null}
-      <Button label={s.save} onPress={p.onSave} disabled={!p.dirty || p.state === 'saving'} />
+      {p.cancelOnly ? null : <Button label={s.save} onPress={p.onSave} disabled={!p.dirty || p.state === 'saving'} />}
       {asking ? (
         <View style={styles.ask}>
           <AppText variant="bodyStrong">{s.cancelAsk}</AppText>

@@ -32,8 +32,8 @@ export function useRiderRun({ api, cache }: { api: RiderRunApi; cache: RunCache 
 
   const load = useCallback(async (ids: number[]) => {
     if (ids.length === 0) return;
-    const r = await ref.current.api.markLoaded(ids);
-    setLoadFailed(r.failed.length > 0);
+    const failed = await ref.current.api.markLoaded(ids).then((r) => r.failed.length > 0, () => true);
+    setLoadFailed(failed);
     await reload();
   }, [reload]);
 

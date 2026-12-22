@@ -700,6 +700,8 @@
     "footer2": "Counter prices, delivered in two slots a day"
   },
   "product": {
+    "loadError": "Couldn't load this item. Check your internet.",
+    "gone": "This item is not sold any more.",
     "arrives": "Arrives",
     "chooseSize": "Choose a size",
     "includesTax": "Price includes all taxes",
@@ -793,6 +795,7 @@
     "noneBody": "Tell us and the shop will try to bring it in. We message you when it arrives.",
     "ask": "Send request",
     "asked": "Sent to the shop",
+    "askFailed": "Couldn't send it. Check your internet and try again.",
     "alreadyAsked": "You already asked for this",
     "sendList": "Send a photo of your list",
     "loginToAsk": "Log in to ask",
@@ -1147,6 +1150,8 @@
     "offline": "No network. Showing your last saved run.",
     "error": "Couldn't get your run.",
     "retry": "Try again",
+    "refused": "The shop did not accept what you sent for {orders}. Please call the shop.",
+    "refusedOk": "OK, seen",
     "loadFailed": "Some orders couldn't be marked loaded. Try again.",
     "waiting": "{n} actions waiting to send"
   },

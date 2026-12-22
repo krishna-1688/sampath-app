@@ -26,56 +26,73 @@ export type SubmitResult = { state: 'sent'; value?: unknown } | { state: 'queued
 
 export const LATE_AFTER_MS = 24 * 3600_000;
 const STORAGE_KEY = 'sampath.queue';
+const REFUSED_KEY = 'sampath.queue.refused';
 
 /**
  * A server answer that carries a database error code is final (not allowed, wrong status, bad amount): retrying cannot help.
  * No code means the request never got an answer (offline, timeout). An expired login (PGRST3xx) and server overload (53xxx, 57xxx) are retried.
+ * So is a call that went out with no login at all (the token ran out while offline): the server says "permission denied" or "login_required".
  */
 export function isPermanentError(e: unknown): boolean {
   const code = (e as { code?: unknown } | null)?.code;
   if (typeof code !== 'string' || code === '') return false;
+  if (/permission denied|login_required/i.test(String((e as { message?: unknown }).message ?? ''))) return false;
   return !(code.startsWith('PGRST3') || code.startsWith('53') || code.startsWith('57'));
 }
 
 export function createOfflineQueue(opts: { storage: QueueStorage; run: (a: QueuedAction) => Promise<unknown>; now?: () => number }) {
   const now = opts.now ?? Date.now;
   let flushing: Promise<FlushResult> | null = null;
+  /** Screens waiting for the answer to their own action right now. */
+  const waiters = new Set<{ key: string; outcome: SubmitResult | null }>();
 
-  async function load(): Promise<QueuedAction[]> {
+  async function read(name: string): Promise<QueuedAction[]> {
     try {
-      const raw = await opts.storage.getItem(STORAGE_KEY);
+      const raw = await opts.storage.getItem(name);
       const v = raw ? (JSON.parse(raw) as unknown) : [];
       return Array.isArray(v) ? (v as QueuedAction[]) : [];
     } catch {
       return [];
     }
   }
-  const save = (items: QueuedAction[]) => opts.storage.setItem(STORAGE_KEY, JSON.stringify(items));
+  const load = () => read(STORAGE_KEY);
 
-  async function enqueue(a: Omit<QueuedAction, 'queuedAt'>): Promise<void> {
-    const items = await load();
-    if (items.some((x) => x.key === a.key)) return;
-    items.push({ ...a, queuedAt: now() });
-    await save(items);
+  // Every change reads the saved list, changes it and saves it as one step. Two changes at once would otherwise
+  // overwrite each other, and a payment taken while an older one was being sent would be gone.
+  let last: Promise<unknown> = Promise.resolve();
+  function change(name: string, fn: (items: QueuedAction[]) => QueuedAction[]): Promise<void> {
+    const next = last.then(async () => opts.storage.setItem(name, JSON.stringify(fn(await read(name)))));
+    last = next.catch(() => undefined);
+    return next;
   }
+  const addTo = (name: string, a: QueuedAction) => change(name, (items) => (items.some((x) => x.key === a.key) ? items : [...items, a]));
+
+  const enqueue = (a: Omit<QueuedAction, 'queuedAt'>): Promise<void> => addTo(STORAGE_KEY, { ...a, queuedAt: now() });
 
   function flush(): Promise<FlushResult> {
     if (flushing) return flushing;
     flushing = (async () => {
       const result: FlushResult = { sent: [], values: {}, rejected: [], late: [], stopped: false };
-      const items = await load();
-      while (items.length > 0) {
-        const a = items[0]!;
+      for (;;) {
+        const a = (await load())[0]; // read again each time: an action may have been added meanwhile
+        if (!a) break;
+        let outcome: SubmitResult;
         try {
-          result.values[a.key] = await opts.run(a);
+          const value = await opts.run(a);
+          outcome = { state: 'sent', value };
+          result.values[a.key] = value;
           result.sent.push(a.key);
           if (now() - a.queuedAt > LATE_AFTER_MS) result.late.push(a.key);
         } catch (error) {
           if (!isPermanentError(error)) { result.stopped = true; break; }
+          outcome = { state: 'rejected', error };
           result.rejected.push({ action: a, error });
         }
-        items.shift();
-        await save(items); // saved after every action, so an app kill mid-flush never repeats or loses one
+        const waiting = [...waiters].filter((w) => w.key === a.key);
+        // Nobody is looking at this one any more: keep the refusal until the rider has seen it.
+        if (outcome.state === 'rejected' && waiting.length === 0) await addTo(REFUSED_KEY, a);
+        await change(STORAGE_KEY, (items) => items.filter((x) => x.key !== a.key)); // after every action, so an app kill mid-flush never loses one
+        for (const w of waiting) w.outcome = outcome;
       }
       return result;
     })().finally(() => { flushing = null; });
@@ -84,12 +101,17 @@ export function createOfflineQueue(opts: { storage: QueueStorage; run: (a: Queue
 
   /** Queue it, then try to send everything now. Without a network the action simply stays queued. */
   async function submit(a: Omit<QueuedAction, 'queuedAt'>): Promise<SubmitResult> {
-    await enqueue(a);
-    const r = await flush();
-    const refusal = r.rejected.find((x) => x.action.key === a.key);
-    if (refusal) return { state: 'rejected', error: refusal.error };
-    return (await load()).some((x) => x.key === a.key) ? { state: 'queued' } : { state: 'sent', value: r.values[a.key] };
+    const me: { key: string; outcome: SubmitResult | null } = { key: a.key, outcome: null };
+    waiters.add(me);
+    try {
+      await enqueue(a);
+      // The flush we join may have been ending just as we were added: then flush once more.
+      while (!me.outcome) if ((await flush()).stopped) break;
+      return me.outcome ?? { state: 'queued' };
+    } finally {
+      waiters.delete(me);
+    }
   }
 
-  return { enqueue, flush, submit, list: load };
+  return { enqueue, flush, submit, list: load, refused: () => read(REFUSED_KEY), clearRefused: () => change(REFUSED_KEY, () => []) };
 }

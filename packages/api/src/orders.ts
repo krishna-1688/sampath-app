@@ -51,6 +51,8 @@ export interface PlaceOrderInput {
   payMode: 'cash' | 'upi';
   key: string;
   slot?: { day: string; part: 'morning' | 'evening' };
+  /** Typed in the cart; the picker sees it. */
+  note?: string;
 }
 
 export function ordersApi(port: RpcPort) {
@@ -64,6 +66,7 @@ export function ordersApi(port: RpcPort) {
         p_slot_day: i.slot?.day,
         p_slot_part: i.slot?.part,
         p_key: i.key,
+        p_note: i.note,
       }),
     /** My orders (kind 'items') or my lists (kind 'list'), newest first; pass the last row to get the next page. */
     myOrders: (kind: 'items' | 'list', after?: Pick<OrderRow, 'created_at' | 'id'>) =>

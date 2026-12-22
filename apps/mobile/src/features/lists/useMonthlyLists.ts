@@ -24,7 +24,7 @@ export function useMonthlyLists(deps: MonthlyDeps) {
   const [error, setError] = useState<string | null>(null);
   const [sentOrderId, setSentOrderId] = useState<number | null>(null);
   const lock = useRef(false);
-  const attempts = useRef(new Map<string, { draft: string; key: string }>());
+  const attempts = useRef(new Map<string, { draft: string; key: string; copied: Set<string> }>());
   const d = useRef(deps);
   d.current = deps;
 
@@ -41,13 +41,14 @@ export function useMonthlyLists(deps: MonthlyDeps) {
     setBusy(id);
     setError(null);
     try {
-      if (!attempts.current.has(id)) attempts.current.set(id, { draft: d.current.newDraft(), key: d.current.key() });
-      const { draft, key } = attempts.current.get(id)!;
+      if (!attempts.current.has(id)) attempts.current.set(id, { draft: d.current.newDraft(), key: d.current.key(), copied: new Set() });
+      const { draft, key, copied } = attempts.current.get(id)!;
       const paths: string[] = [];
       try {
         for (let n = 0; n < s.paths.length; n++) {
           const to = `${d.current.uid}/${draft}/${n + 1}.jpg`;
-          await d.current.copy(s.paths[n]!, to);
+          // storage refuses to copy onto an existing file, so a retry skips what already went over
+          if (!copied.has(to)) { await d.current.copy(s.paths[n]!, to); copied.add(to); }
           paths.push(to);
         }
       } catch {

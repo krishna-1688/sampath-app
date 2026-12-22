@@ -17,8 +17,13 @@ export function useOrders({ api, kind, subscribe }: UseOrdersArgs) {
   const apiRef = useRef(api);
   apiRef.current = api;
   const shown = useRef(0);
+  /** Goes up with every reload: an answer that belongs to an older one is dropped. */
+  const gen = useRef(0);
+  const paging = useRef(false);
 
   const reload = useCallback(async () => {
+    const mine = ++gen.current;
+    paging.current = false;
     setLoading(true);
     try {
       const first = await apiRef.current.myOrders(kind);
@@ -30,32 +35,40 @@ export function useOrders({ api, kind, subscribe }: UseOrdersArgs) {
         if (more.length === 0) break;
         all = all.concat(more);
       }
+      if (mine !== gen.current) return;
       shown.current = all.length;
       setRows(all);
       setHasMore(all.length > 0 && all.length % ORDERS_PAGE === 0);
       setError(false);
     } catch {
-      setError(true);
+      if (mine === gen.current) setError(true);
     } finally {
-      setLoading(false);
+      if (mine === gen.current) setLoading(false);
     }
   }, [kind]);
 
   const loadMore = useCallback(async () => {
     const last = rows[rows.length - 1];
-    if (!last) return;
+    if (!last || paging.current) return;
+    paging.current = true;
+    const mine = gen.current;
     try {
       const more = await apiRef.current.myOrders(kind, { created_at: last.created_at, id: last.id });
+      if (mine !== gen.current) return;
       setRows((r) => r.concat(more));
       shown.current += more.length;
       setHasMore(more.length === ORDERS_PAGE);
     } catch {
-      setError(true);
+      if (mine === gen.current) setError(true);
+    } finally {
+      if (mine === gen.current) paging.current = false;
     }
   }, [kind, rows]);
 
   useEffect(() => {
     shown.current = 0;
+    setRows([]);
+    setHasMore(false);
     void reload();
   }, [reload]);
   useEffect(() => (subscribe ? subscribe(() => void reload()) : undefined), [subscribe, reload]);

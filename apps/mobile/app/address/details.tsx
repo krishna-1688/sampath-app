@@ -5,6 +5,7 @@ import { DetailsView } from '../../src/features/address/DetailsView';
 import { usePinDraft } from '../../src/features/address/pinDraft';
 import { getAddressService } from '../../src/addressService';
 import { useSession } from '../../src/auth/session';
+import { bumpAddresses } from '../../src/stores/addressVersion';
 import { useLang } from '../../src/i18n';
 
 // Real village list comes from Krishna (OQ-32); these are the design's samples.
@@ -25,7 +26,9 @@ export default function DetailsScreen() {
       const r = await api.save({ label: v.label, village: v.village, landmark: v.landmark, lat: draft.lat, lng: draft.lng, altPhone: v.altPhone });
       if (r.status === 'not_serviceable') return router.replace(`/address/outside?km=${r.km}` as never);
       draft.clear();
-      router.back();
+      bumpAddresses();
+      if (router.canDismiss?.()) router.dismiss(2); // this screen and the map under it
+      else router.back();
     } catch {
       setError(t(lang).addrDetails.errSave);
     } finally {

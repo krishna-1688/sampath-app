@@ -4,11 +4,9 @@ import { SearchView } from '../src/features/search/SearchView';
 import { useSuggest } from '../src/features/search/useSuggest';
 import { addRecent, clearRecents, loadRecents } from '../src/features/search/recents';
 import { useLang } from '../src/i18n';
-import type { HomeSection } from '@sampath/api';
 import { colors } from '@sampath/shared';
 import { Screen } from '../src/ui/Screen';
-import { getDiscoveryService } from '../src/discoveryService';
-import { useCached } from '../src/lib/query';
+import { useHomeFeed } from '../src/features/home/useHomeFeed';
 import { useSession } from '../src/auth/session';
 import { SizeSheetHost } from '../src/features/product/SizeSheetHost';
 import { makeCartHandlers } from '../src/stores/cartActions';
@@ -21,7 +19,7 @@ export default function SearchScreen() {
   const { data, error } = useSuggest(query);
   const session = useSession();
   // "From your last order" reuses the home feed's buy-again items (same cache as Home); nothing when signed out.
-  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
+  const feed = useHomeFeed();
   const again = (feed.data ?? []).find((x) => x.kind === 'buy_again');
   const lastOrder = session && !session.expired && again?.kind === 'buy_again' ? again.items : [];
   const h = makeCartHandlers((variantId) => {

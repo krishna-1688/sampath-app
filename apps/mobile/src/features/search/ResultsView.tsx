@@ -9,7 +9,7 @@ import { Icon } from '../../ui/Icon';
 import { ItemCard } from '../../ui/ItemCard';
 import { itemLabels } from '../../ui/itemLabels';
 
-export type AskState = 'idle' | 'sent' | 'duplicate';
+export type AskState = 'idle' | 'sent' | 'duplicate' | 'failed';
 
 export interface ResultsViewProps {
   result: SearchResult;
@@ -90,6 +90,7 @@ export function ResultsView(p: ResultsViewProps) {
               : p.signedIn ? (
                 <>
                   <TextInput accessibilityLabel={s.askTitle} value={request} onChangeText={setRequest} style={styles.askInput} />
+                  {p.askState === 'failed' ? <AppText variant="small" color={colors.kumkum} accessibilityRole="alert">{s.askFailed}</AppText> : null}
                   <Button label={s.ask} onPress={() => p.onAsk(request.trim() || p.query)} />
                 </>
               ) : <Button label={s.loginToAsk} onPress={p.onLogin} />}

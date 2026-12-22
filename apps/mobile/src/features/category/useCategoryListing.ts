@@ -32,8 +32,7 @@ export function useCategoryListing(categoryId: number, sort: SortKey) {
     } catch {
       if (mine === gen.current) setError(true);
     } finally {
-      if (mine === gen.current) setLoading(false);
-      busy.current = false;
+      if (mine === gen.current) { setLoading(false); busy.current = false; } // an old answer must not unlock the new list
     }
   }, [categoryId, sort]);
 

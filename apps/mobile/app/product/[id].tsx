@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Share } from 'react-native';
-import type { HomeSection, Item } from '@sampath/api';
-import { pickName } from '@sampath/shared';
+import type { Item } from '@sampath/api';
+import { pickName, t } from '@sampath/shared';
 import { ProductView } from '../../src/features/product/ProductView';
 import { slotText } from '../../src/features/home/SlotHeader';
+import { SizeSheetHost } from '../../src/features/product/SizeSheetHost';
+import { EmptyState } from '../../src/ui/EmptyState';
+import { Screen } from '../../src/ui/Screen';
 import { useLang } from '../../src/i18n';
 import { useCart } from '../../src/stores/cart';
 import { makeCartHandlers } from '../../src/stores/cartActions';
 import { getDiscoveryService } from '../../src/discoveryService';
 import { rememberItems, useCached } from '../../src/lib/query';
+import { useHomeFeed } from '../../src/features/home/useHomeFeed';
 import { telemetry } from '../../src/lib/telemetry';
 
 // Product page (design 12).
@@ -18,7 +22,7 @@ export default function ProductScreen() {
   const lang = useLang();
   const prod = useCached<Item | null>({ key: `product:${id}`, fetcher: () => { const d = getDiscoveryService(); return d && id ? d.product(id) : Promise.reject(new Error('no service')); } });
   const sim = useCached<Item[]>({ key: `similar:${id}`, fetcher: () => { const d = getDiscoveryService(); return d && id ? d.similar(id) : Promise.reject(new Error('no service')); } });
-  const feed = useCached<HomeSection[]>({ key: 'home', fetcher: () => { const d = getDiscoveryService(); return d ? d.homeFeed() : Promise.reject(new Error('no service')); } });
+  const feed = useHomeFeed();
   const item = prod.data;
   const similar = sim.data ?? [];
   const [selected, setSelected] = useState<string>('');
@@ -36,8 +40,11 @@ export default function ProductScreen() {
   }, [item]);
 
   const cart = useCart((c) => c.cart);
-  if (!item) return null;
-  const noop = () => {};
+  if (!item) {
+    const s = t(lang);
+    // Not loading any more: the network failed, or the product is no longer sold.
+    return prod.loading ? null : <Screen><EmptyState title={prod.offline ? s.product.loadError : s.product.gone} actionLabel={s.cartPage.retry} onAction={() => void prod.reload()} /></Screen>;
+  }
   const handlers = makeCartHandlers((variantId) => {
     for (const it of [item, ...similar]) {
       const v = it.variants.find((x) => x.id === variantId);
@@ -49,6 +56,8 @@ export default function ProductScreen() {
   const cat = grid?.kind === 'category_grid' ? grid.items.find((c) => c.id === item.category_id) : undefined;
   const qtyOf = (v: string) => cart.find((l) => l.variantId === v)?.qty ?? 0;
   return (
+    <SizeSheetHost items={[item, ...similar]} lang={lang} onAdd={handlers.onAdd} onChange={handlers.onChange} onRemove={handlers.onRemove}>
+    {(sizes) => (
     <ProductView
       item={item}
       lang={lang}
@@ -64,12 +73,14 @@ export default function ProductScreen() {
       onOpenCart={() => router.push('/cart' as never)}
       onBack={() => router.back()}
       onOpenProduct={(pid) => router.push(`/product/${pid}` as never)}
-      onOpenSizes={noop}
-      onNotify={noop}
+      onOpenSizes={sizes.onOpenSizes}
+      onNotify={sizes.onNotify}
       onSearch={() => router.push('/search' as never)}
       onShare={() => void Share.share({ message: `${pickName(item, lang)} · Sampath Super Market` }).catch(() => undefined)}
       onOpenCategory={(cid) => router.push(`/category/${cid}` as never)}
       categoryName={cat ? pickName(cat, lang) : null}
     />
+    )}
+    </SizeSheetHost>
   );
 }

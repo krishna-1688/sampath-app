@@ -8,9 +8,11 @@ import { getListsService } from '../src/listsService';
 import { useListPhotoStore } from '../src/stores/listPhotos';
 import { useMonthlyLists } from '../src/features/lists/useMonthlyLists';
 import { useLang } from '../src/i18n';
-import { nextSlot } from '@sampath/shared';
+import { istDate, nextSlot } from '@sampath/shared';
 import { slotLabelText } from '../src/features/checkout/SlotSheet';
 import { useSession } from '../src/auth/session';
+import { loginTarget } from '../src/auth/guard';
+import { useAddressVersion } from '../src/stores/addressVersion';
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 const NONE = { submit: () => Promise.reject(new Error('no lists service')) };
@@ -28,22 +30,24 @@ export default function ListSendScreen() {
   const [saveResult, setSaveResult] = useState<'saved' | 'failed' | null>(null);
   const svc = getListsService();
   const session = useSession();
+  const signedIn = !!session && !session.expired;
+  const addressVersion = useAddressVersion((s) => s.version);
   const [address, setAddress] = useState<{ label: string; line: string } | null>(null);
   useEffect(() => {
-    if (!session || session.expired) return;
+    if (!signedIn) return;
     let live = true;
     void getAddressService()?.mine().then((list) => {
       const a = list.find((x) => x.is_default) ?? list[0];
       if (live) setAddress(a ? { label: a.label, line: [a.landmark, a.village].filter(Boolean).join(', ') } : null);
     }).catch(() => undefined);
     return () => { live = false; };
-  }, [session]);
+  }, [signedIn, addressVersion]);
   // Lists have their own 11 AM cut-off (slots.ts); the shop may still move it when pricing.
   const now = new Date();
   const listSlot = nextSlot(now, 'list');
-  const istToday = new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+  const istToday = istDate(now);
   const slotText = slotLabelText({ day: listSlot.date, part: listSlot.start === '16:00' ? 'evening' : 'morning' }, istToday, lang);
-  useEffect(() => { void svc?.uid().then(setUid).catch(() => setUid(null)); }, [svc]);
+  useEffect(() => { void svc?.uid().then(setUid).catch(() => setUid(null)); }, [svc, signedIn]);
   const flow = useSendList({
     uid: uid ?? '', newDraft: newId, key: newId, compress: compressPhoto,
     upload: (p, u) => (svc ? svc.upload(p, u) : Promise.reject(new Error('no lists service'))),
@@ -59,10 +63,12 @@ export default function ListSendScreen() {
   }, [sent]);
   const send = useCallback(async () => {
     setLocal(null);
-    const mine = await (getAddressService()?.mine() ?? Promise.resolve([])).catch(() => []);
-    if (!uid || mine.length === 0) return setLocal('no_address');
+    if (!signedIn) return router.push(loginTarget('/list-send') as never); // the photos stay in the store
+    const mine = await (getAddressService()?.mine() ?? Promise.resolve(null)).catch(() => null);
+    if (!uid || !mine) return setLocal('unknown'); // no answer is not the same as "no address saved"
+    if (mine.length === 0) return setLocal('no_address');
     await flow.send({ photos, addressId: (mine.find((a) => a.is_default) ?? mine[0]!).id, note: note.trim() === '' ? null : note.trim(), missingRule: missing, payMode: pay });
-  }, [uid, flow, photos, note, missing, pay]);
+  }, [signedIn, uid, flow, photos, note, missing, pay]);
   return (
     <ListSendView lang={lang} count={photos.length} note={note} missing={missing} pay={pay} busy={flow.busy} error={local ?? flow.error} sentOrderId={sent}
       photos={photos} onAddPage={() => (router.canGoBack?.() ? router.back() : router.replace('/list-photo' as never))} address={address} onChangeAddress={() => router.push('/account/addresses' as never)} slot={slotText}

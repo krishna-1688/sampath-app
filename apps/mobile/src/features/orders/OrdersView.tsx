@@ -62,7 +62,7 @@ export function OrdersView(p: OrdersViewProps) {
     const total = item.total != null ? rupees(item.total) : null;
     const title = `${s.order.replace('{n}', String(item.id))}${item.kind === 'list' && done ? ` · ${s.fromList}` : ''}`;
     let sub: string;
-    if (item.status === 'delivered') sub = [s.deliveredOn.replace('{date}', dateText(item.slot_day ?? item.created_at.slice(0, 10))), items, total].filter(Boolean).join(' · ');
+    if (item.status === 'delivered') sub = [s.deliveredOn.replace('{date}', dateText(item.slot_day ?? istDay(new Date(item.created_at)))), items, total].filter(Boolean).join(' · ');
     else if (item.status === 'cancelled' || item.status === 'returned') sub = s.cancelledOn.replace('{date}', dateText(istDay(new Date(item.created_at))));
     else if (item.status === 'list_received' || item.status === 'priced') sub = s.pricing;
     else sub = [items, total, dayText(item.slot_day)].filter(Boolean).join(' · ');

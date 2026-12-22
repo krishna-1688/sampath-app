@@ -14,7 +14,7 @@ export function useShopPhone(): string | null {
     if (cached !== undefined) return;
     const svc = getAccountService();
     if (!svc) return;
-    pending ??= svc.shop().then((r) => (cached = r.phone ?? null)).catch(() => null);
+    pending ??= svc.shop().then((r) => (cached = r.phone ?? null)).catch(() => { pending = null; return null; }); // the next screen tries again
     let live = true;
     void pending.then((p) => { if (live) setPhone(p); });
     return () => { live = false; };

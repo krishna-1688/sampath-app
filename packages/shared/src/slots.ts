@@ -2,6 +2,9 @@
 //  - Order before 1 PM  -> today 4-7 PM
 //  - Order at/after 1 PM -> tomorrow 10 AM-1 PM
 //  - Photo-list orders need the shop to pick from a list, so their same-day cutoff is 11 AM.
+/** The calendar date in India, "2027-01-04". Not the next slot's date: after the last cut-off that is already tomorrow. */
+export const istDate = (d: Date): string => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
+
 export type OrderKind = 'cart' | 'list';
 export interface SlotPreview {
   date: string;          // YYYY-MM-DD in IST

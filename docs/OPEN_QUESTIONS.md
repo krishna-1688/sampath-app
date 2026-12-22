@@ -169,3 +169,10 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **S-1, critical:** the five test OTP numbers (incl. owner) and their fixed code are in the public repo and live on `sampath-pilot`. **Default chosen:** nothing changed on the hosted project (changing it would lock out today's testing and needs Krishna's go-ahead). Krishna: before 3 Jan remove them in the dashboard (or use a separate staging project), make the repo private, and give staff their real numbers.
 - **S-2:** keep the phone's login session in `expo-secure-store` (new library) instead of AsyncStorage? Default: AsyncStorage with Android backup off (D-028).
 - **S-5:** the live attack run (22 Dec) found email sign-up switched on in the hosted project although the app uses phone OTP only. Default: left as is (a dashboard setting). Krishna: turn the Email provider off.
+
+## OQ-58 · Points from the code audit that need Krishna's choice (22 Dec 2026)
+- **Status shortcuts:** billing/owner can press packed → billed without a bill number, and rider/owner can go out → delivered without a payment, by calling `set_order_status` directly (existing tests expect these moves). **Default:** left as is; the screens use `record_bill` and `record_payment`. Option: allow those two moves only from those functions.
+- **Failed deliveries on the board (with OQ-36):** a returned order put back to `placed` keeps its old slot day, and the board has no "returned" column. **Default:** left as is.
+- **Cancelling after picking** does not put the picked stock back. **Default:** left as is (the shop corrects stock by hand). Option: put it back automatically.
+- **First-order badge:** `board_day` and `lists_to_bill` decide "first order" in different ways. **Default:** left as is.
+- **Public counts:** `product_stats` and `product_pairs` (how often things sell) can be read with the public key; no customer data is in them. **Default:** left public, as the audit test lists them.

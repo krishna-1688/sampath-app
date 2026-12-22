@@ -18,7 +18,8 @@ export interface AddressesViewProps {
   busy: boolean;
   onMakeDefault: (id: string) => void;
   onDelete: (id: string) => void;
-  onSave: (id: string, v: AddressValue) => void;
+  /** Resolves to false when it was not saved: the form then stays open with what was typed. */
+  onSave: (id: string, v: AddressValue) => void | Promise<boolean>;
   onAdd: () => void;
   onRetry: () => void;
 }
@@ -37,7 +38,12 @@ export function AddressesView(p: AddressesViewProps) {
       <View style={styles.fill}>
         <DetailsView lang={p.lang} villages={p.villages} mainPhone={p.mainPhone} saving={p.busy} error={errText}
           initial={{ label: editing.label, village: editing.village, landmark: editing.landmark, altPhone: editing.alt_phone ?? '' }}
-          onSave={(v) => { p.onSave(editing.id, v); setEditing(null); }} />
+          onBack={() => setEditing(null)}
+          onSave={(v) => {
+            const r = p.onSave(editing.id, v);
+            if (r) void r.then((ok) => { if (ok) setEditing(null); });
+            else setEditing(null);
+          }} />
         <AppText variant="small" color={colors.textMuted} style={styles.hint}>{s.moveHint}</AppText>
       </View>
     );

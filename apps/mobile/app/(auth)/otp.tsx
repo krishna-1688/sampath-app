@@ -8,7 +8,9 @@ import { Screen } from '../../src/ui/Screen';
 import { Button } from '../../src/ui/Button';
 import { useStrings } from '../../src/i18n';
 import { getAuthService } from '../../src/authService';
-import { loginTarget } from '../../src/auth/guard';
+import { getAccountService } from '../../src/accountService';
+import { landingRoute, loginTarget } from '../../src/auth/guard';
+import { getSession } from '../../src/auth/session';
 
 const DIGITS = 6;
 
@@ -44,8 +46,10 @@ export default function OtpScreen() {
     setError(null);
     try {
       await getAuthService().verifyCode(phone, code);
-      // TODO(M3.5): save cleanName on the profile (first time only; skip when the profile has one) and route by role / to the location step.
-      router.replace(loginTarget(returnTo ?? '/').params.returnTo as never);
+      // Kept only when the profile has no name yet. The login itself worked, so a failure here does not stop anyone.
+      await getAccountService()?.saveName(cleanName).catch(() => undefined);
+      const home = landingRoute({ langChosen: true, session: getSession() }); // a rider goes to the run, not to the shop
+      router.replace((home === '/' ? loginTarget(returnTo ?? '/').params.returnTo : home) as never);
     } catch (e) {
       setError((e as { code?: string }).code === 'server' || (e as { code?: string }).code === 'invalid_code' ? 'wrong' : 'failed');
     } finally {

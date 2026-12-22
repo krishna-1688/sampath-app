@@ -1,6 +1,6 @@
 import { Linking } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import { nextSlot, t } from '@sampath/shared';
+import { istDate, t } from '@sampath/shared';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
 import { useOrderDetail } from '../../src/features/order/useOrderDetail';
 import { getOrdersRealtime, getOrdersService } from '../../src/ordersService';
@@ -20,7 +20,7 @@ export default function OrderScreen() {
   const ans = useAnswerMissing({ api: getOrdersService() ?? NONE, orderId: Number(id), reload, labels: { alreadyDecided: copy.alreadyDecided, error: copy.answerError } });
   const approve = useApproveList({ api: getListsService()?.api ?? { approve: () => Promise.reject(new Error('no lists service')) }, orderId: Number(id), reload, labels: { error: copy.listApproveError, approved: copy.listApproved } });
   return (
-    <OrderStatusView onApprove={() => void approve.approve()} approving={approve.approving} approveNote={approve.note} onAnswer={(v, c) => void ans.answer(v, c)} answering={ans.answering} answerNote={ans.note} lang={lang} detail={detail} error={error} today={nextSlot(new Date()).date}
+    <OrderStatusView onApprove={() => void approve.approve()} approving={approve.approving} approveNote={approve.note} onAnswer={(v, c) => void ans.answer(v, c)} answering={ans.answering} answerNote={ans.note} lang={lang} detail={detail} error={error} today={istDate(new Date())}
       onRetry={() => void reload()} onCall={(p) => void Linking.openURL(`tel:${p}`)} onEdit={() => router.push(`/order/${id}/edit` as never)}
       onBill={() => router.push(`/order/${id}/bill` as never)} onBack={() => (router.canGoBack?.() ? router.back() : router.replace('/orders' as never))} />
   );

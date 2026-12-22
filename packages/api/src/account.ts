@@ -13,6 +13,8 @@ export interface MyAccount {
 
 export const accountApi = (port: RpcPort) => ({
   me: () => port.rpc<MyAccount>('my_account', {}),
+  /** The name typed at login: kept only when the profile has none yet. Returns the name on the profile. */
+  saveName: (name: string) => port.rpc<string | null>('save_my_name', { p_name: name }),
   /** Public: the shop number for "Call the shop" (null until the owner sets it). */
   shop: () => port.rpc<{ phone: string | null }>('shop_contact', {}),
 });

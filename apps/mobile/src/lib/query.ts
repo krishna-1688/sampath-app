@@ -41,37 +41,44 @@ export function appCache(): Cache {
 
 /** Saved copy first, then fresh data. If the network fails the saved copy stays and `offline` is true. */
 export function useCached<T>({ key, fetcher, cache }: { key: string; fetcher: () => Promise<T>; cache?: Cache }) {
-  const [data, setData] = useState<T | null>(null);
+  // The answer is kept with its key: after a key change (another product, another customer) the old one is not shown.
+  const [held, setHeld] = useState<{ key: string; value: T } | null>(null);
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(true);
   const fetchRef = useRef(fetcher);
   fetchRef.current = fetcher;
   const cacheRef = useRef(cache);
   cacheRef.current = cache;
-  const alive = useRef(true);
+  const current = useRef<string | null>(null);
 
   const reload = useCallback(async () => {
     const c = cacheRef.current ?? appCache();
     try {
       const fresh = await fetchRef.current();
-      if (!alive.current) return;
-      setData(fresh);
+      if (current.current !== key) return;
+      setHeld({ key, value: fresh });
       setOffline(false);
       await c.set(key, fresh);
     } catch {
-      if (alive.current) setOffline(true);
+      if (current.current === key) setOffline(true);
     } finally {
-      if (alive.current) setLoading(false);
+      if (current.current === key) setLoading(false);
     }
   }, [key]);
 
   useEffect(() => {
-    alive.current = true;
+    current.current = key;
+    setLoading(true);
     const c = cacheRef.current ?? appCache();
-    void c.get<T>(key).then((hit) => { if (alive.current && hit) { setData((d) => d ?? hit.value); } }).then(() => reload());
-    return () => { alive.current = false; };
+    void c.get<T>(key).then((hit) => {
+      if (current.current !== key) return;
+      if (hit) setHeld((d) => (d?.key === key ? d : { key, value: hit.value }));
+      return reload();
+    });
+    return () => { current.current = null; };
   }, [key, reload]);
 
+  const data = held?.key === key ? held.value : null;
   return { data, offline, loading, reload };
 }
 

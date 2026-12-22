@@ -15,6 +15,9 @@ export interface RunViewProps {
   loadFailed: boolean;
   /** Rider actions saved on the phone and not yet sent. */
   waiting?: number;
+  /** Orders whose saved payment or failed delivery the server refused after the rider had left the screen. */
+  refusedOrders?: number[];
+  onDismissRefused?: () => void;
   onLoadAll: () => void;
   onLoadOne: (orderId: number) => void;
   onOpenStop: (orderId: number) => void;
@@ -56,6 +59,12 @@ export function RunView(p: RunViewProps) {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
+        {p.refusedOrders?.length ? (
+          <View style={styles.center}>
+            <AppText variant="bodyStrong" color={colors.kumkum} accessibilityRole="alert">{s.refused.replace('{orders}', p.refusedOrders.map((n) => `#${n}`).join(', '))}</AppText>
+            <Button label={s.refusedOk} variant="secondary" onPress={() => p.onDismissRefused?.()} />
+          </View>
+        ) : null}
         {p.waiting ? <AppText variant="bodyStrong" color={colors.kumkum} style={styles.note}>{s.waiting.replace('{n}', String(p.waiting))}</AppText> : null}
         {p.stale ? <AppText variant="bodyStrong" color={tags.swapped.fg} style={styles.note}>{s.offline}</AppText> : null}
         {p.error ? (

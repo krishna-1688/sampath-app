@@ -18,6 +18,7 @@ export default function RunScreen() {
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <RunView lang={lang} run={r.run} dateLabel={dateLabel} stale={r.stale} loading={r.loading} error={r.error} loadFailed={r.loadFailed} waiting={q.waiting}
+        refusedOrders={[...new Set(q.refused.map((a) => Number((a.args as { orderId: number }).orderId)))]} onDismissRefused={() => void q.dismissRefused()}
         onLoadAll={() => void r.loadAll()} onLoadOne={(id) => void r.loadOne(id)} onRetry={() => void r.reload()}
         onOpenStop={(id) => router.push(`/(rider)/stop/${id}` as never)} onEnd={() => router.push('/(rider)/summary' as never)} />
     </SafeAreaView>

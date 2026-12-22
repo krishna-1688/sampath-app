@@ -26,11 +26,16 @@ export default function SearchResults() {
 
   useEffect(() => {
     if (!q) return;
+    let live = true; // a slow answer for the old words must not replace the new one
+    setAsk('idle');
+    const show = (r: SearchResult) => { if (live) setResult(r); };
+    const stop = () => { live = false; };
     const d = getDiscoveryService();
     // No network: match the items this phone has already seen (names in Tamil or English).
-    const offline = () => knownItems().then((items) => setResult({ query: q, items: searchCached(items, q), count: 0 })).catch(() => {});
-    if (!d) { void offline(); return; }
-    d.search(q).then(setResult).catch(offline);
+    const offline = () => knownItems().then((items) => show({ query: q, items: searchCached(items, q), count: 0 })).catch(() => {});
+    if (!d) { void offline(); return stop; }
+    d.search(q).then(show).catch(offline);
+    return stop;
   }, [q]);
 
   if (!result) return null;
@@ -44,8 +49,10 @@ export default function SearchResults() {
   const onAsk = (text: string) => {
     const key = text.trim().toLowerCase();
     if (asked.has(key)) return setAsk('duplicate');
+    const d = getDiscoveryService();
+    if (!d) return setAsk('failed');
     asked.add(key);
-    void getDiscoveryService()?.requestProduct(text).then(() => setAsk('sent')).catch(() => asked.delete(key));
+    void d.requestProduct(text).then(() => setAsk('sent')).catch(() => { asked.delete(key); setAsk('failed'); });
   };
   return (
     <Screen background={colors.white}>

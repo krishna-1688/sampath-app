@@ -11,6 +11,8 @@ export interface PlaceOrderDeps {
   missingRule: PlaceOrderInput['missingRule'];
   payMode: PlaceOrderInput['payMode'];
   slot?: PlaceOrderInput['slot'];
+  /** Typed in the cart; the picker sees it. */
+  note?: string;
 }
 
 /**
@@ -34,7 +36,7 @@ export function usePlaceOrder(d: PlaceOrderDeps) {
     key.current ??= newIdempotencyKey();
     try {
       const cart = useCart.getState().cart;
-      const placed = await d.api.placeOrder({ addressId, cart, missingRule: d.missingRule, payMode: d.payMode, slot: d.slot, key: key.current });
+      const placed = await d.api.placeOrder({ addressId, cart, missingRule: d.missingRule, payMode: d.payMode, slot: d.slot, note: d.note?.trim() || undefined, key: key.current });
       useCart.getState().clear(); // the order exists now
       telemetry.track('place_order', { order_id: placed.order_id, items: cart.length, slot_part: placed.slot_part, pay_mode: d.payMode, kind: 'cart', moved: !!placed.moved_from });
       key.current = null;
@@ -48,7 +50,7 @@ export function usePlaceOrder(d: PlaceOrderDeps) {
     } finally {
       busy.current = false;
     }
-  }, [d.api, d.addressId, d.missingRule, d.payMode, d.slot]);
+  }, [d.api, d.addressId, d.missingRule, d.payMode, d.slot, d.note]);
 
   const acceptMove = useCallback(() => setState('done'), []);
   const dismiss = useCallback(() => setState('idle'), []);
