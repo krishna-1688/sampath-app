@@ -217,3 +217,11 @@ Tests changed: `Gated.test.tsx` counts menu items instead of all buttons (there 
 Opened with live data: Today board, order, Picking, Products, Stock, Lists, Suppliers, Banners, Asked for, Today's prices, Riders and cash, New phone order (search only, nothing placed).
 Data to correct: the live "Pongal kit" has 0 items.
 Open: rider app on live data (the test phone needs a rider sign-in, which Krishna types), OQ-60 (Slots page).
+
+## 2026-12-22 (night, 4) · m1-design-system · Rider: real map and turn-by-turn (D-036, OQ-61)
+Krishna asked for the rider app to be tested, mainly navigation "like Rapido".
+Found: the stop page (R2) drew a picture instead of a map; Navigate opened a car route the rider still had to start; a customer without a name had an empty title.
+Built, tests seen failing first: `StopMap` (house pin, blue dot, distance, "show both"), `useMyPosition` (only while a stop is open, stays on the phone), `openNavigation` (Google Maps app in two-wheeler mode, else the web link), `ui/NativeMap` (shared with the pin page). Extra files compared with M12.3.
+Found on the test phone and fixed: an old position far away left the map zoomed out for good, so old readings are ignored and the map zooms in as the rider gets closer; the distance line covered the Google logo.
+Checked on the emulator with the sample stop (`/dev/screens?s=rstop`) and a simulated GPS: shop to house, moving the map by hand, the button. Navigate opened Google Maps Navigation as far as its first-time terms, which Krishna has to accept.
+Not checked yet: guiding itself (voice, two-wheeler route), and the rider app with the live order #197. It needs the rider sign-in on the emulator; #197 is for 23 Dec, so the rider's list shows it from then.

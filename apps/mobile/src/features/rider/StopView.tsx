@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
-import { kmText, FAIL_REASONS, callUrl, colors, navigateUrl, payLabel, radii, rupees, shadows, smsUrl, t, tags, type FailReason, type Lang, type RiderStop, type StopItem } from '@sampath/shared';
+import { kmText, FAIL_REASONS, callUrl, colors, payLabel, radii, rupees, shadows, smsUrl, t, tags, type FailReason, type Lang, type RiderStop, type Spot, type StopItem } from '@sampath/shared';
 import { BottomBar } from '../../ui/BottomBar';
 import { EmptyState } from '../../ui/EmptyState';
 import { Header } from '../../ui/Header';
@@ -18,6 +19,9 @@ export interface StopViewProps {
   loadError: boolean;
   onBack: () => void;
   onOpenUrl: (url: string) => void;
+  onNavigate: (to: Spot) => void;
+  /** The map with the rider and the house; shown only when the address has a pin. */
+  map?: ReactNode;
   onReason: (r: FailReason) => void;
   onConfirmFail: () => void;
   onHandedOver: () => void;
@@ -48,16 +52,16 @@ export function StopView(p: StopViewProps) {
   }
 
   const o = p.stop.order;
-  const nav = navigateUrl(o.lat, o.lng);
+  const pin = o.lat != null && o.lng != null ? { lat: o.lat, lng: o.lng } : null;
   const call = callUrl(o.phone);
   const sms = smsUrl(o.phone, s.smsBody);
   const upi = payLabel(o.pay_mode) === 'upi';
   const reasonName = (r: FailReason) => (s.reason as Record<string, string>)[r] ?? r;
   const itemName = (i: StopItem) => (p.lang === 'ta' ? i.name_ta : i.name_en);
 
-  const Tile = ({ label, url, primary, icon }: { label: string; url: string | null; primary?: boolean; icon: IconName }) => (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !url }} disabled={!url} onPress={() => url && p.onOpenUrl(url)}
-      style={[styles.tile, primary ? styles.tilePrimary : styles.tileSecondary, !url && styles.tileOff]}>
+  const Tile = ({ label, go, primary, icon }: { label: string; go: (() => void) | null; primary?: boolean; icon: IconName }) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !go }} disabled={!go} onPress={() => go?.()}
+      style={[styles.tile, primary ? styles.tilePrimary : styles.tileSecondary, !go && styles.tileOff]}>
       <Icon name={icon} size={20} color={primary ? colors.white : colors.shopGreen} />
       <AppText style={[styles.tileText, { color: primary ? colors.white : colors.shopGreen }]} numberOfLines={1} adjustsFontSizeToFit>{label}</AppText>
     </Pressable>
@@ -68,17 +72,11 @@ export function StopView(p: StopViewProps) {
       <StatusBar barStyle="light-content" />
       <Header safeTop tone="dark" title={s.orderNo.replace('{n}', String(o.id))} onBack={p.onBack} backLabel={s.back} right={o.km != null ? <View style={styles.kmPill}><AppText style={styles.kmText}>{`${kmText(o.km)} km`}</AppText></View> : null} />
       <ScrollView contentContainerStyle={styles.body}>
-        {nav ? (
-          <View style={styles.map} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <View style={[styles.road, styles.roadH]} />
-            <View style={[styles.road, styles.roadV]} />
-            <View style={styles.mapPin}><Icon name="pin" size={34} color={colors.kumkum} strokeWidth={2.6} /></View>
-          </View>
-        ) : null}
+        {pin ? p.map : null}
         <View style={styles.card}>
           <View style={styles.rowBetween}>
             <View style={styles.flex}>
-              <AppText variant="title" accessibilityRole="header">{o.name ?? ''}</AppText>
+              <AppText variant="title" accessibilityRole="header">{o.name || o.phone || ''}</AppText>
               <AppText variant="body" color={colors.textMuted}>{o.village ?? ''}</AppText>
             </View>
             <View style={styles.amt}>
@@ -89,14 +87,14 @@ export function StopView(p: StopViewProps) {
           <View style={styles.landmark}>
             <AppText variant="body"><AppText variant="bodyStrong">{s.landmark} </AppText>{o.landmark ?? s.noLandmark}</AppText>
           </View>
-          {!nav ? <AppText variant="small" color={colors.textMuted}>{s.noPin}</AppText> : null}
+          {!pin ? <AppText variant="small" color={colors.textMuted}>{s.noPin}</AppText> : null}
           {o.tries >= 1 ? <AppText variant="bodyStrong" color={colors.kumkum}>{s.secondTry}</AppText> : null}
         </View>
 
         <View style={styles.tiles}>
-          <Tile label={s.navigate} url={nav} primary icon="navigate" />
-          <Tile label={s.call} url={call} icon="phone" />
-          <Tile label={s.message} url={sms} icon="chat" />
+          <Tile label={s.navigate} go={pin && (() => p.onNavigate(pin))} primary icon="navigate" />
+          <Tile label={s.call} go={call ? () => p.onOpenUrl(call) : null} icon="phone" />
+          <Tile label={s.message} go={sms ? () => p.onOpenUrl(sms) : null} icon="chat" />
         </View>
 
         <View style={styles.card}>
@@ -138,11 +136,6 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   kmPill: { backgroundColor: colors.turmeric, borderRadius: 999, marginRight: 8, paddingHorizontal: 12, paddingVertical: 4 },
   kmText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17, color: colors.text },
-  map: { height: 120, marginHorizontal: -16, marginTop: -16, backgroundColor: colors.shopGreenTint, overflow: 'hidden' },
-  road: { position: 'absolute', backgroundColor: colors.white },
-  roadH: { left: 0, right: 0, top: 36, height: 10 },
-  roadV: { top: 0, bottom: 0, left: '55%', width: 10 },
-  mapPin: { position: 'absolute', left: '51%', top: 26 },
   tileText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19 },
   reasonText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 18, textAlign: 'center' },
   wait: { padding: 16 },

@@ -63,6 +63,10 @@ const base = { lang: 'en' as const, dateLabel: 'Thu 17 Dec', stale: false, loadi
   onLoadAll: jest.fn(), onLoadOne: jest.fn(), onOpenStop: jest.fn(), onEnd: jest.fn(), onRetry: jest.fn() };
 
 describe('RunView (design R1)', () => {
+  it('a customer without a name is listed by phone number', async () => {
+    await render(<RunView {...base} run={run([stop(1, 'out', { name: null, phone: '+919876500001' })])} />);
+    expect(screen.getByText('+919876500001')).toBeTruthy();
+  });
   const orders = [stop(1, 'delivered', { paid_upi: 640, pay_mode: 'upi', km: 0.3 }), stop(2, 'delivered', { paid_cash: 770, pay_mode: 'cash', km: 0.5 }), stop(3, 'out', { km: 0.6 }), stop(4, 'out', { pay_mode: 'cash', total: 1260, km: 1.1 })];
   it('shows the three totals, the stops, NEXT on the first open one, and the pay tags', async () => {
     await render(<RunView {...base} run={run(orders)} />);

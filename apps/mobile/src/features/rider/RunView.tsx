@@ -108,7 +108,7 @@ export function RunView(p: RunViewProps) {
                     </View>
                     <View style={styles.flex}>
                       <View style={styles.nameRow}>
-                        <AppText variant="bodyStrong">{o.name ?? ''}</AppText>
+                        <AppText variant="bodyStrong">{o.name || o.phone || ''}</AppText>
                         {isNext ? <View style={styles.nextTag}><AppText variant="caption" color={colors.text}>{s.next}</AppText></View> : null}
                       </View>
                       <AppText variant="small" color={colors.textMuted}>

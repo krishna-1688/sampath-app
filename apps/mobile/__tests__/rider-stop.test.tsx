@@ -1,6 +1,7 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { t, type RiderStop, type StopItem } from '@sampath/shared';
 import { useRiderStop } from '../src/features/rider/useRiderStop';
+import { Text } from 'react-native';
 import { StopView } from '../src/features/rider/StopView';
 
 jest.setTimeout(30000);
@@ -49,7 +50,7 @@ describe('useRiderStop', () => {
 });
 
 const base = { lang: 'en' as const, stop: { order: order(), items }, reason: null, sending: false, sendError: false, outcome: null, loadError: false,
-  onBack: jest.fn(), onOpenUrl: jest.fn(), onReason: jest.fn(), onConfirmFail: jest.fn(), onHandedOver: jest.fn(), onDone: jest.fn() };
+  onBack: jest.fn(), onNavigate: jest.fn(), onOpenUrl: jest.fn(), onReason: jest.fn(), onConfirmFail: jest.fn(), onHandedOver: jest.fn(), onDone: jest.fn() };
 
 describe('StopView (design R2)', () => {
   it('shows name, place, amount, pay type, landmark and the items with the swap note', async () => {
@@ -64,18 +65,29 @@ describe('StopView (design R2)', () => {
     expect(screen.getAllByText(en.swapped).length).toBe(1);
   });
   it('Navigate, Call and Message open links; with no pin Navigate is disabled', async () => {
-    const onOpenUrl = jest.fn();
-    const { rerender } = await render(<StopView {...base} onOpenUrl={onOpenUrl} />);
+    const onOpenUrl = jest.fn(), onNavigate = jest.fn();
+    const { rerender } = await render(<StopView {...base} onOpenUrl={onOpenUrl} onNavigate={onNavigate} />);
     await fireEvent.press(screen.getByRole('button', { name: en.navigate }));
-    expect(onOpenUrl).toHaveBeenLastCalledWith('https://www.google.com/maps/dir/?api=1&destination=11.2,78.9&travelmode=driving');
+    expect(onNavigate).toHaveBeenCalledWith({ lat: 11.2, lng: 78.9 });
     await fireEvent.press(screen.getByRole('button', { name: en.call }));
     expect(onOpenUrl).toHaveBeenLastCalledWith('tel:+919876500000');
     await fireEvent.press(screen.getByRole('button', { name: en.message }));
     expect(onOpenUrl.mock.calls.at(-1)![0]).toMatch(/^sms:\+919876500000\?body=/);
-    onOpenUrl.mockClear();
-    await rerender(<StopView {...base} onOpenUrl={onOpenUrl} stop={{ order: order({ lat: null, lng: null }), items }} />);
+    onNavigate.mockClear();
+    await rerender(<StopView {...base} onOpenUrl={onOpenUrl} onNavigate={onNavigate} stop={{ order: order({ lat: null, lng: null }), items }} />);
     await fireEvent.press(screen.getByRole('button', { name: en.navigate }));
-    expect(onOpenUrl).not.toHaveBeenCalled();
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+  it('shows the map it is given, and none when the address has no pin', async () => {
+    const { rerender } = await render(<StopView {...base} map={<Text>MAP</Text>} />);
+    expect(screen.getByText('MAP')).toBeTruthy();
+    await rerender(<StopView {...base} map={<Text>MAP</Text>} stop={{ order: order({ lat: null, lng: null }), items }} />);
+    expect(screen.queryByText('MAP')).toBeNull();
+    expect(screen.getByText(en.noPin)).toBeTruthy();
+  });
+  it('a customer without a name is shown by phone number', async () => {
+    await render(<StopView {...base} stop={{ order: order({ name: null }), items }} />);
+    expect(screen.getByText('+919876500000')).toBeTruthy();
   });
   it('a reason must be picked before the confirm button appears', async () => {
     const onReason = jest.fn();

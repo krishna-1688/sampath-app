@@ -1,6 +1,7 @@
-import { Component, memo, useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import type RNMap from 'react-native-maps';
+import { MapGuard, NativeMap } from '../../ui/NativeMap';
 import { useReducedMotion } from '../../ui/press';
 import { MapPlaceholder } from './MapPlaceholder';
 import { MAP_STYLE } from './mapStyle';
@@ -20,21 +21,6 @@ export interface PinMapProps {
   onMoveStart: () => void;
   /** The customer stopped moving the map; the middle of the map is the house. */
   onSettle: (at: LatLng) => void;
-}
-
-// An app build made before the library was added has no native map: loading it throws, and the drawn map is shown instead.
-let NativeMap: typeof RNMap | null = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  NativeMap = (require('react-native-maps') as { default: typeof RNMap }).default;
-} catch {
-  NativeMap = null;
-}
-
-class MapGuard extends Component<{ children: ReactNode }, { broken: boolean }> {
-  state = { broken: false };
-  static getDerivedStateFromError() { return { broken: true }; }
-  render() { return this.state.broken ? <MapPlaceholder /> : this.props.children; }
 }
 
 const CLOSE = 0.004; // degrees across: about 450 m, a few streets

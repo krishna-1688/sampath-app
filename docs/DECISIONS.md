@@ -211,3 +211,10 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - A switch in the side menu (English / தமிழ்) keeps the choice on that tablet, so staff who read Tamil lose nothing. `apps/admin/src/lang.ts` holds it; pages take the language from there unless they are given one.
 - The side menu also has "Sign out", which only the blocked and not-allowed pages had.
 - Menu items without a page (Slots, Zones and fees, Customers, Reports) are switched off and say "Soon". "Riders and cash" is now connected (`/riders`).
+
+## D-036 · A real map and turn-by-turn for the rider (22 Dec 2026)
+- Krishna: "test the riders app mainly with the location navigating like Rapido". The stop page had a drawn picture in place of a map, and Navigate opened a car route that the rider still had to start.
+- The stop page now shows Google Maps with the house as a pin and the rider as the blue dot, how far the house is in a straight line, and a button that shows both again.
+- Navigate starts guiding at once in the Google Maps app, in two-wheeler mode (`google.navigation:q=<lat>,<lng>&mode=l`). Without that app it opens the web link. Voice, rerouting and traffic come from Google Maps, free of charge and without using our key.
+- The rider's position is read only while a stop page is open, and stays on the phone. Nothing is sent to the shop or the customer (OQ-20, OQ-61).
+- A customer without a name is shown by phone number.

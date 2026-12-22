@@ -188,3 +188,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Question:** The Slots page closes the morning and the evening separately, but the database function `set_day_closed` closes a whole day, and nothing lists the slots for the owner. Which one is wanted?
 - **Options:** (a) close whole days only and change the page; (b) add closing per half-day and a list function in a new migration.
 - **Default chosen:** not connected yet; the menu item says "Soon". Until then the slot sizes stay as they are in the database (25 morning, 30 evening).
+
+## OQ-61 · How far to go with "like Rapido" (22 Dec 2026)
+- **Question:** Rapido also draws the road route inside its own app and lets the customer watch the rider move. Are these wanted?
+- **Options:** (a) as built: our map, then Google Maps does the guiding; (b) also draw the road route on our map (Google's Routes API, charged per request above a free monthly amount, called from the server); (c) also show the rider moving to the shop or the customer (the rider's phone sends its position during a run; needs a migration and the rider's consent; see OQ-20, listed under Later).
+- **Default chosen:** (a).

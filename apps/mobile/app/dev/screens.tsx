@@ -1,3 +1,5 @@
+import { Linking, Platform } from 'react-native';
+import * as Location from 'expo-location';
 import { useLocalSearchParams } from 'expo-router';
 import { useLang } from '../../src/i18n';
 import { PlacedView } from '../../src/features/checkout/PlacedView';
@@ -7,8 +9,11 @@ import type { OrderDetail, OrderRow } from '@sampath/api';
 import { OrderStatusView } from '../../src/features/order/OrderStatusView';
 import { BillView } from '../../src/features/order/BillView';
 import { RateView } from '../../src/features/order/RateView';
+import { openNavigation } from '../../src/features/rider/openNavigation';
+import { useMyPosition, type WatchPort } from '../../src/features/rider/useMyPosition';
 import { summarizeRun, type RunStop } from '@sampath/shared';
 import { RunView } from '../../src/features/rider/RunView';
+import { StopMap } from '../../src/features/rider/StopMap';
 import { StopView } from '../../src/features/rider/StopView';
 import { PayView } from '../../src/features/rider/PayView';
 import { SummaryView } from '../../src/features/rider/SummaryView';
@@ -25,6 +30,12 @@ const noop = () => {};
 const today = '2027-01-04';
 const row = (id: number, status: string, o: Partial<OrderRow> = {}): OrderRow =>
   ({ id, kind: 'items', status, slot_day: today, slot_part: 'evening', total: 752, bill_no: null, created_at: '2027-01-04T04:12:00Z', item_count: 4, ...o });
+
+const HOUSE = { lat: 11.2, lng: 78.9 };
+function DevStopMap() {
+  const mine = useMyPosition(Location as unknown as WatchPort);
+  return <StopMap lang={useLang()} house={HOUSE} me={mine.me} state={mine.state} />;
+}
 
 export default function DevScreens() {
   const lang = useLang();
@@ -65,7 +76,8 @@ export default function DevScreens() {
         onLoadAll={noop} onLoadOne={noop} onOpenStop={noop} onEnd={noop} onRetry={noop} />;
     }
     case 'rstop':
-      return <StopView lang={lang} reason={null} sending={false} sendError={false} outcome={null} loadError={false} onBack={noop} onOpenUrl={noop} onReason={noop} onConfirmFail={noop} onHandedOver={noop} onDone={noop}
+      return <StopView lang={lang} reason={null} sending={false} sendError={false} outcome={null} loadError={false} onBack={noop} onOpenUrl={noop} onReason={noop} onNavigate={(to) => void openNavigation((u) => Linking.openURL(u), to, Platform.OS)}
+        map={<DevStopMap />} onConfirmFail={noop} onHandedOver={noop} onDone={noop}
         stop={{ order: { id: 1042, status: 'out', total: 752, pay_mode: 'upi', paid_upi: 0, paid_cash: 0, name: 'Lakshmi', phone: '+910000000000', alt_phone: null, village: 'Melur', landmark: 'Amman temple, green gate', lat: 11.2, lng: 78.9, km: 0.6, tries: 0 },
           items: [{ name_ta: 'அரிசி', name_en: 'Ponni rice', size: '5 kg', qty: 1, swapped: false }, { name_ta: 'எண்ணெய்', name_en: 'Gingelly oil', size: '1 L', qty: 2, swapped: true }] }} />;
     case 'rpay':

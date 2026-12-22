@@ -63,7 +63,7 @@ describe('every page has a back button', () => {
   });
   it('a rider stop that did not load', async () => {
     const onBack = jest.fn();
-    await render(<StopView lang="en" stop={null} reason={null} sending={false} sendError={false} outcome={null} loadError onBack={onBack} onOpenUrl={no} onReason={no} onConfirmFail={no} onHandedOver={no} onDone={no} />);
+    await render(<StopView lang="en" stop={null} reason={null} sending={false} sendError={false} outcome={null} loadError onBack={onBack} onNavigate={() => {}} onOpenUrl={no} onReason={no} onConfirmFail={no} onHandedOver={no} onDone={no} />);
     await fireEvent.press(screen.getByTestId('header-back'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
