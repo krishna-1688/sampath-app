@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { buildTimeline, colors, orderChip, radii, rupees, t, tags, tap, type CustomerStep, type Lang, type OrderStatus } from '@sampath/shared';
+import { buildTimeline, colors, orderChip, radii, rupees, shadows, t, tags, tap, type CustomerStep, type Lang, type OrderStatus } from '@sampath/shared';
 import type { OrderDetail } from '@sampath/api';
+import { EmptyState } from '../../ui/EmptyState';
+import { Header } from '../../ui/Header';
+import { Skeleton } from '../../ui/Skeleton';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
@@ -37,11 +39,11 @@ const addDays = (ymd: string, n: number) => new Date(new Date(`${ymd}T00:00:00Z`
 export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, onEdit, onAnswer, answering = [], answerNote, onApprove, approving = false, approveNote, onBill, onBack }: OrderStatusViewProps) {
   const all = t(lang);
   const s = all.orderPage;
-  const insets = useSafeAreaInsets();
   if (!detail) {
     return (
-      <View style={styles.center}>
-        {error ? <><AppText variant="body">{s.error}</AppText><Button label={s.retry} onPress={onRetry} /></> : null}
+      <View style={styles.screen}>
+        <Header safeTop title={all.ordersPage.title} onBack={onBack} backLabel={all.shell.back} />
+        {error ? <EmptyState icon="list" title={s.error} actionLabel={s.retry} onAction={onRetry} /> : <View style={styles.wait}><Skeleton rows={4} rowHeight={120} /></View>}
       </View>
     );
   }
@@ -105,8 +107,8 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
                   {i.line_status === 'swap_wanted' ? <AppText variant="small" color={colors.textMuted}>{s.swapWanted}</AppText> : null}
                   {i.line_status === 'waiting_customer' && onAnswer ? (
                     <View style={styles.answers}>
-                      <Button label={s.takeSimilar} variant="secondary" style={styles.flex} disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'similar')} />
-                      <Button label={s.removeIt} variant="secondary" style={styles.flex} disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'remove')} />
+                      <Button label={s.takeSimilar} variant="secondary" disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'similar')} />
+                      <Button label={s.removeIt} variant="secondary" disabled={answering.includes(i.variant_id)} onPress={() => onAnswer(i.variant_id, 'remove')} />
                     </View>
                   ) : null}
                 </View>
@@ -124,23 +126,12 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.top, { paddingTop: insets.top }]}>
-        <View style={styles.topRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel={all.shell.back} onPress={onBack} style={styles.iconBtn}>
-            <Icon name="back" size={22} strokeWidth={2.2} />
-          </Pressable>
-          <View style={styles.flex}>
-            <AppText accessibilityRole="header" style={styles.title}>{s.title.replace('{n}', String(o.id))}</AppText>
-            <AppText style={styles.headSub}>{headSub}</AppText>
-          </View>
-          {o.shop_phone ? (
-            <Pressable accessibilityRole="link" accessibilityLabel={s.shop} onPress={() => onCall(o.shop_phone!)} style={styles.shop}>
-              <Icon name="phone" size={18} color={colors.shopGreen} />
-              <AppText style={styles.link}>{s.shop}</AppText>
-            </Pressable>
-          ) : null}
-        </View>
-      </View>
+      <Header safeTop title={s.title.replace('{n}', String(o.id))} subtitle={headSub} onBack={onBack} backLabel={all.shell.back} right={o.shop_phone ? (
+        <Pressable accessibilityRole="link" accessibilityLabel={s.shop} onPress={() => onCall(o.shop_phone!)} style={styles.shop}>
+          <Icon name="phone" size={18} color={colors.shopGreen} />
+          <AppText style={styles.link}>{s.shop}</AppText>
+        </Pressable>
+      ) : null} />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.hero}>
           <AppText style={styles.kicker}>{chipLabel}</AppText>
@@ -254,47 +245,42 @@ export function OrderStatusView({ lang, detail, error, today, onRetry, onCall, o
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  top: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
-  iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: FONT.title, fontSize: 19, lineHeight: 24 },
-  headSub: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
-  shop: { minHeight: tap.min, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10 },
+  shop: { minHeight: tap.min, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: radii.chip, backgroundColor: colors.shopGreenTint },
   link: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen },
   linkBtn: { minHeight: tap.min, justifyContent: 'center' },
-  body: { padding: 12, gap: 12, paddingBottom: 32 },
-  hero: { backgroundColor: colors.headerGreen, borderRadius: radii.surface, padding: 16, gap: 4 },
-  kicker: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, letterSpacing: 1, color: colors.turmeric },
+  wait: { padding: 16 },
+  body: { padding: 16, gap: 14, paddingBottom: 40 },
+  hero: { backgroundColor: colors.headerGreen, borderRadius: radii.surface, padding: 18, gap: 4, boxShadow: shadows.float },
+  kicker: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17, letterSpacing: 1, color: colors.turmeric },
   heroOther: { fontSize: 14, lineHeight: 20, color: colors.onGreenSoft },
   countRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 12 },
-  count: { fontFamily: FONT.title, fontSize: 16, lineHeight: 21, color: colors.white },
+  count: { fontFamily: FONT.title, fontSize: 16, lineHeight: 22, color: colors.white },
   countMuted: { fontSize: 13, lineHeight: 18, color: colors.onGreenSoft },
   pickBar: { flexDirection: 'row', height: 8, borderRadius: 4, overflow: 'hidden', backgroundColor: colors.headerChip, marginTop: 8 },
   pickDone: { backgroundColor: colors.turmeric },
   pickMissing: { backgroundColor: tags.full.bg },
   heroSmall: { fontSize: 12, lineHeight: 17, color: colors.onGreenSoft, marginTop: 8 },
-  heroBig: { fontFamily: FONT.title, fontSize: 24, lineHeight: 30, color: colors.white },
+  heroBig: { fontFamily: FONT.title, fontSize: 24, lineHeight: 33, color: colors.white },
   rider: { marginTop: 12, backgroundColor: colors.white, borderRadius: 14, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22, color: colors.shopGreen },
-  riderName: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
+  avatarText: { fontFamily: FONT.title, fontSize: 17, lineHeight: 23, color: colors.shopGreen },
+  riderName: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
   riderSub: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
   call: { minHeight: tap.min, paddingHorizontal: 16, borderRadius: radii.buttonSecondary, backgroundColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', gap: 6 },
   callText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.white },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 12, borderWidth: 1, borderColor: colors.divider },
-  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 12, boxShadow: shadows.card },
+  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 23 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   billRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10 },
-  big: { fontFamily: FONT.title, fontSize: 28, lineHeight: 34 },
+  big: { fontFamily: FONT.title, fontSize: 28, lineHeight: 38 },
   strike: { fontSize: 13, lineHeight: 18, color: colors.textMuted, textDecorationLine: 'line-through' },
   swap: { flexDirection: 'row', gap: 10, backgroundColor: colors.cream, borderRadius: 12, padding: 12 },
   swapText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.text },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   itemName: { fontSize: 14, lineHeight: 20 },
-  total: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22, textAlign: 'right' },
-  answers: { flexDirection: 'row', gap: 8, marginTop: 8, backgroundColor: colors.cream, borderRadius: 12, padding: 10 },
+  total: { fontFamily: FONT.title, fontSize: 17, lineHeight: 23, textAlign: 'right' },
+  answers: { gap: 8, marginTop: 8, backgroundColor: colors.cream, borderRadius: 12, padding: 10 },
   waiting: { fontSize: 13, lineHeight: 18, color: colors.creamInk, fontFamily: FONT.bodyStrong, marginTop: 4 },
   addr: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   addrText: { fontSize: 14, lineHeight: 20 },
@@ -302,8 +288,8 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
   pillGood: { backgroundColor: colors.shopGreenTint },
   pillBad: { backgroundColor: tags.full.bg },
-  pillText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16 },
+  pillText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17 },
   estimate: { paddingHorizontal: 4, gap: 8 },
-  estAmt: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24 },
+  estAmt: { fontFamily: FONT.title, fontSize: 18, lineHeight: 25 },
   lockRow: { flexDirection: 'row', gap: 10 },
 });

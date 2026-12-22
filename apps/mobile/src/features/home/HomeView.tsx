@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
-import { Image } from 'expo-image';
 import { colors, pickTitle, t, tap, type Lang } from '@sampath/shared';
 import type { HomeSection, Item } from '@sampath/api';
+import { Picture } from '../../ui/Picture';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { CategoryTile } from '../../ui/CategoryTile';
@@ -105,7 +105,7 @@ export function HomeView(p: HomeViewProps) {
                       <Icon name="chevronRight" size={16} color={colors.festivalBrown} strokeWidth={2.4} />
                     </Pressable>
                   </View>
-                  <View style={styles.bannerPic}>{b.image ? <Image source={{ uri: b.image }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}</View>
+                  <Picture uri={b.image} name={b.title_en ?? ''} glyph={54} tint={colors.festivalBrownDeep} style={styles.bannerPic} />
                 </View>
               );
             })}
@@ -233,11 +233,11 @@ const styles = StyleSheet.create({
   bannerRow: { paddingHorizontal: 16, gap: GAP, alignItems: 'flex-start' },
   banner: { minHeight: 172, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12, backgroundColor: colors.festivalBrown },
   bannerText: { flex: 1, gap: 6 },
-  bannerTitle: { fontFamily: FONT.title, fontSize: 22, lineHeight: 26, color: colors.white },
+  bannerTitle: { fontFamily: FONT.title, fontSize: 22, lineHeight: 30, color: colors.white },
   bannerSub: { fontSize: 15, lineHeight: 20, color: colors.onBrown },
   bannerBtn: { marginTop: 'auto', alignSelf: 'flex-start', height: tap.min, paddingHorizontal: 16, borderRadius: 12, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 4 },
   bannerBtnText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20, color: colors.festivalBrown },
-  bannerPic: { width: 104, borderRadius: 14, overflow: 'hidden', backgroundColor: colors.festivalBrownDeep },
+  bannerPic: { width: 104, height: 104, alignSelf: 'center', borderRadius: 14, overflow: 'hidden', backgroundColor: colors.festivalBrownDeep },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dotOff },
   dotOn: { width: 18, backgroundColor: colors.shopGreen },

@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, fromPaise, orderChip, radii, rupees, t, tags, tap, toPaise, type Lang, type OrderStatus } from '@sampath/shared';
+import { colors, fromPaise, orderChip, radii, rupees, shadows, t, tags, tap, toPaise, type Lang, type OrderStatus } from '@sampath/shared';
 import type { OrderDetail } from '@sampath/api';
+import { EmptyState } from '../../ui/EmptyState';
+import { Header, IconButton } from '../../ui/Header';
+import { Skeleton } from '../../ui/Skeleton';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
@@ -24,9 +26,13 @@ const when = (iso: string | null) =>
 export function BillView({ lang, detail, error, onRetry, onRepeat, onCall, onShare, onBack }: BillViewProps) {
   const all = t(lang);
   const s = all.billPage;
-  const insets = useSafeAreaInsets();
   if (!detail) {
-    return <View style={styles.center}>{error ? <><AppText variant="body">{s.error}</AppText><Button label={s.retry} onPress={onRetry} /></> : null}</View>;
+    return (
+      <View style={styles.page}>
+        <Header safeTop title={all.ordersPage.seeBill} onBack={onBack} backLabel={all.shell.back} />
+        {error ? <EmptyState icon="list" title={s.error} actionLabel={s.retry} onAction={onRetry} /> : <View style={styles.wait}><Skeleton rows={6} rowHeight={64} /></View>}
+      </View>
+    );
   }
   const o = detail.order;
   const billed = o.bill_no != null && o.final_total != null;
@@ -48,22 +54,8 @@ export function BillView({ lang, detail, error, onRetry, onRepeat, onCall, onSha
 
   return (
     <View style={styles.page}>
-    <View style={[styles.top, { paddingTop: insets.top }]}>
-      <View style={styles.topRow}>
-        <Pressable accessibilityRole="button" accessibilityLabel={all.shell.back} onPress={onBack} style={styles.iconBtn}>
-          <Icon name="back" size={22} strokeWidth={2.2} />
-        </Pressable>
-        <View style={styles.flex}>
-          <AppText accessibilityRole="header" style={styles.title}>{billed ? s.title.replace('{no}', o.bill_no!) : s.titleEstimate.replace('{n}', String(o.id))}</AppText>
-          <AppText style={styles.sub}>{`${all.orderPage.title.replace('{n}', String(o.id))} · ${chipLabel}`}</AppText>
-        </View>
-        {onShare ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={all.product.share} onPress={onShare} style={styles.iconBtn}>
-            <Icon name="share" size={22} />
-          </Pressable>
-        ) : null}
-      </View>
-    </View>
+    <Header safeTop title={billed ? s.title.replace('{no}', o.bill_no!) : s.titleEstimate.replace('{n}', String(o.id))} subtitle={`${all.orderPage.title.replace('{n}', String(o.id))} · ${chipLabel}`}
+      onBack={onBack} backLabel={all.shell.back} right={onShare ? <IconButton icon="share" label={all.product.share} onPress={onShare} /> : null} />
     <ScrollView contentContainerStyle={styles.screen}>
       {!billed ? <View style={styles.banner}><AppText variant="body">{s.estimateBanner}</AppText></View> : null}
       {paidText ? (
@@ -132,10 +124,7 @@ export function BillView({ lang, detail, error, onRetry, onRepeat, onCall, onSha
         </View>
       ) : null}
 
-      <Pressable accessibilityRole="button" accessibilityLabel={s.repeat} onPress={onRepeat} style={styles.repeat}>
-        <Icon name="swap" size={20} color={colors.white} strokeWidth={2.4} />
-        <AppText style={styles.repeatText}>{s.repeat}</AppText>
-      </Pressable>
+      <Button icon="swap" label={s.repeat} onPress={onRepeat} />
       {o.shop_phone ? (
         <Pressable accessibilityRole="button" accessibilityLabel={s.callShop} onPress={() => onCall(o.shop_phone!)} style={styles.callLink}>
           <AppText style={styles.callText}>{s.callShop}</AppText>
@@ -157,32 +146,24 @@ function Row({ label, value, bold, hideLabel }: { label: string; value: string; 
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
-  flex: { flex: 1 },
-  top: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
-  iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: FONT.title, fontSize: 19, lineHeight: 24 },
-  sub: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
   paidText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: FONT.bodyStrong, color: colors.headerGreen },
-  shopName: { fontFamily: FONT.title, fontSize: 20, lineHeight: 26, letterSpacing: 1.6, color: colors.shopGreen, textAlign: 'center' },
+  shopName: { fontFamily: FONT.title, fontSize: 20, lineHeight: 27, letterSpacing: 1.6, color: colors.shopGreen, textAlign: 'center' },
   dashed: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.chipBorder, marginVertical: 6 },
-  totalText: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24 },
+  totalText: { fontFamily: FONT.title, fontSize: 18, lineHeight: 25 },
   saveBox: { backgroundColor: tags.free.bg, borderRadius: 10, padding: 12, marginTop: 4 },
   saveText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 18, color: colors.headerGreen },
-  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
-  ratingValue: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20, color: colors.creamInk },
+  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 23 },
+  ratingValue: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21, color: colors.creamInk },
   swapTag: { alignSelf: 'flex-start', backgroundColor: colors.cream, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },
-  swapTagText: { fontFamily: FONT.title, fontSize: 10, lineHeight: 13, letterSpacing: 0.5, color: colors.creamInk },
-  repeat: { minHeight: 54, borderRadius: radii.card, backgroundColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
-  repeatText: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22, color: colors.white },
+  swapTagText: { fontFamily: FONT.title, fontSize: 10, lineHeight: 14, letterSpacing: 0.5, color: colors.creamInk },
   callLink: { minHeight: tap.min, alignItems: 'center', justifyContent: 'center' },
   callText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen },
-  screen: { padding: 12, gap: 12, paddingBottom: 32 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
+  wait: { padding: 16 },
+  screen: { padding: 16, gap: 14, paddingBottom: 40 },
   center2: { textAlign: 'center' },
   banner: { backgroundColor: colors.chipBg, borderRadius: radii.surface, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 },
   paid: { backgroundColor: colors.shopGreenTint },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 8, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 18, gap: 8, boxShadow: shadows.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
   right: { textAlign: 'right', flexShrink: 1 },
   table: { gap: 6, marginVertical: 8 },

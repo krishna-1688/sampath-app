@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StatusBar, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, rupees, shadows, t, tags, tap, type Lang } from '@sampath/shared';
+import { colors, rupees, shadows, t, tags, tap, type Lang } from '@sampath/shared';
 import type { PinZone } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
@@ -38,6 +38,7 @@ export function PinView({ lang, state, zone, locationDenied, onUseLocation, onCo
   const bad = state === 'outside' || state === 'error';
   return (
     <View style={styles.screen}>
+      <StatusBar barStyle="dark-content" />
       <View style={styles.map}>
         {map ?? (
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -107,10 +108,10 @@ const styles = StyleSheet.create({
   grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.chipBorder },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   placeIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: tags.full.bg, alignItems: 'center', justifyContent: 'center' },
-  place: { flex: 1, fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
+  place: { flex: 1, fontFamily: FONT.title, fontSize: 17, lineHeight: 23 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7 },
-  chipText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, color: colors.text },
+  chipText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17, color: colors.text },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
   bad: { color: colors.kumkum, fontFamily: FONT.bodyStrong },
 });

@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, View, StatusBar } from 'react-native';
-import { colors, radii, rupees, t, tags, type Lang, type RunSummary } from '@sampath/shared';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, radii, rupees, shadows, t, tags, type Lang, type RunSummary } from '@sampath/shared';
+import { BottomBar } from '../../ui/BottomBar';
+import { Header } from '../../ui/Header';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
@@ -18,11 +19,12 @@ export interface SummaryViewProps {
 export function SummaryView(p: SummaryViewProps) {
   const s = t(p.lang).riderSummary;
   const r = p.summary;
-  const insets = useSafeAreaInsets();
 
   if (p.handedOver) {
     return (
       <View style={[styles.screen, styles.doneBox]}>
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.doneIcon}><Icon name="check" size={34} color={colors.shopGreen} strokeWidth={2.6} /></View>
         <AppText variant="title" style={styles.center}>{s.doneTitle}</AppText>
         <AppText variant="body" style={styles.center}>{s.doneText}</AppText>
         <Button label={s.back} onPress={p.onDone} />
@@ -40,11 +42,7 @@ export function SummaryView(p: SummaryViewProps) {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
-      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <AppText style={styles.kicker}>{t(p.lang).riderRun.brand}</AppText>
-        <AppText style={styles.title} accessibilityRole="header">{s.title}</AppText>
-        <AppText variant="body" color={colors.chipBorder}>{p.dateLabel}</AppText>
-      </View>
+      <Header safeTop tone="dark" title={s.title} subtitle={p.dateLabel} onBack={p.onBack} backLabel={t(p.lang).shell.back} />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.pair}>
           <View style={[styles.card, styles.flex]}><AppText variant="title" color={colors.shopGreen}>{String(r.delivered)}</AppText><AppText variant="small" color={colors.textMuted}>{s.delivered}</AppText></View>
@@ -81,10 +79,10 @@ export function SummaryView(p: SummaryViewProps) {
         ))}
         {r.open > 0 ? <AppText variant="bodyStrong" color={colors.kumkum}>{s.open.replace('{n}', String(r.open))}</AppText> : null}
       </ScrollView>
-      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
+      <BottomBar>
         <Button label={r.cashToHandOver > 0 ? s.handOver.replace('{amount}', rupees(r.cashToHandOver)) : s.handOverNone} onPress={() => { if (r.open === 0) p.onHandOver(); }} disabled={r.open > 0} />
         <AppText variant="small" color={colors.textMuted} style={styles.center}>{s.hint}</AppText>
-      </View>
+      </BottomBar>
     </View>
   );
 }
@@ -93,20 +91,17 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   doneBox: { justifyContent: 'center', padding: 24, gap: 16 },
   center: { textAlign: 'center' },
-  header: { backgroundColor: colors.text, paddingHorizontal: 16, paddingBottom: 16, gap: 2 },
-  kicker: { fontFamily: FONT.title, fontSize: 11, lineHeight: 15, letterSpacing: 1, color: colors.turmeric },
-  title: { fontFamily: FONT.title, fontSize: 21, lineHeight: 27, color: colors.white },
-  cashHead: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
-  cashBig: { fontFamily: FONT.title, fontSize: 24, lineHeight: 30 },
+  cashHead: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
+  cashBig: { fontFamily: FONT.title, fontSize: 24, lineHeight: 33 },
   retIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: tags.full.bg, alignItems: 'center', justifyContent: 'center' },
-  body: { padding: 12, gap: 10, paddingBottom: 24 },
-  pair: { flexDirection: 'row', gap: 10 },
+  doneIcon: { alignSelf: 'center', width: 80, height: 80, borderRadius: 40, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
+  body: { padding: 16, gap: 14, paddingBottom: 24 },
+  pair: { flexDirection: 'row', gap: 14 },
   flex: { flex: 1 },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 14, gap: 8 },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 8, boxShadow: shadows.card },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   rowTotal: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 10 },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 8 },
   cash: { backgroundColor: tags.swapped.bg, borderRadius: radii.card, padding: 14, gap: 6 },
   returned: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  bottom: { paddingHorizontal: 16, paddingTop: 12, gap: 8, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
 });

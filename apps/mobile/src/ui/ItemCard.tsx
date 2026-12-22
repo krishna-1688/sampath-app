@@ -102,15 +102,15 @@ function ItemCardBase(p: ItemCardProps) {
 const styles = StyleSheet.create({
   card: { gap: 2 },
   soldOut: { opacity: 0.55 },
-  photoWrap: { marginBottom: 18 },
+  photoWrap: { paddingBottom: 20 },
   photo: { aspectRatio: 1, borderRadius: radii.card, borderWidth: 1, borderColor: colors.divider },
-  // Sits on the lower edge of the picture: 36 px face, half of it below.
-  action: { position: 'absolute', right: 6, bottom: -20 },
+  // Sits on the lower edge of the picture: 36 px face, half of it below; the padding keeps it inside its parent, where Android takes touches.
+  action: { position: 'absolute', right: 6, bottom: 0 },
   info: { gap: 1, paddingHorizontal: 2 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   price: { fontFamily: FONT.title, fontSize: 17, lineHeight: 24 },
   mrp: { textDecorationLine: 'line-through' },
-  name: { fontFamily: FONT.bodyStrong, fontSize: 14, lineHeight: 20, minHeight: 40 },
+  name: { fontFamily: FONT.bodyStrong, fontSize: 14, lineHeight: 20 },
   second: { fontSize: 12, lineHeight: 17 },
   size: { alignSelf: 'flex-start', marginTop: 4, fontSize: 12, lineHeight: 18, backgroundColor: colors.chipBg, borderRadius: radii.tag, paddingHorizontal: 7, overflow: 'hidden' },
   off: { position: 'absolute', top: 0, left: 0, backgroundColor: colors.kumkum, borderTopLeftRadius: radii.card, borderBottomRightRadius: radii.add, paddingHorizontal: 9, paddingVertical: 2 },

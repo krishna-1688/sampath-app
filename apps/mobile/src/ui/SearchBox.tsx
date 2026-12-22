@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, View, type TextInputProps } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { colors, radii, tap } from '@sampath/shared';
 import { AppText, FONT } from './Text';
-import { Field } from './Field';
+import { Field, type FieldProps } from './Field';
 import { Icon } from './Icon';
 import { pressScale, useReducedMotion } from './press';
 
@@ -16,7 +16,7 @@ export function SearchButton({ hint, onPress }: { hint: string; onPress: () => v
   );
 }
 
-export interface SearchFieldProps extends Pick<TextInputProps, 'onChangeText' | 'onSubmitEditing' | 'autoFocus'> {
+export interface SearchFieldProps extends Pick<FieldProps, 'onChangeText' | 'onSubmitEditing' | 'autoFocus'> {
   value: string;
   hint: string;
   clearLabel: string;

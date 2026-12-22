@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, StatusBar, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '@sampath/shared';
 
@@ -20,6 +20,7 @@ export function Screen({ children, top, background = colors.page, style, testID,
   const insets = useSafeAreaInsets();
   return (
     <View testID={testID} style={[styles.screen, { paddingTop: insets.top, backgroundColor: top ?? background }, style]}>
+      <StatusBar barStyle={top === colors.headerGreen ? 'light-content' : 'dark-content'} />
       {avoidKeyboard
         ? <KeyboardAvoidingView behavior="padding" style={[styles.body, { backgroundColor: background }]}>{children}</KeyboardAvoidingView>
         : <View style={[styles.body, { backgroundColor: background }]}>{children}</View>}

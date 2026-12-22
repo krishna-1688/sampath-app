@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Linking, SafeAreaView } from 'react-native';
+import { Linking } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StopView } from '../../../src/features/rider/StopView';
 import { useRiderStop } from '../../../src/features/rider/useRiderStop';
@@ -28,10 +28,8 @@ export default function StopScreen() {
   const r = useRiderStop({ api, orderId: Number(id) });
   tries.current = r.stop?.order.tries ?? 0;
   return (
-    <SafeAreaView style={{ flex: 1 }}>
       <StopView lang={lang} stop={r.stop} reason={r.reason} sending={r.sending} sendError={r.sendError} outcome={r.outcome} loadError={r.loadError}
         onBack={() => router.back()} onOpenUrl={(u) => void Linking.openURL(u)} onReason={r.pickReason} onConfirmFail={() => void r.confirmFail()}
         onHandedOver={() => r.stop && router.push(`/(rider)/pay/${id}?due=${r.stop.order.total}&mode=${r.stop.order.pay_mode ?? ''}` as never)} onDone={() => router.replace('/(rider)/run' as never)} />
-    </SafeAreaView>
   );
 }

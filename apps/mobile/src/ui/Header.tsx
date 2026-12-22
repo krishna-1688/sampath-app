@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, tap, veils } from '@sampath/shared';
 import { AppText, FONT } from './Text';
@@ -50,6 +50,7 @@ export function Header({ title, subtitle, onBack, backLabel, backIcon = 'back', 
   const look = LOOK[tone];
   return (
     <View testID="header" style={[{ backgroundColor: look.bg }, safeTop && { paddingTop: insets.top }, line && tone === 'light' && styles.line]}>
+      {tone === 'clear' ? null : <StatusBar barStyle={tone === 'light' ? 'dark-content' : 'light-content'} />}
       <View style={[styles.row, !onBack && styles.noBack]}>
         {onBack ? <IconButton testID="header-back" icon={backIcon} label={backLabel} onPress={onBack} tone={tone} /> : null}
         <View style={styles.titles}>

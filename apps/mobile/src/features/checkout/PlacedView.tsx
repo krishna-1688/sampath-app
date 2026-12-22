@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import { StatusBar, Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radii, rupees, shadows, t, type Lang } from '@sampath/shared';
 import type { PlacedOrder } from '@sampath/api';
@@ -42,6 +42,7 @@ export function PlacedView({ lang, order, today, payMode, missingRule, onTrack, 
 
   return (
     <View style={styles.screen}>
+      <StatusBar barStyle="light-content" />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={[styles.hero, { paddingTop: insets.top + 36 }]}>
           <Animated.View style={[styles.tick, { transform: [{ scale: tick }] }]}><Icon name="check" size={40} color={colors.headerGreen} strokeWidth={3} /></Animated.View>
@@ -95,21 +96,21 @@ const styles = StyleSheet.create({
   body: { paddingBottom: 24, gap: 16 },
   hero: { backgroundColor: colors.headerGreen, alignItems: 'center', paddingHorizontal: 24, paddingBottom: 30, gap: 4, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   tick: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.turmeric, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  title: { fontFamily: FONT.title, fontSize: 26, lineHeight: 32, color: colors.white, textAlign: 'center' },
+  title: { fontFamily: FONT.title, fontSize: 26, lineHeight: 36, color: colors.white, textAlign: 'center' },
   otherTitle: { fontSize: 16, lineHeight: 22, color: colors.onGreenSoft, textAlign: 'center' },
   arrive: { marginTop: 18, backgroundColor: colors.headerChip, borderRadius: 16, paddingHorizontal: 24, paddingVertical: 12, alignItems: 'center' },
   arriveKicker: { fontSize: 12, lineHeight: 16, color: colors.onGreenSoft },
-  arriveBig: { fontFamily: FONT.title, fontSize: 22, lineHeight: 28, color: colors.white },
+  arriveBig: { fontFamily: FONT.title, fontSize: 22, lineHeight: 30, color: colors.white },
   arriveOther: { fontSize: 14, lineHeight: 20, color: colors.onGreenSoft },
   card: { marginHorizontal: 16, backgroundColor: colors.white, borderRadius: radii.surface, boxShadow: shadows.card, padding: 16, gap: 10 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
-  orderNo: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
+  orderNo: { fontFamily: FONT.title, fontSize: 17, lineHeight: 23 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
   key: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
   val: { fontSize: 13, lineHeight: 19, color: colors.text, textAlign: 'right' },
   flexVal: { flex: 1 },
   payVal: { flexDirection: 'row', alignItems: 'baseline', flexShrink: 1, flexWrap: 'wrap', justifyContent: 'flex-end' },
-  payAmt: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
+  payAmt: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
   payBy: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20 },
   note: { marginHorizontal: 16, flexDirection: 'row', gap: 12, backgroundColor: colors.cream, borderRadius: 14, padding: 14 },
   noteText: { flex: 1, gap: 4 },

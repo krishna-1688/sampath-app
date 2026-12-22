@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { Keyboard, StyleSheet, Text } from 'react-native';
 import { t, tileTints } from '@sampath/shared';
 import type { Item } from '@sampath/api';
 import { FONT } from '../src/ui/Text';
@@ -15,6 +15,7 @@ import { BottomNav } from '../src/ui/BottomNav';
 import { ItemCard } from '../src/ui/ItemCard';
 import { itemLabels } from '../src/ui/itemLabels';
 import { cardQty } from '../src/ui/cardQty';
+import { BottomBar } from '../src/ui/BottomBar';
 import { pictureEmoji, tintFor } from '../src/ui/picture-emoji';
 import { getLang, resetLangForTests } from '../src/i18n';
 
@@ -138,6 +139,12 @@ describe('pictures before the photos arrive', () => {
   it.each([['Ponni raw rice', '🍚'], ['Toor dal', '🥣'], ['Gingelly oil', '🍶'], ['Aavin milk', '🥛'], ['Tomato', '🍅'], ['Fruits and vegetables', '🥬'], ['Something else', '🛒']])('%s', (name, e) => {
     expect(pictureEmoji(name)).toBe(e);
   });
+  // Seen on the test phone: "Boiled" holds the letters of "oil", so rice was drawn as an oil bottle.
+  it('matches whole words, not letters inside a word', () => {
+    expect(pictureEmoji('Ponni Boiled Rice')).toBe('🍚');
+    expect(pictureEmoji('Steamed Rice')).toBe('🍚');
+    expect(pictureEmoji('Eggs')).toBe('🥚');
+  });
   it('the same name always gets the same tint', () => {
     expect(tintFor('Rice')).toBe(tintFor('Rice'));
     expect(tileTints).toContain(tintFor('Rice'));
@@ -148,4 +155,19 @@ it('strings used by the new header exist in both languages', () => {
   expect(t('ta').shell.back).toBeTruthy();
   expect(t('en').shell.back).toBeTruthy();
   expect(Text).toBeTruthy();
+});
+
+// Seen on the test phone: with the keyboard open Android counts the keyboard into the bottom inset, and the button floated far above it.
+describe('BottomBar and the keyboard', () => {
+  it('leaves the phone bar free, but adds no space while the keyboard is open', async () => {
+    const on: Record<string, () => void> = {};
+    const spy = jest.spyOn(Keyboard, 'addListener').mockImplementation(((name: string, fn: () => void) => { on[name] = fn; return { remove: () => {} }; }) as never);
+    await render(<BottomBar testID="bb">{null}</BottomBar>);
+    expect(flat('bb').paddingBottom).toBe(34);
+    await act(async () => on.keyboardDidShow!());
+    expect(flat('bb').paddingBottom).toBe(12);
+    await act(async () => on.keyboardDidHide!());
+    expect(flat('bb').paddingBottom).toBe(34);
+    spy.mockRestore();
+  });
 });

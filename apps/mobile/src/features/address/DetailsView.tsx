@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   screen: { padding: 16, gap: 8, paddingBottom: 24 },
   pinCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white, borderRadius: radii.surface, borderWidth: 1, borderColor: colors.divider, padding: 10, marginBottom: 8 },
   mini: { width: 76, height: 56, borderRadius: 10, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
-  pinPlace: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
+  pinPlace: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
   pinLine: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
   change: { minHeight: tap.min, justifyContent: 'center', paddingHorizontal: 6 },
   link: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen },

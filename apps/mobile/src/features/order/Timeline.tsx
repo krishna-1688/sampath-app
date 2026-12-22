@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   linkOn: { backgroundColor: colors.shopGreen },
   text: { flex: 1, paddingBottom: 16, paddingTop: 2 },
   textLast: { paddingBottom: 0 },
-  name: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20, color: colors.text },
+  name: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21, color: colors.text },
   nameNow: { color: colors.shopGreen },
   nameTodo: { color: colors.textMuted },
   detail: { fontSize: 12, lineHeight: 17, color: colors.textMuted, marginTop: 2 },

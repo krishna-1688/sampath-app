@@ -18,6 +18,7 @@ import EditOrderScreen from '../app/order/[id]/edit';
 import LanguageScreen from '../app/(auth)/language';
 import { setLang, resetLangForTests } from '../src/i18n';
 import { setDiscoveryService } from '../src/discoveryService';
+import { setOrdersService } from '../src/ordersService';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
@@ -69,6 +70,7 @@ describe('every page has a back button', () => {
   // These three showed an empty white page until the answer came.
   it.each([['search results', SearchResults], ['product', ProductScreen], ['change order', EditOrderScreen]])('%s while loading: header and skeleton, not a blank page', async (_n, Route) => {
     setDiscoveryService({ search: () => new Promise(no), product: () => new Promise(no), similar: () => new Promise(no), logView: () => Promise.resolve(), homeFeed: () => new Promise(no), quote: () => new Promise(no) } as never);
+    setOrdersService({ orderDetail: () => new Promise(no) } as never); // still loading; no service at all counts as failed
     await render(<Route />);
     expect(screen.getAllByTestId('skeleton-row').length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByTestId('header-back'));

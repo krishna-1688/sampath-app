@@ -66,10 +66,10 @@ const styles = StyleSheet.create({
   art: { width: 260, height: 190, marginBottom: 10 },
   shop: { position: 'absolute', left: 96, top: 81, width: 28, height: 28, borderRadius: 8, backgroundColor: colors.shopGreen, alignItems: 'center', justifyContent: 'center' },
   pin: { position: 'absolute', left: 214, top: 62 },
-  title: { fontFamily: FONT.title, fontSize: 24, lineHeight: 30, textAlign: 'center' },
+  title: { fontFamily: FONT.title, fontSize: 24, lineHeight: 33, textAlign: 'center' },
   text: { fontSize: 15, lineHeight: 23, color: colors.textMuted, textAlign: 'center' },
   noted: { alignSelf: 'stretch', flexDirection: 'row', gap: 12, backgroundColor: colors.cream, borderRadius: radii.surface, padding: 16, marginTop: 12 },
-  notedTitle: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
+  notedTitle: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
   notedBody: { fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 4 },
   family: { fontSize: 12, lineHeight: 17, color: colors.textMuted, textAlign: 'center' },
 });

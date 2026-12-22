@@ -1,6 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
-import { FAIL_REASONS, callUrl, colors, navigateUrl, payLabel, radii, rupees, smsUrl, t, tags, tap, type FailReason, type Lang, type RiderStop, type StopItem } from '@sampath/shared';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FAIL_REASONS, callUrl, colors, navigateUrl, payLabel, radii, rupees, shadows, smsUrl, t, tags, type FailReason, type Lang, type RiderStop, type StopItem } from '@sampath/shared';
+import { BottomBar } from '../../ui/BottomBar';
+import { EmptyState } from '../../ui/EmptyState';
+import { Header } from '../../ui/Header';
+import { Skeleton } from '../../ui/Skeleton';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon, type IconName } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
@@ -23,11 +26,12 @@ export interface StopViewProps {
 
 export function StopView(p: StopViewProps) {
   const s = t(p.lang).riderStop;
-  const insets = useSafeAreaInsets();
 
   if (p.outcome) {
     return (
       <View style={[styles.screen, styles.doneBox]}>
+        <StatusBar barStyle="dark-content" />
+        <View style={styles.doneIcon}><Icon name="check" size={34} color={colors.shopGreen} strokeWidth={2.6} /></View>
         <AppText variant="section" style={styles.center}>{p.outcome.status === 'cancelled' ? s.cancelledDone : p.outcome.status === 'queued' ? s.queuedDone : s.returnedDone}</AppText>
         <Button label={s.backToRun} onPress={p.onDone} />
       </View>
@@ -35,9 +39,10 @@ export function StopView(p: StopViewProps) {
   }
   if (p.loadError || !p.stop) {
     return (
-      <View style={[styles.screen, styles.doneBox]}>
-        {p.loadError ? <AppText variant="bodyStrong" style={styles.center}>{s.loadError}</AppText> : null}
-        <Button label={s.back} onPress={p.onBack} variant="secondary" />
+      <View style={styles.screen}>
+        <StatusBar barStyle="light-content" />
+        <Header safeTop tone="dark" title={t(p.lang).riderRun.title} onBack={p.onBack} backLabel={s.back} />
+        {p.loadError ? <EmptyState icon="truck" title={s.loadError} /> : <View style={styles.wait}><Skeleton rows={4} rowHeight={110} /></View>}
       </View>
     );
   }
@@ -61,15 +66,7 @@ export function StopView(p: StopViewProps) {
   return (
     <View style={styles.screen}>
       <StatusBar barStyle="light-content" />
-      <View style={[styles.head, { paddingTop: insets.top }]}>
-        <View style={styles.headRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={p.onBack} style={styles.back}>
-            <Icon name="back" size={22} color={colors.white} strokeWidth={2.2} />
-          </Pressable>
-          <AppText style={styles.headTitle}>{s.orderNo.replace('{n}', String(o.id))}</AppText>
-          {o.km != null ? <View style={styles.kmPill}><AppText style={styles.kmText}>{`${o.km} km`}</AppText></View> : null}
-        </View>
-      </View>
+      <Header safeTop tone="dark" title={s.orderNo.replace('{n}', String(o.id))} onBack={p.onBack} backLabel={s.back} right={o.km != null ? <View style={styles.kmPill}><AppText style={styles.kmText}>{`${o.km} km`}</AppText></View> : null} />
       <ScrollView contentContainerStyle={styles.body}>
         {nav ? (
           <View style={styles.map} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -128,9 +125,9 @@ export function StopView(p: StopViewProps) {
           {p.sendError ? <AppText variant="bodyStrong" color={colors.kumkum}>{s.error}</AppText> : null}
         </View>
       </ScrollView>
-      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
+      <BottomBar>
         <Button label={s.handedOver.replace('{amount}', rupees(o.total))} onPress={p.onHandedOver} disabled={p.sending} />
-      </View>
+      </BottomBar>
     </View>
   );
 }
@@ -139,21 +136,19 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   doneBox: { justifyContent: 'center', padding: 24, gap: 16 },
   center: { textAlign: 'center' },
-  back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  head: { backgroundColor: colors.text },
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingLeft: 4, paddingRight: 14 },
-  headTitle: { flex: 1, fontFamily: FONT.title, fontSize: 18, lineHeight: 24, color: colors.white },
-  kmPill: { backgroundColor: colors.turmeric, borderRadius: radii.tag, paddingHorizontal: 8, paddingVertical: 4 },
-  kmText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, color: colors.text },
-  map: { height: 120, marginHorizontal: -12, marginTop: -12, backgroundColor: colors.shopGreenTint, overflow: 'hidden' },
+  kmPill: { backgroundColor: colors.turmeric, borderRadius: 999, marginRight: 8, paddingHorizontal: 12, paddingVertical: 4 },
+  kmText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17, color: colors.text },
+  map: { height: 120, marginHorizontal: -16, marginTop: -16, backgroundColor: colors.shopGreenTint, overflow: 'hidden' },
   road: { position: 'absolute', backgroundColor: colors.white },
   roadH: { left: 0, right: 0, top: 36, height: 10 },
   roadV: { top: 0, bottom: 0, left: '55%', width: 10 },
   mapPin: { position: 'absolute', left: '51%', top: 26 },
   tileText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19 },
-  reasonText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 17, textAlign: 'center' },
-  body: { padding: 12, gap: 10, paddingBottom: 24 },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 14, gap: 8 },
+  reasonText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  wait: { padding: 16 },
+  doneIcon: { alignSelf: 'center', width: 80, height: 80, borderRadius: 40, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
+  body: { padding: 16, gap: 14, paddingBottom: 24 },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 8, boxShadow: shadows.card },
   rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
   flex: { flex: 1 },
   amt: { alignItems: 'flex-end' },
@@ -169,5 +164,4 @@ const styles = StyleSheet.create({
   reason: { flex: 1, minHeight: 52, paddingVertical: 6, borderRadius: radii.add, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   reasonOn: { borderColor: colors.kumkum, backgroundColor: tags.full.bg },
   confirm: { marginTop: 8 },
-  bottom: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
 });

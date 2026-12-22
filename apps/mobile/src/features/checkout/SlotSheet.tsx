@@ -109,7 +109,7 @@ export function SlotSheet({ visible, lang, today, slots, selected, onSelect, onC
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 4 },
-  title: { fontFamily: FONT.title, fontSize: 20, lineHeight: 26 },
+  title: { fontFamily: FONT.title, fontSize: 20, lineHeight: 27 },
   sub: { fontSize: 13, lineHeight: 18, color: colors.textMuted, marginTop: 4 },
   list: { flexGrow: 0, flexShrink: 1 },
   listBody: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 12, borderRadius: radii.card, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.white },
   rowOn: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
   rowOff: { backgroundColor: colors.page, borderColor: colors.divider },
-  slot: { fontFamily: FONT.title, fontSize: 16, lineHeight: 21 },
+  slot: { fontFamily: FONT.title, fontSize: 16, lineHeight: 22 },
   muted: { color: colors.textMuted },
   note: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
   tag: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },

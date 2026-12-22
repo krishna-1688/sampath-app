@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { SafeAreaView } from 'react-native';
 import { router } from 'expo-router';
 import { summarizeRun } from '@sampath/shared';
 import { SummaryView } from '../../src/features/rider/SummaryView';
@@ -16,9 +15,7 @@ export default function SummaryScreen() {
   const [handedOver, setHandedOver] = useState(false);
   const dateLabel = new Intl.DateTimeFormat(lang === 'ta' ? 'ta-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date());
   return (
-    <SafeAreaView style={{ flex: 1 }}>
       <SummaryView lang={lang} dateLabel={dateLabel} summary={summarizeRun(r.run?.orders ?? [])} handedOver={handedOver}
         onHandOver={() => setHandedOver(true)} onBack={() => router.back()} onDone={() => router.replace('/(rider)/run' as never)} />
-    </SafeAreaView>
   );
 }

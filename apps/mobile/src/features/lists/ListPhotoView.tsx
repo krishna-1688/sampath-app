@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, tap, t, type Lang } from '@sampath/shared';
+import { colors, radii, t, type Lang } from '@sampath/shared';
+import { Header } from '../../ui/Header';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { MAX_LIST_PHOTOS } from './useSendList';
@@ -31,15 +32,7 @@ export function ListPhotoView({ lang, photos, full, error, onTake, onPick, onRem
   return (
     <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
       <StatusBar barStyle="light-content" />
-      <View style={styles.top}>
-        <Pressable accessibilityRole="button" accessibilityLabel={s.close} onPress={onClose} style={styles.iconBtn}>
-          <Icon name="close" size={24} color={colors.white} strokeWidth={2.4} />
-        </Pressable>
-        <AppText accessibilityRole="header" style={styles.title}>
-          {photos.length > 0 ? s.count.replace('{n}', String(photos.length)).replace('{max}', String(MAX_LIST_PHOTOS)) : s.title}
-        </AppText>
-        <View style={styles.iconBtn} />
-      </View>
+      <Header tone="dark" backIcon="close" title={photos.length > 0 ? s.count.replace('{n}', String(photos.length)).replace('{max}', String(MAX_LIST_PHOTOS)) : s.title} onBack={onClose} backLabel={s.close} />
 
       <View style={styles.frame}>
         {last ? <Image source={{ uri: last }} style={StyleSheet.absoluteFill} contentFit="contain" /> : null}
@@ -91,10 +84,7 @@ export function ListPhotoView({ lang, photos, full, error, onTake, onPick, onRem
 const C = 34; // corner bracket length
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.text },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 6 },
-  iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: FONT.title, fontSize: 16, lineHeight: 21, color: colors.white },
-  frame: { flex: 1, marginHorizontal: 16, marginVertical: 12, borderRadius: 8, backgroundColor: colors.textChip, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  frame: { flex: 1, marginHorizontal: 16, marginVertical: 12, borderRadius: radii.surface, backgroundColor: colors.textChip, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   corner: { position: 'absolute', width: C, height: C, borderColor: colors.turmeric },
   tl: { top: 24, left: 24, borderTopWidth: 4, borderLeftWidth: 4 },
   tr: { top: 24, right: 24, borderTopWidth: 4, borderRightWidth: 4 },
@@ -108,7 +98,7 @@ const styles = StyleSheet.create({
   thumb: { width: 52, height: 70, borderRadius: 8, borderWidth: 2, borderColor: colors.white, overflow: 'visible', backgroundColor: colors.textChip },
   slot: { borderStyle: 'dashed', borderColor: colors.textMuted, backgroundColor: 'transparent' },
   badge: { position: 'absolute', top: -9, right: -9, width: 22, height: 22, borderRadius: 11, backgroundColor: colors.shopGreen, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.text },
-  badgeText: { fontFamily: FONT.title, fontSize: 11, lineHeight: 14, color: colors.white },
+  badgeText: { fontFamily: FONT.title, fontSize: 11, lineHeight: 15, color: colors.white },
   remove: { position: 'absolute', bottom: -4, right: -4, width: 26, height: 26, borderRadius: 13, backgroundColor: colors.kumkum, alignItems: 'center', justifyContent: 'center' },
   taken: { flex: 1, textAlign: 'right', fontSize: 13, lineHeight: 18, color: colors.chipBorder },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
@@ -117,6 +107,6 @@ const styles = StyleSheet.create({
   shutter: { width: 76, height: 76, borderRadius: 38, borderWidth: 5, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   shutterInner: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white },
   next: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 22, borderRadius: radii.buttonSecondary, backgroundColor: colors.turmeric },
-  nextText: { fontFamily: FONT.title, fontSize: 16, lineHeight: 21, color: colors.text },
+  nextText: { fontFamily: FONT.title, fontSize: 16, lineHeight: 22, color: colors.text },
   off: { opacity: 0.4 },
 });

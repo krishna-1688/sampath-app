@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   hintText: { flex: 1, fontSize: 13, lineHeight: 19 },
   section: { gap: 10 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  sec: { fontFamily: FONT.title, fontSize: 18, lineHeight: 22 },
+  sec: { fontFamily: FONT.title, fontSize: 18, lineHeight: 25 },
   clear: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { minHeight: tap.min, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.chipBg },

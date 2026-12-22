@@ -1,7 +1,10 @@
 import { Image } from 'expo-image';
-import { Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { StatusBar, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Switch, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, tap, t, type Lang } from '@sampath/shared';
+import { colors, radii, shadows, tap, t, type Lang } from '@sampath/shared';
+import { BottomBar } from '../../ui/BottomBar';
+import { Field } from '../../ui/Field';
+import { Header } from '../../ui/Header';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { Icon, type IconName } from '../../ui/Icon';
@@ -44,6 +47,7 @@ export function ListSendView(p: ListSendViewProps) {
   if (p.sentOrderId !== null) {
     return (
       <View style={[styles.sent, { paddingTop: insets.top + 24 }]}>
+        <StatusBar barStyle="dark-content" />
         <View style={styles.tick}><Icon name="check" size={36} color={colors.headerGreen} strokeWidth={3} /></View>
         <AppText accessibilityRole="header" style={styles.sentTitle}>{s.sentTitle}</AppText>
         <AppText style={styles.sentBody}>{s.sentBody}</AppText>
@@ -74,18 +78,8 @@ export function ListSendView(p: ListSendViewProps) {
   );
   const photos = p.photos ?? [];
   return (
-    <View style={styles.page}>
-      <View style={[styles.top, { paddingTop: insets.top }]}>
-        <View style={styles.topRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={p.onBack} style={styles.iconBtn}>
-            <Icon name="back" size={22} strokeWidth={2.2} />
-          </Pressable>
-          <View style={styles.flex}>
-            <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
-            <AppText style={styles.sub}>{s.how}</AppText>
-          </View>
-        </View>
-      </View>
+    <KeyboardAvoidingView behavior="padding" style={styles.page}>
+      <Header safeTop title={s.title} subtitle={s.how} onBack={p.onBack} backLabel={s.back} />
       <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
         <View style={styles.card}>
           <View style={styles.cardHead}>
@@ -102,7 +96,7 @@ export function ListSendView(p: ListSendViewProps) {
             ) : null}
           </ScrollView>
           <AppText style={styles.label}>{s.noteTitle}<AppText style={styles.optional}>{` · ${s.optional}`}</AppText></AppText>
-          <TextInput accessibilityLabel={s.note} placeholder={s.notePlaceholder} placeholderTextColor={colors.textMuted} multiline numberOfLines={3} value={p.note} onChangeText={p.onNote} style={styles.input} />
+          <Field accessibilityLabel={s.note} placeholder={s.notePlaceholder} multiline numberOfLines={3} value={p.note} onChangeText={p.onNote} />
         </View>
 
         <View style={styles.card}>
@@ -138,10 +132,10 @@ export function ListSendView(p: ListSendViewProps) {
         ) : null}
         {p.error ? <AppText variant="bodyStrong" color={colors.kumkum}>{err[p.error] ?? err.unknown}</AppText> : null}
       </ScrollView>
-      <View style={[styles.foot, { paddingBottom: 12 + insets.bottom }]}>
+      <BottomBar>
         <Button label={p.busy ? s.sending : s.send} onPress={p.onSend} disabled={p.busy} />
-      </View>
-    </View>
+      </BottomBar>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -149,27 +143,21 @@ const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
   full: { alignSelf: 'stretch' },
-  top: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4, paddingRight: 16 },
-  iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: FONT.title, fontSize: 19, lineHeight: 24 },
-  sub: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
-  body: { padding: 12, gap: 12, paddingBottom: 24 },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, borderWidth: 1, borderColor: colors.divider, padding: 14, gap: 10 },
+  body: { padding: 16, gap: 14, paddingBottom: 24 },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, boxShadow: shadows.card, padding: 16, gap: 12 },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
-  sec: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
+  sec: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
   thumbs: { gap: 10 },
   thumb: { width: 84, height: 112, borderRadius: 12, backgroundColor: colors.iconBg },
   addPage: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.shopGreen, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', gap: 4 },
-  addText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, color: colors.shopGreen },
+  addText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17, color: colors.shopGreen },
   label: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, marginTop: 4 },
   optional: { fontSize: 13, color: colors.textMuted },
-  input: { minHeight: 64, borderWidth: 1, borderColor: colors.chipBorder, borderRadius: radii.buttonSecondary, padding: 12, fontSize: 14, color: colors.text, textAlignVertical: 'top' },
   row: { gap: 10, paddingVertical: 4 },
   rowSep: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 12 },
   rowHead: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.iconBg, alignItems: 'center', justifyContent: 'center' },
-  rowTitle: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
+  rowIcon: { width: 40, height: 40, borderRadius: 10, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
   rowSub: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
   change: { minHeight: tap.min, justifyContent: 'center', paddingLeft: 8 },
   link: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen },
@@ -179,9 +167,8 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 14, lineHeight: 19, color: colors.text },
   chipTextOn: { fontFamily: FONT.bodyStrong, color: colors.shopGreen },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  foot: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.divider },
-  sent: { flex: 1, alignItems: 'center', padding: 24, gap: 12, backgroundColor: colors.white },
+  sent: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: colors.white },
   tick: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.turmeric, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
-  sentTitle: { fontFamily: FONT.title, fontSize: 24, lineHeight: 30, textAlign: 'center' },
+  sentTitle: { fontFamily: FONT.title, fontSize: 24, lineHeight: 33, textAlign: 'center' },
   sentBody: { fontSize: 15, lineHeight: 22, color: colors.textMuted, textAlign: 'center' },
 });

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { colors, t, type Lang } from '@sampath/shared';
+import { colors, radii, shadows, t, type Lang } from '@sampath/shared';
 import type { OrderErrorCode } from '@sampath/api';
+import { BottomBar } from '../../ui/BottomBar';
+import { Header } from '../../ui/Header';
 import { AppText } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { Stepper } from '../../ui/Stepper';
@@ -21,6 +23,7 @@ export interface EditOrderViewProps {
   onSave: () => void;
   onCancel: () => void;
   onShopCall: () => void;
+  onBack?: () => void;
 }
 
 export function EditOrderView(p: EditOrderViewProps) {
@@ -30,17 +33,17 @@ export function EditOrderView(p: EditOrderViewProps) {
   const err: Partial<Record<OrderErrorCode, string>> = { not_editable: s.tooLate, unavailable: s.errUnavailable, max_qty: s.errMaxQty, below_min: s.errBelowMin, empty_cart: s.errEmpty };
   const message = p.state === 'error' ? err[p.errorCode ?? 'unknown'] ?? s.errUnknown : p.state === 'saved' ? s.saved : null;
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <AppText variant="title" accessibilityRole="header">{s.title.replace('{n}', String(p.orderId))}</AppText>
+    <View style={styles.page}>
+    <Header safeTop title={s.title.replace('{n}', String(p.orderId))} onBack={p.onBack} backLabel={t(p.lang).shell.back} />
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.screen}>
       {p.lines.map((l) => (
         <View key={l.variantId} style={styles.line}>
-          <View style={{ flex: 1 }}><AppText variant="body">{l.name}</AppText><AppText variant="small" color={colors.textMuted}>{l.size}</AppText></View>
+          <View style={styles.scroll}><AppText variant="bodyStrong">{l.name}</AppText><AppText variant="small" color={colors.textMuted}>{l.size}</AppText></View>
           <Stepper value={l.qty} max={99} onChange={(n) => p.onQty(l.variantId, n)} onRemove={() => p.onRemove(l.variantId)} labels={labels.stepper} />
         </View>
       ))}
       {message ? <AppText variant="bodyStrong" color={p.state === 'error' ? colors.kumkum : colors.shopGreen}>{message}</AppText> : null}
       {p.state === 'error' && p.errorCode === 'not_editable' ? <Button label={t(p.lang).orderPage.callShop} variant="secondary" onPress={p.onShopCall} /> : null}
-      {p.cancelOnly ? null : <Button label={s.save} onPress={p.onSave} disabled={!p.dirty || p.state === 'saving'} />}
       {asking ? (
         <View style={styles.ask}>
           <AppText variant="bodyStrong">{s.cancelAsk}</AppText>
@@ -51,11 +54,15 @@ export function EditOrderView(p: EditOrderViewProps) {
         <Button label={s.cancel} variant="secondary" onPress={() => setAsking(true)} />
       )}
     </ScrollView>
+    {p.cancelOnly ? null : <BottomBar><Button label={s.save} onPress={p.onSave} disabled={!p.dirty || p.state === 'saving'} loading={p.state === 'saving'} /></BottomBar>}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 16, gap: 12, backgroundColor: colors.page },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.white, padding: 12, borderRadius: 12 },
-  ask: { gap: 8, padding: 12, backgroundColor: colors.white, borderRadius: 12 },
+  page: { flex: 1, backgroundColor: colors.page },
+  scroll: { flex: 1 },
+  screen: { padding: 16, gap: 12, paddingBottom: 32 },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.white, padding: 14, borderRadius: radii.card, boxShadow: shadows.card },
+  ask: { gap: 10, padding: 16, backgroundColor: colors.white, borderRadius: radii.surface, boxShadow: shadows.card },
 });

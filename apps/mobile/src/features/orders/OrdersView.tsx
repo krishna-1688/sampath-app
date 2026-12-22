@@ -1,6 +1,10 @@
 import { Pressable, SectionList, StyleSheet, View } from 'react-native';
-import { CUSTOMER_STEPS, colors, customerStep, orderChip, radii, tags, rupees, t, tap, type Lang, type OrderStatus } from '@sampath/shared';
+import { CUSTOMER_STEPS, colors, customerStep, orderChip, radii, shadows, tags, rupees, t, tap, type Lang, type OrderStatus } from '@sampath/shared';
 import type { OrderRow } from '@sampath/api';
+import { EmptyState } from '../../ui/EmptyState';
+import { Header } from '../../ui/Header';
+import { Skeleton } from '../../ui/Skeleton';
+import { pressScale, useReducedMotion } from '../../ui/press';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
@@ -36,6 +40,7 @@ const istDay = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().s
 
 export function OrdersView(p: OrdersViewProps) {
   const all = t(p.lang);
+  const reduced = useReducedMotion();
   const s = all.ordersPage;
   const chipLabel = s.chip as Record<string, string>;
   const months = all.slotSheet.months.split(' ');
@@ -73,7 +78,7 @@ export function OrdersView(p: OrdersViewProps) {
       : null;
     return (
       <Pressable accessibilityRole="button" accessibilityLabel={`${s.open} ${item.id}`} onPress={() => p.onOpen(item.id)}
-        style={[styles.card, chip.needsOk && styles.cardAsk, item.status === 'cancelled' && styles.cardDim]}>
+        style={(st) => [styles.card, pressScale(reduced, st), chip.needsOk && styles.cardAsk, item.status === 'cancelled' && styles.cardDim]}>
         <View style={styles.head}>
           <View style={styles.flex}>
             <AppText style={styles.orderTitle}>{title}</AppText>
@@ -109,21 +114,22 @@ export function OrdersView(p: OrdersViewProps) {
 
   return (
     <View style={styles.screen}>
-      <View style={styles.top}>
-        <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
+      <Header title={s.title} onBack={p.onBack} backLabel={all.shell.back}>
         <View style={styles.tabs} accessibilityRole="tablist">
           {(['items', 'list'] as const).map((k) => (
             <Pressable key={k} accessibilityRole="tab" accessibilityLabel={k === 'items' ? s.tabOrders : s.tabLists} accessibilityState={{ selected: p.tab === k }}
               onPress={() => p.onTab(k)} style={[styles.tab, p.tab === k && styles.tabOn]}>
-              <AppText style={[styles.tabText, { color: p.tab === k ? colors.shopGreen : colors.textChip }]}>{k === 'items' ? s.tabOrders : s.tabLists}</AppText>
+              <AppText style={[styles.tabText, { color: p.tab === k ? colors.white : colors.textChip }]}>{k === 'items' ? s.tabOrders : s.tabLists}</AppText>
             </Pressable>
           ))}
         </View>
-      </View>
+      </Header>
       {p.error ? (
-        <View style={styles.center}><AppText variant="body">{s.error}</AppText><Button label={s.retry} onPress={p.onRetry} /></View>
+        <EmptyState icon="list" title={s.error} actionLabel={s.retry} onAction={p.onRetry} />
       ) : p.rows.length === 0 && !p.loading ? (
-        <View style={styles.center}><AppText variant="body" color={colors.textMuted}>{p.tab === 'list' ? s.emptyLists : s.empty}</AppText></View>
+        <EmptyState icon={p.tab === 'list' ? 'camera' : 'bag'} title={p.tab === 'list' ? s.emptyLists : s.empty} />
+      ) : p.rows.length === 0 ? (
+        <View style={styles.wait}><Skeleton rows={4} rowHeight={128} /></View>
       ) : (
         <SectionList
           sections={sections}
@@ -143,23 +149,22 @@ export function OrdersView(p: OrdersViewProps) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
-  top: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  title: { fontFamily: FONT.title, fontSize: 24, lineHeight: 30, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
-  tabs: { flexDirection: 'row', paddingHorizontal: 8 },
-  tab: { minHeight: tap.min, paddingHorizontal: 10, justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: 'transparent' },
-  tabOn: { borderBottomColor: colors.shopGreen },
-  tabText: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
-  list: { padding: 12, paddingBottom: 24 },
-  section: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, letterSpacing: 1.2, color: colors.textMuted, marginTop: 12, marginBottom: 10, marginLeft: 4 },
-  gap: { height: 10 },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 14, gap: 10, borderWidth: 1, borderColor: colors.divider },
+  tabs: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, padding: 4, gap: 4, borderRadius: 999, backgroundColor: colors.chipBg },
+  tab: { flex: 1, minHeight: tap.min, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 999 },
+  tabOn: { backgroundColor: colors.shopGreen },
+  tabText: { fontFamily: FONT.title, fontSize: 15, lineHeight: 21 },
+  wait: { padding: 16 },
+  list: { padding: 16, paddingTop: 4, paddingBottom: 32 },
+  section: { fontFamily: FONT.title, fontSize: 12, lineHeight: 17, letterSpacing: 1.2, color: colors.textMuted, marginTop: 12, marginBottom: 10, marginLeft: 4 },
+  gap: { height: 14 },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 12, boxShadow: shadows.card },
   cardAsk: { borderWidth: 2, borderColor: colors.turmeric },
   cardDim: { opacity: 0.7 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  orderTitle: { fontFamily: FONT.title, fontSize: 16, lineHeight: 21 },
+  orderTitle: { fontFamily: FONT.title, fontSize: 16, lineHeight: 22 },
   sub: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
   chip: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
-  chipText: { fontFamily: FONT.title, fontSize: 11, lineHeight: 14, letterSpacing: 0.6 },
+  chipText: { fontFamily: FONT.title, fontSize: 11, lineHeight: 15, letterSpacing: 0.6 },
   bar: { flexDirection: 'row', gap: 4 },
   seg: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.divider },
   segOn: { backgroundColor: colors.shopGreen },
@@ -170,5 +175,4 @@ const styles = StyleSheet.create({
   bill: { minHeight: tap.min, paddingHorizontal: 14, borderRadius: radii.buttonSecondary, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white, justifyContent: 'center' },
   billText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.text },
   more: { marginTop: 12 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
 });

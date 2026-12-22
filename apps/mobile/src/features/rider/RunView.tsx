@@ -1,6 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, View, StatusBar } from 'react-native';
-import { canEndRun, colors, crateCount, nextStop, radii, rupees, t, tags, tap, totalKm, type Lang, type RiderRun, type RunStop } from '@sampath/shared';
+import { canEndRun, colors, crateCount, nextStop, radii, rupees, shadows, t, tags, tap, totalKm, type Lang, type RiderRun, type RunStop } from '@sampath/shared';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomBar } from '../../ui/BottomBar';
+import { EmptyState } from '../../ui/EmptyState';
+import { Skeleton } from '../../ui/Skeleton';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
 import { Button } from '../../ui/Button';
@@ -73,7 +76,8 @@ export function RunView(p: RunViewProps) {
             <Button label={s.retry} onPress={p.onRetry} variant="secondary" />
           </View>
         ) : null}
-        {!p.error && !p.loading && orders.length === 0 ? <AppText variant="body" color={colors.textMuted} style={styles.center}>{s.empty}</AppText> : null}
+        {!p.error && !p.loading && orders.length === 0 ? <EmptyState icon="truck" title={s.empty} /> : null}
+        {p.loading && orders.length === 0 && !p.error ? <Skeleton rows={4} rowHeight={84} /> : null}
 
         {orders.length > 0 ? (
           <>
@@ -126,12 +130,12 @@ export function RunView(p: RunViewProps) {
         ) : null}
       </ScrollView>
 
-      <View style={[styles.bottom, { paddingBottom: 12 + insets.bottom }]}>
+      <BottomBar style={styles.bottom}>
         <Pressable accessibilityRole="button" accessibilityLabel={s.endRun} accessibilityState={{ disabled: !endOk }} disabled={!endOk} onPress={p.onEnd} style={[styles.end, !endOk && styles.endOff]}>
           <AppText style={styles.endText} numberOfLines={2}>{s.endRun}</AppText>
         </Pressable>
         {next ? <View style={styles.flex2}><Button label={s.goTo.replace('{n}', String(nextNo))} onPress={() => p.onOpenStop(next.order_id)} /></View> : null}
-      </View>
+      </BottomBar>
     </View>
   );
 }
@@ -147,26 +151,26 @@ function Total({ value, label }: { value: string; label: string }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
-  header: { backgroundColor: colors.text, paddingHorizontal: 16, paddingBottom: 16, gap: 14 },
+  header: { backgroundColor: colors.text, paddingHorizontal: 16, paddingBottom: 18, gap: 14, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 },
   brand: { fontFamily: FONT.title, fontSize: 11, lineHeight: 15, letterSpacing: 1, color: colors.turmeric },
-  title: { fontFamily: FONT.title, fontSize: 21, lineHeight: 27, color: colors.white },
-  totalValue: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24, color: colors.white },
+  title: { fontFamily: FONT.title, fontSize: 21, lineHeight: 29, color: colors.white },
+  totalValue: { fontFamily: FONT.title, fontSize: 18, lineHeight: 25, color: colors.white },
   totalLabel: { fontSize: 11, lineHeight: 15, color: colors.chipBorder },
   bannerText: { flex: 1, fontSize: 14, lineHeight: 20, paddingVertical: 12, color: colors.text },
-  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
+  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 23 },
   end: { flex: 1, minHeight: 52, borderRadius: radii.button, borderWidth: 1.5, borderColor: colors.shopGreen, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   endOff: { opacity: 0.4 },
   endText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen, textAlign: 'center' },
   headerTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totals: { flexDirection: 'row', gap: 8 },
   total: { flex: 1, backgroundColor: colors.riderChip, borderRadius: radii.image, paddingVertical: 8, paddingHorizontal: 10 },
-  body: { padding: 12, gap: 10, paddingBottom: 24 },
+  body: { padding: 16, gap: 14, paddingBottom: 24 },
   note: { textAlign: 'center' },
   center: { alignItems: 'center', gap: 10, padding: 16, textAlign: 'center' },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 4, borderRadius: radii.image, backgroundColor: tags.free.bg },
   bannerBtn: { minHeight: tap.min, paddingHorizontal: 14, justifyContent: 'center' },
   listHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingHorizontal: 4 },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, overflow: 'hidden' },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, overflow: 'hidden', boxShadow: shadows.card },
   stop: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: 72 },
   stopSep: { borderTopWidth: 1, borderTopColor: colors.border },
   stopNext: { backgroundColor: colors.shopGreenTint, borderTopWidth: 2, borderBottomWidth: 2, borderColor: colors.shopGreen },
@@ -178,7 +182,7 @@ const styles = StyleSheet.create({
   nextTag: { backgroundColor: colors.turmeric, borderRadius: radii.tag, paddingHorizontal: 6, paddingVertical: 2 },
   amt: { alignItems: 'flex-end' },
   loadBtn: { minHeight: tap.min, minWidth: tap.min, alignItems: 'center', justifyContent: 'center' },
-  bottom: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  bottom: { flexDirection: 'row' },
   flex: { flex: 1 },
   flex2: { flex: 2 },
 });

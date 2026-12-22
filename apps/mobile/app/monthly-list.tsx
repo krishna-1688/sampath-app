@@ -4,6 +4,7 @@ import { MonthlyListView } from '../src/features/lists/MonthlyListView';
 import { useMonthlyLists } from '../src/features/lists/useMonthlyLists';
 import { getAddressService } from '../src/addressService';
 import { getListsService } from '../src/listsService';
+import { goBack } from '../src/ui/goBack';
 import { useLang } from '../src/i18n';
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -27,6 +28,6 @@ export default function MonthlyListScreen() {
   };
   return (
     <MonthlyListView lang={lang} lists={m.lists} busy={m.busy} error={local ?? m.error} sentOrderId={m.sentOrderId} onSend={(id) => void send(id)}
-      onRemove={(id) => void m.remove(id)} onDay={(id, d) => void m.setDay(id, d)} onViewOrder={(id) => router.replace(`/order/${id}` as never)} />
+      onRemove={(id) => void m.remove(id)} onDay={(id, d) => void m.setDay(id, d)} onBack={() => goBack('/account')} onViewOrder={(id) => router.replace(`/order/${id}` as never)} />
   );
 }
