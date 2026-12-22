@@ -200,3 +200,11 @@ Not checked on a phone: the rider app and list photos with live data (needs a ri
 Not run: pgTAP, `supabase db reset`, `gen:types` (Docker does not answer).
 Next: Krishna's own phone test, then the first Android build (Expo account), which is also the first use of our own map key.
 Tests: mobile 687, shared 196, admin 311 green; api 164 (orders, addresses, quote, simulation) after the last change, all 534 before it. `audit-screens.test.tsx`: the "both address screens close" test pressed the invented "Melur" button; it now types the village. Its checks are the same.
+
+## 2026-12-22 (night, 2) · m1-design-system · Minimum order in the cart bars (D-033), sign-out (D-034)
+Done, tests first: the floating cart bar and the cart page's bottom bar say how much to add to order, the minimum, and how much more for free delivery. The amount counts offers like the server does; the floating total leaves out the delivery fee so the numbers add up.
+Found and fixed while preparing the live test: signing out ended every session of the account (D-034); a signed-out cart showed zone A's fee and gap (OQ-28).
+Seen on the emulator, Tamil, live data: below the minimum (₹286, "add ₹14") and above it (₹354, "₹146 more for free delivery"), search page, Home and cart.
+Next: rider app and shop tablet with live orders. Both sign-in pages are open; the login codes are Krishna's to type.
+Tests: mobile 698, shared 196, admin 311, api auth 8 green; the other api tests were not rerun (only `signOut` changed there). `shell.test.tsx` now signs in first and the fake quote in `audit-hooks.test.tsx` got its missing `subtotal` and `promo_discount`; no check was changed.
+Not run: pgTAP, `supabase db reset`, `gen:types` (Docker).

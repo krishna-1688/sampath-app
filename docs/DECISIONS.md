@@ -194,3 +194,14 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - "Use my location" waits at most 10 s for the phone (a technical limit, not a shop rule), then takes its last known position; without one the customer moves the map.
 - Applied to `sampath-pilot` on 22 Dec 2026 with Krishna's yes (0055, then 0056), after Krishna confirmed that the spot is the shop.
 - Distances are shown with one decimal (`kmText`); the server keeps three.
+
+## D-033 · Minimum order and free delivery in the cart bars (22 Dec 2026)
+- Krishna: when the cart is under the minimum order, the floating cart bar and the bar on the cart page must say how much to add to order, and how much more for free delivery.
+- Below the minimum the floating bar turns cream and says "Add ₹14 more to place your order", with "Minimum order ₹300 · ₹214 more for free delivery" under it; its strip fills towards the minimum. From the minimum on it is the green free-delivery bar again. The cart page's bottom bar says the same.
+- The amount is counted after offers, because the server checks the minimum after offers. Before, the cart page ignored offers and could ask for too little.
+- The floating bar shows the total of the items **without** the delivery fee, so that total + missing amount = minimum. The cart page shows the full amount to pay.
+- Signed out, the bars name no minimum and no free-delivery amount, because the zone is not known (OQ-28, D-008).
+
+## D-034 · Signing out ends this device's session only (22 Dec 2026)
+- `authApi.signOut` now passes `scope: 'local'`. The library's default ends every session of the account, so signing out on one phone also signed out the shop tablet or another phone on the same number.
+- Checked on `sampath-pilot`: the test customer's open sessions went from 11 to 10. To shut out a lost phone, block the account (`profiles.blocked`).

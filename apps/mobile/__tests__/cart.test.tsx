@@ -95,6 +95,23 @@ describe('useQuote', () => {
     await waitFor(() => expect(result.current.quote).not.toBeNull());
     expect(result.current.needsLocation).toBe(true);
   });
+  // OQ-28: with nobody signed in the server answers for zone A. The app must not show zone A's fee or minimum as the customer's own.
+  it('signed out: zone A numbers from the server are not taken as known', async () => {
+    useCart.getState().change(line('a'), 1);
+    setDiscoveryService(service(async () => quote({ zone: 'A', subtotal: 200, promo_discount: 20, delivery_fee: 10, free_delivery_gap: 320, min_order: 300, below_min: true, total: 190 })));
+    const { result } = await renderHook(() => useQuote());
+    await waitFor(() => expect(result.current.quote).not.toBeNull());
+    expect(result.current.needsLocation).toBe(true);
+    expect(result.current.quote).toMatchObject({ zone: '', delivery_fee: 0, free_delivery_gap: 0, min_order: 0, below_min: false, total: 180 });
+  });
+  it('signed in: the server numbers are used as they are', async () => {
+    setSession({ role: 'customer', blocked: false, expired: false });
+    useCart.getState().change(line('a'), 1);
+    const own = quote({ zone: 'B', subtotal: 200, delivery_fee: 25, free_delivery_gap: 600, min_order: 400, below_min: true, total: 225 });
+    setDiscoveryService(service(async () => own));
+    const { result } = await renderHook(() => useQuote());
+    await waitFor(() => expect(result.current.quote).toEqual(own));
+  });
   it('an empty cart makes no request', async () => {
     const svc = service(async () => quote());
     setDiscoveryService(svc);

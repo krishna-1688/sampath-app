@@ -33,7 +33,7 @@ describe('CartView', () => {
   });
   it('free-delivery line uses free_delivery_gap', async () => {
     await render(<CartView {...base} quote={quote({ free_delivery_gap: 224, delivery_fee: 10 })} />);
-    expect(screen.getByText(/224/)).toBeTruthy();
+    expect(screen.getByText(t('en').shell.cart.moreForFree.replace('{amount}', '₹224'))).toBeTruthy(); // the card; the bottom bar has its own line
   });
   it('signed out: the button reads "Log in to place order" and opens login', async () => {
     const onLogin = jest.fn();
@@ -54,6 +54,20 @@ describe('CartView', () => {
   it('below the zone minimum disables Place order and shows the amount to add', async () => {
     await render(<CartView {...base} quote={quote({ below_min: true, min_order: 300 })} />);
     expect(screen.getByRole('button', { name: en.needMore.replace('{n}', '24') }).props.accessibilityState.disabled).toBe(true);
+  });
+  it('below the minimum, the bar at the bottom also names the minimum and the amount for free delivery', async () => {
+    await render(<CartView {...base} quote={quote({ below_min: true, min_order: 300, free_delivery_gap: 224 })} />);
+    const bar = t('en').shell.cart;
+    expect(screen.getByText(`${bar.minimum.replace('{amount}', '₹300')} · ${bar.freeNote.replace('{amount}', '₹224')}`)).toBeTruthy();
+  });
+  it('the amount to add is worked out after offers, like the server does', async () => {
+    await render(<CartView {...base} quote={quote({ below_min: true, min_order: 300, promo_discount: 10 })} />);
+    expect(screen.getByRole('button', { name: en.needMore.replace('{n}', '34') })).toBeTruthy();
+  });
+  it('above the minimum, the bottom still says what is missing for free delivery', async () => {
+    await render(<CartView {...base} quote={quote({ min_order: 200, free_delivery_gap: 98 })} />);
+    expect(screen.getByText(t('en').shell.cart.freeNote.replace('{amount}', '₹98'))).toBeTruthy();
+    expect(screen.queryByText(/Minimum order/)).toBeNull();
   });
   it('Place order works when everything is fine', async () => {
     const onPlace = jest.fn();

@@ -8,7 +8,7 @@ export interface AuthLike {
       data: { session: unknown | null };
       error: { message: string } | null;
     }>;
-    signOut(): PromiseLike<{ error: { message: string } | null }>;
+    signOut(options?: { scope: 'local' }): PromiseLike<{ error: { message: string } | null }>;
   };
 }
 
@@ -38,7 +38,7 @@ export function authApi(client: AuthLike) {
       return data.session;
     },
     async signOut(): Promise<void> {
-      const { error } = await client.auth.signOut();
+      const { error } = await client.auth.signOut({ scope: 'local' }); // this device only; the default ends every session of the account
       if (error) throw new AuthError('server', error.message);
     },
   };

@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import { router } from 'expo-router';
 import { Screen } from '../src/ui/Screen';
+import { setSession } from '../src/auth/session';
 import { ShellCartBar, TabShell } from '../src/ui/TabShell';
 import { useCart } from '../src/stores/cart';
 import { setDiscoveryService } from '../src/discoveryService';
@@ -23,6 +24,7 @@ const quote = {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  setSession({ role: 'customer', blocked: false, expired: false }); // fee, minimum and free delivery are only known for a signed-in customer (OQ-28)
   useCart.setState({ cart: [] });
   setDiscoveryService({ quote: jest.fn().mockResolvedValue(quote) } as never);
 });
@@ -90,6 +92,46 @@ describe('TabShell', () => {
     await render(<TabShell active="home" cartBar><Text>body</Text></TabShell>);
     expect(await screen.findByText(/₹488/)).toBeTruthy();
     expect(screen.queryByText(t('ta').shell.cart.free)).toBeNull();
+  });
+
+  // Krishna, 22 Dec 2026: the bar must say what is missing before an order is possible, then what is missing for free delivery.
+  describe('below the minimum order', () => {
+    const low = { ...quote, subtotal: 273, total: 283, delivery_fee: 10, min_order: 300, below_min: true, free_delivery_gap: 227 };
+    const show = async (q: object) => {
+      setDiscoveryService({ quote: jest.fn().mockResolvedValue(q) } as never);
+      useCart.setState({ cart: [{ variantId: 'v1', productId: 'p1', qty: 2 }] });
+      await render(<TabShell active="home" cartBar><Text>body</Text></TabShell>);
+      await screen.findByText(/ · ₹/);
+    };
+    const ta = t('ta');
+    it('says first how much more is needed to order, then the minimum and the free-delivery amount', async () => {
+      await show(low);
+      expect(screen.getByText(ta.cartPage.needMore.replace('{n}', '27'))).toBeTruthy();
+      expect(screen.getByText(`${ta.shell.cart.minimum.replace('{amount}', '₹300')} · ${ta.shell.cart.freeNote.replace('{amount}', '₹227')}`)).toBeTruthy();
+      expect(screen.queryByText(ta.shell.cart.moreForFree.replace('{amount}', '₹227'))).toBeNull();
+    });
+    it('shows the total of the items without the delivery fee, so that total + missing amount = minimum', async () => {
+      await show(low);
+      expect(screen.getByText(/ · ₹273$/)).toBeTruthy();
+      expect(screen.queryByText(/₹283/)).toBeNull();
+    });
+    it('the strip fills towards the minimum, not towards free delivery', async () => {
+      await show(low);
+      expect(StyleSheet.flatten(screen.getByTestId('cartbar-progress').props.style).width).toBe('91%');
+    });
+    it('counts offers the way the server does: the minimum is checked after the discount', async () => {
+      await show({ ...low, subtotal: 310, promo_discount: 37 });
+      expect(screen.getByText(ta.cartPage.needMore.replace('{n}', '27'))).toBeTruthy();
+    });
+    it('reads the missing amount to a screen reader too', async () => {
+      await show(low);
+      expect(screen.getByTestId('cartbar').props.accessibilityHint).toContain('₹27');
+    });
+    it('goes back to the free-delivery line once the minimum is reached', async () => {
+      await show({ ...low, below_min: false, subtotal: 310 });
+      expect(screen.getByText(ta.shell.cart.moreForFree.replace('{amount}', '₹227'))).toBeTruthy();
+      expect(screen.queryByText(/₹300/)).toBeNull();
+    });
   });
 
   // M14.7d (design 9): the listing has the cart bar without the bottom bar.

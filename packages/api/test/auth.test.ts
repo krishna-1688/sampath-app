@@ -45,4 +45,10 @@ describe('authApi', () => {
     await authApi(c).signOut();
     expect(c.auth.signOut).toHaveBeenCalled();
   });
+  // The library's own default ends every session of the account: signing out on one phone logged out the tablet too.
+  it('signs out this device only', async () => {
+    const c = fake();
+    await authApi(c).signOut();
+    expect(c.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
 });

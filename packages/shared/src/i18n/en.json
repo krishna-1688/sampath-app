@@ -746,7 +746,7 @@
     "estimate": "This is an estimate. The final bill comes when we pack. Missing or swapped items are taken off or changed.",
     "afterLocation": "after you set your location",
     "loginToOrder": "Log in to place order",
-    "needMore": "Add ₹{n} more",
+    "needMore": "Add ₹{n} more to place your order",
     "unavailable": "Not available now",
     "emptyTitle": "Your cart is empty",
     "emptyBody": "Add what you need and it shows up here",
@@ -1381,6 +1381,8 @@
       "items": "{n} items",
       "oneItem": "1 item",
       "moreForFree": "Add {amount} more for free delivery",
+      "minimum": "Minimum order {amount}",
+      "freeNote": "{amount} more for free delivery",
       "free": "Free delivery unlocked",
       "view": "View cart"
     },

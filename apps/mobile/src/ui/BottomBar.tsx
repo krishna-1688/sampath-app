@@ -17,7 +17,7 @@ export function useBottomSpace(min = 12): number {
 }
 
 /** Room a scrolling page leaves so that the floating cart bar never covers its last row. */
-export const CART_BAR_ROOM = 124;
+export const CART_BAR_ROOM = 146;
 
 /** The bar with the page's main button, always in reach and clear of the phone's navigation bar. */
 export function BottomBar({ children, style, testID }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string }) {

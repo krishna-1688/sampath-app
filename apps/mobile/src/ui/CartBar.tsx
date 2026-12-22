@@ -21,6 +21,8 @@ export interface CartBarProps {
   total: number | null;
   /** Rupees still needed for free delivery; 0 or less means unlocked. Null before the delivery zone is known. */
   freeDeliveryGap: number | null;
+  /** The cart is below the shop's minimum: said first, because no order is possible yet. */
+  below?: { title: string; note: string | null; progress: number } | null;
   labels: CartBarLabels;
   onOpenCart: () => void;
   /** Pictures of what is in the cart, newest last; at most three are drawn. */
@@ -40,7 +42,7 @@ export function CartBar(p: CartBarProps) {
   // While it sinks, the bar keeps its last contents instead of "0 items".
   const last = useRef(p);
   if (visible) last.current = p;
-  const { itemCount, total, freeDeliveryGap, labels, onOpenCart, thumbs = [] } = last.current;
+  const { itemCount, total, freeDeliveryGap, labels, onOpenCart, thumbs = [], below = null } = last.current;
 
   useEffect(() => {
     if (visible) {
@@ -75,8 +77,17 @@ export function CartBar(p: CartBarProps) {
 
   return (
     <Animated.View style={[styles.wrap, { transform: [{ translateY: slide }, { scale: nod }] }]}>
-      <Pressable testID="cartbar" accessibilityRole="button" accessibilityLabel={labels.viewCart} onPress={() => { tapHaptic(); onOpenCart(); }} style={(s) => [styles.shell, pressScale(reduced, s)]}>
-        {known ? (
+      <Pressable testID="cartbar" accessibilityRole="button" accessibilityLabel={labels.viewCart} accessibilityHint={below ? [below.title, below.note].filter(Boolean).join('. ') : undefined} onPress={() => { tapHaptic(); onOpenCart(); }} style={(s) => [styles.shell, below && styles.shellBelow, pressScale(reduced, s)]}>
+        {below ? (
+          <View style={styles.free}>
+            <View style={styles.freeRow}>
+              <Icon name="bag" size={16} color={colors.creamInk} strokeWidth={2.4} />
+              <AppText color={colors.creamInk} style={[styles.freeText, styles.belowTitle]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{below.title}</AppText>
+            </View>
+            <View style={[styles.track, styles.trackBelow]}><View testID="cartbar-progress" style={[styles.fill, styles.fillBelow, { width: `${below.progress}%` }]} /></View>
+            {below.note ? <AppText color={colors.creamText} style={styles.belowNote} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{below.note}</AppText> : null}
+          </View>
+        ) : known ? (
           <View style={styles.free}>
             <View style={styles.freeRow}>
               <Icon name={unlocked ? 'check' : 'truck'} size={15} color={colors.shopGreen} strokeWidth={2.4} />
@@ -118,6 +129,11 @@ const styles = StyleSheet.create({
   freeText: { flex: 1, fontFamily: FONT.bodyStrong, fontSize: 12.5, lineHeight: 18 },
   track: { height: 4, borderRadius: 2, backgroundColor: colors.white, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2, backgroundColor: colors.shopGreen },
+  shellBelow: { backgroundColor: colors.cream },
+  belowTitle: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20 },
+  belowNote: { fontSize: 12, lineHeight: 17 },
+  trackBelow: { backgroundColor: colors.creamLine },
+  fillBelow: { backgroundColor: colors.creamInk },
   bar: { minHeight: 58, borderRadius: radii.surface, backgroundColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 10, paddingRight: 10 },
   thumbs: { flexDirection: 'row' },
   thumb: { width: 36, height: 36, borderRadius: 12, borderWidth: 2, borderColor: colors.white, overflow: 'hidden', backgroundColor: colors.white },

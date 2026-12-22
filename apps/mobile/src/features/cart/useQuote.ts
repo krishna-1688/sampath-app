@@ -5,6 +5,11 @@ import { useAddressVersion } from '../../stores/addressVersion';
 import { useSession } from '../../auth/session';
 import { getDiscoveryService } from '../../discoveryService';
 
+/** Nobody signed in, so no address: the server then answers for zone A, whose fee and minimum may not be this customer's (OQ-28, D-008). */
+const withoutZone = (q: Quote): Quote => ({
+  ...q, zone: '', delivery_fee: 0, free_delivery_gap: 0, min_order: 0, below_min: false, total: q.subtotal - q.promo_discount,
+});
+
 /** The cart screen shows what cart_quote says; the phone never works out a price (D-005). */
 export function useQuote() {
   const cart = useCart((s) => s.cart);
@@ -29,7 +34,7 @@ export function useQuote() {
     try {
       const q = await d.quote(cart);
       if (mine !== latest.current) return;
-      setQuote(q);
+      setQuote(who ? q : withoutZone(q));
       setError(false);
     } catch {
       if (mine === latest.current) setError(true); // the cart itself is untouched

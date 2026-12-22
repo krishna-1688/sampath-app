@@ -17,6 +17,7 @@ import { Skeleton } from '../../ui/Skeleton';
 import { pressScale, tapHaptic, useReducedMotion } from '../../ui/press';
 import { itemLabels } from '../../ui/itemLabels';
 import { labelName } from '../address/labelName';
+import { orderGap } from './orderGap';
 
 export type MissingChoice = 'call' | 'replace' | 'remove';
 export type PayMode = 'upi' | 'cash';
@@ -139,7 +140,7 @@ export function CartView(p: CartViewProps) {
   }
   const q = p.quote;
   const anyUnavailable = q.lines.some((l) => !l.available);
-  const gap = Math.max(0, q.min_order - q.subtotal);
+  const gap = orderGap(p.lang, q);
   const needsLocation = !q.zone;
   const payMode = p.payMode ?? 'upi';
   const payLabel = payMode === 'upi' ? c.payUpi : c.payCash;
@@ -147,7 +148,7 @@ export function CartView(p: CartViewProps) {
   // One decision about the main button, in the order the customer has to deal with things.
   let cta: { label: string; disabled: boolean; onPress: () => void };
   if (!p.signedIn) cta = { label: c.loginToOrder, disabled: false, onPress: p.onLogin };
-  else if (q.below_min) cta = { label: fill(c.needMore, gap), disabled: true, onPress: p.onPlace };
+  else if (q.below_min) cta = { label: gap.title ?? s.checkout, disabled: true, onPress: p.onPlace };
   else cta = { label: s.checkout, disabled: !p.missing || anyUnavailable, onPress: p.onPlace };
   const placeReady = p.signedIn && !q.below_min;
 
@@ -306,6 +307,14 @@ export function CartView(p: CartViewProps) {
             </Pressable>
           </View>
         ) : null}
+        {!needsLocation && (gap.title || gap.note) ? (
+          <View style={[styles.gapBox, gap.title ? styles.gapBelow : null]}>
+            <Icon name={gap.title ? 'bag' : 'truck'} size={16} color={gap.title ? colors.creamInk : colors.shopGreen} strokeWidth={2.4} />
+            <View style={styles.flex}>
+              {gap.note ? <AppText color={gap.title ? colors.creamText : colors.headerGreen} style={styles.gapNote}>{gap.note}</AppText> : null}
+            </View>
+          </View>
+        ) : null}
         {placeReady ? (
           <Pressable accessibilityRole="button" accessibilityLabel={cta.label} accessibilityState={{ disabled: cta.disabled }} disabled={cta.disabled}
             onPress={() => { tapHaptic(); cta.onPress(); }} style={(st) => [styles.place, cta.disabled && styles.placeOff, pressScale(reduced, st)]}>
@@ -340,6 +349,9 @@ const styles = StyleSheet.create({
   link: { minHeight: tap.min, minWidth: tap.min, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20, color: colors.shopGreen },
   free: { backgroundColor: tags.free.bg, borderRadius: 14, padding: 12, gap: 8 },
+  gapBox: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: tags.free.bg },
+  gapBelow: { backgroundColor: colors.cream },
+  gapNote: { fontFamily: FONT.bodyStrong, fontSize: 12.5, lineHeight: 18 },
   freeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   freeText: { flex: 1, fontFamily: FONT.title, fontSize: 13, lineHeight: 18, color: colors.headerGreen },
   track: { height: 6, borderRadius: 3, backgroundColor: colors.white, overflow: 'hidden' },

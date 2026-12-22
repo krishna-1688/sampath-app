@@ -81,7 +81,7 @@ describe('useQueueFlush', () => {
 });
 
 describe('useQuote', () => {
-  const quote = (total: number) => ({ total, zone: 'A', lines: [] }) as unknown as Quote;
+  const quote = (total: number) => ({ total, subtotal: total, promo_discount: 0, zone: 'A', lines: [] }) as unknown as Quote;
   beforeEach(() => useCart.getState().clear());
   afterEach(() => { setDiscoveryService(null); useCart.getState().clear(); });
   it('a slow older answer does not replace a newer one, or come back after the cart is emptied', async () => {

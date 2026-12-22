@@ -8,6 +8,7 @@ import { CartBar } from './CartBar';
 import { useLang } from '../i18n';
 import { useCart } from '../stores/cart';
 import { useQuote } from '../features/cart/useQuote';
+import { orderGap } from '../features/cart/orderGap';
 
 const ROUTES: Record<NavKey, string> = { home: '/', categories: '/categories', orders: '/orders', account: '/account' };
 
@@ -20,13 +21,16 @@ export function ShellCartBar({ aboveNav = false }: { aboveNav?: boolean }) {
   const { quote } = useQuote();
   // Pictures come with the quote, in the order the cart holds the lines.
   const thumbs = (quote?.lines ?? []).map((l) => ({ id: l.variant_id, image: l.image ?? null, name: l.name_en }));
+  const gap = quote?.zone ? orderGap(lang, quote) : null;
   return (
     <View pointerEvents="box-none" style={[styles.float, { bottom: aboveNav ? 0 : insets.bottom }]}>
     <CartBar
       thumbs={thumbs}
       itemCount={count}
-      total={quote ? quote.total : null}
+      // The items without the delivery fee: what the minimum and free delivery are counted on, so the numbers in the bar add up.
+      total={quote ? quote.subtotal - quote.promo_discount : null}
       freeDeliveryGap={quote?.zone ? quote.free_delivery_gap : null}
+      below={gap?.title ? { title: gap.title, note: gap.note, progress: gap.progress } : null}
       labels={{
         items: (n) => (n === 1 ? s.oneItem : s.items.replace('{n}', String(n))),
         moreForFree: (amount) => s.moreForFree.replace('{amount}', amount),
