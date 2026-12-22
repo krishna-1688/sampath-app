@@ -225,3 +225,11 @@ Built, tests seen failing first: `StopMap` (house pin, blue dot, distance, "show
 Found on the test phone and fixed: an old position far away left the map zoomed out for good, so old readings are ignored and the map zooms in as the rider gets closer; the distance line covered the Google logo.
 Checked on the emulator with the sample stop (`/dev/screens?s=rstop`) and a simulated GPS: shop to house, moving the map by hand, the button. Navigate opened Google Maps Navigation as far as its first-time terms, which Krishna has to accept.
 Not checked yet: guiding itself (voice, two-wheeler route), and the rider app with the live order #197. It needs the rider sign-in on the emulator; #197 is for 23 Dec, so the rider's list shows it from then.
+
+## 2026-12-22 (night, 5) · m1-design-system · Live rider tracking (D-037, OQ-62)
+Built, tests seen failing first: migration `0057_rider_tracking.sql` (PGlite tests in `packages/api/test/rider-tracking.test.ts`, pgTAP twin not run: no Docker), sharing on the rider's phone (`features/rider/shareLocation.ts`, `riderSharing.ts`), the customer's map (`RiderMap`, `useRiderPosition`, shared `ui/TrackMap`), the shop's list (`features/live/LiveRiders`), "Open map" button.
+The tests caught a wrong age (0 seconds) for riders who do not share. Reading the code after the emulator check gave two more cases, tested and fixed: a location service left over after an app restart, and signing out during the permission question.
+Checked on the emulator: the customer's map with a sample rider moving, and that places keep coming with another app in front (positions printed by a temporary test screen, removed again).
+**0057 is NOT applied to `sampath-pilot` yet.** Until then the apps work as before: no map for the customer, nothing on the shop's list.
+Next: apply 0057, then the whole way with #197 (dated 23 Dec): out, tracking on the customer's page and the tablet, payment, cash.
+

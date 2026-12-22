@@ -105,6 +105,40 @@ describe('makeSharer: the rider shares while an order is out', () => {
     await x.sharer.onReadings([reading(13, 78)]);
     expect(x.send).toHaveBeenCalledTimes(1);
   });
+  it('after an app restart, a location service that nobody asked for is switched off', async () => {
+    const x = setup({ hasStartedLocationUpdatesAsync: jest.fn().mockResolvedValue(true) });
+    await x.sharer.onReadings([reading(11, 78)]); // Android wakes the task, but no run is open
+    await settle();
+    expect(x.send).not.toHaveBeenCalled();
+    expect(x.port.stopLocationUpdatesAsync).toHaveBeenCalledWith(SHARE_TASK);
+  });
+  it('a reading that arrives while sharing is starting does not switch it off', async () => {
+    let allow: (v: { granted: boolean }) => void = () => {};
+    const x = setup({ requestForegroundPermissionsAsync: jest.fn(() => new Promise<{ granted: boolean }>((r) => { allow = r; })) });
+    const started = x.sharer.start();
+    await settle();
+    await x.sharer.onReadings([reading(11, 78)]);
+    allow({ granted: true });
+    await started;
+    await settle();
+    expect(x.sharer.state()).toBe('on');
+    expect(x.port.stopLocationUpdatesAsync).not.toHaveBeenCalled();
+  });
+  it('signing out during the permission question ends it, and a later run can share again', async () => {
+    let allow: (v: { granted: boolean }) => void = () => {};
+    const ask = jest.fn().mockImplementationOnce(() => new Promise<{ granted: boolean }>((r) => { allow = r; })).mockResolvedValue({ granted: true });
+    const x = setup({ requestForegroundPermissionsAsync: ask });
+    const started = x.sharer.start();
+    await settle();
+    const stopped = x.sharer.stop();
+    allow({ granted: true });
+    await Promise.all([started, stopped]);
+    expect(x.sharer.state()).toBe('off');
+    await x.sharer.onReadings([reading(11, 78)]);
+    expect(x.send).not.toHaveBeenCalled();
+    await x.sharer.start();
+    expect(x.sharer.state()).toBe('on');
+  });
   it('permission refused: says so, and can be tried again', async () => {
     const x = setup({ requestForegroundPermissionsAsync: jest.fn().mockResolvedValueOnce({ granted: false }).mockResolvedValue({ granted: true }) });
     const seen: string[] = [];

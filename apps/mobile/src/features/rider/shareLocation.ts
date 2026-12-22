@@ -40,7 +40,8 @@ export function makeSharer({ port, send, notice }: { port: SharePort; send: (lat
 
   // One job at a time, so a stop can never overtake a start.
   let last: Promise<void> = Promise.resolve();
-  const job = (f: () => Promise<void>) => (last = last.then(f, f));
+  let jobs = 0;
+  const job = (f: () => Promise<void>) => { jobs++; return (last = last.then(f, f).finally(() => { jobs--; })); };
 
   const start = () => job(async () => {
     if (live) return;
@@ -60,6 +61,7 @@ export function makeSharer({ port, send, notice }: { port: SharePort; send: (lat
   const stop = () => {
     live = false; // nothing is sent from this moment on
     return job(async () => {
+      live = false; // a start that was still waiting for the permission may have set it again
       watch?.remove();
       watch = null;
       try { if (await port.hasStartedLocationUpdatesAsync(SHARE_TASK)) await port.stopLocationUpdatesAsync(SHARE_TASK); } catch { /* the service was never there */ }
@@ -69,7 +71,9 @@ export function makeSharer({ port, send, notice }: { port: SharePort; send: (lat
 
   const onReadings = async (r: Reading[]) => {
     const p = r.at(-1);
-    if (!live || !p || sending) return; // a slow network: the next reading is only seconds away
+    // Android can wake the task after the app was restarted, when no run is open: switch that service off.
+    if (!live) { if (jobs === 0) void stop(); return; }
+    if (!p || sending) return; // a slow network: the next reading is only seconds away
     sending = true;
     let over: boolean;
     try { over = !(await send(p.coords.latitude, p.coords.longitude)); }

@@ -983,7 +983,7 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
 - [ ] Apply for production access; release; counter cards and pamphlets.
 
 ## Later (v1.1, do not build yet)
-Prepaid UPI via gateway · AI reading of list photos · referral codes · monthly list subscription · rider live location for the shop (OQ-20) · Bpartner sync · iOS build · reports export.
+Prepaid UPI via gateway · AI reading of list photos · referral codes · monthly list subscription · Bpartner sync · iOS build · reports export.
 
 ---
 

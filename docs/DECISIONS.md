@@ -218,3 +218,14 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - Navigate starts guiding at once in the Google Maps app, in two-wheeler mode (`google.navigation:q=<lat>,<lng>&mode=l`). Without that app it opens the web link. Voice, rerouting and traffic come from Google Maps, free of charge and without using our key.
 - The rider's position is read only while a stop page is open, and stays on the phone. Nothing is sent to the shop or the customer (OQ-20, OQ-61).
 - A customer without a name is shown by phone number.
+
+## D-037 · Live rider tracking (22 Dec 2026)
+- Krishna: "Live rider tracking ... do this", and "make it like open map so the location will set as destination on Google Maps from the rider's location". This answers OQ-20 and option (c) of OQ-61. The Navigate button is now called "Open map"; it starts guiding from the rider's place to the house (D-036).
+- **Who sees what:** a customer sees the rider of their own order, only while it is out for delivery (map on the order page). Billing and the owner see every rider who has an order out (Today board and Riders and cash: distance from the shop, age, Open map, Call). Nobody else, and the table itself is closed to everybody (0057).
+- **What is kept:** one row per rider with the newest place. No history. The last delivery, or taking the order from the rider, removes it.
+- **When the phone sends:** about every 15 seconds while an order is out. The server ends it. The rider is told on the run page, and Android shows a notice the whole time.
+- **Behind Google Maps:** Android's location service with a notice (`expo-task-manager`, a new library: the only way in Expo to go on while another app is in front). It needs no "all the time" location permission, so that one stays off. Tried in Expo Go on the emulator with another app in front: it works.
+- **Not covered:** if the rider swipes the app away, sharing stops until the app is opened again. The customer then sees the last place with its age.
+- The shop page links to Google Maps instead of drawing a map: a map in the browser would need a second Google key and a web library.
+- **Before the Play release:** the Play Console asks for a declaration and a short video for the location service, and the privacy policy (M14.5) must say that a rider's place is shared during a run.
+

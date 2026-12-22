@@ -34,7 +34,7 @@ it is only what Claude may build **behind the question** (for example a placehol
 | OQ-17 | **Customer-facing status names.** Spec: Placed, Packing, Packed, Billed, Out, Delivered. Designs: Order placed, Picking, Packed and billed (one step), Out for delivery, Delivered. | Changes the timeline and i18n keys. | M8.3 | Show the design's 5 steps; DB keeps all statuses. |
 | OQ-18 | **Fonts.** Kit says "e.g. Noto Sans Tamil + Inter"; designs and spec use Catamaran (titles, prices) + Hind Madurai (body). | Kit gave an example only. Confirm the design fonts. | M1.2 | Use the design fonts. |
 | OQ-19 | ~~ANSWERED → D-004~~ **Banners**: separate `banners` table (spec, kit §5) or `home_sections` (research D-004)? | Depends on OQ-04. | M2.2, M5.6 | Do not create `banners` until answered. |
-| OQ-20 | **Rider location for the shop during a run.** Spec rider section suggests it for the MVP; kit ROADMAP lists it under Later. | Sources disagree. | none (kept in Later) | Not built. |
+| OQ-20 | ~~ANSWERED → D-037 (22 Dec 2026)~~ **Rider location for the shop during a run.** Built, and also for the customer of the order. | - | - | Built (0057). |
 
 ## Answered
 (Rows stay in the table above, marked ANSWERED. One line each here: `OQ-NN → D-NNN · date · one line`.)
@@ -192,4 +192,9 @@ it is only what Claude may build **behind the question** (for example a placehol
 ## OQ-61 · How far to go with "like Rapido" (22 Dec 2026)
 - **Question:** Rapido also draws the road route inside its own app and lets the customer watch the rider move. Are these wanted?
 - **Options:** (a) as built: our map, then Google Maps does the guiding; (b) also draw the road route on our map (Google's Routes API, charged per request above a free monthly amount, called from the server); (c) also show the rider moving to the shop or the customer (the rider's phone sends its position during a run; needs a migration and the rider's consent; see OQ-20, listed under Later).
-- **Default chosen:** (a).
+- **Default chosen:** (a). **(c) answered by Krishna on 22 Dec 2026: yes → D-037.** (b), the road route on our own map, stays open.
+
+## OQ-62 · Should every customer on the run see the rider? (22 Dec 2026)
+- **Question:** A rider carries several orders. Every customer whose order is out sees the rider, also on the way to other houses. Is that fine, or should a customer see the rider only when theirs is the next stop?
+- **Options:** (a) all customers whose order is out; (b) only the next stop (the rider would have to keep to the order of stops, or choose the next one in the app).
+- **Default chosen:** (a), as other delivery apps do. The map shows only the rider and the customer's own house, never other stops.
