@@ -1,10 +1,13 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, rupees, t, type Lang } from '@sampath/shared';
+import { colors, radii, rupees, shadows, t, type Lang } from '@sampath/shared';
 import type { PlacedOrder } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
+import { BottomBar } from '../../ui/BottomBar';
 import { Icon } from '../../ui/Icon';
+import { useReducedMotion } from '../../ui/press';
 import { slotLabelText } from './SlotSheet';
 
 export interface PlacedViewProps {
@@ -27,6 +30,12 @@ export function PlacedView({ lang, order, today, payMode, missingRule, onTrack, 
   const s = all.placed;
   const other: Lang = lang === 'ta' ? 'en' : 'ta';
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  const tick = useRef(new Animated.Value(0.3)).current;
+  useEffect(() => {
+    if (reduced) tick.setValue(1);
+    else Animated.spring(tick, { toValue: 1, friction: 4, tension: 90, useNativeDriver: true }).start();
+  }, [reduced, tick]);
   const slot = { day: order.slot_day, part: order.slot_part };
   const missing = { call: s.missCall, replace: s.missReplace, remove: s.missRemove }[missingRule];
   const mode = payMode === 'upi' ? all.cartPage.payUpi : all.cartPage.payCash;
@@ -35,7 +44,7 @@ export function PlacedView({ lang, order, today, payMode, missingRule, onTrack, 
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.body}>
         <View style={[styles.hero, { paddingTop: insets.top + 36 }]}>
-          <View style={styles.tick}><Icon name="check" size={40} color={colors.headerGreen} strokeWidth={3} /></View>
+          <Animated.View style={[styles.tick, { transform: [{ scale: tick }] }]}><Icon name="check" size={40} color={colors.headerGreen} strokeWidth={3} /></Animated.View>
           <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
           <AppText style={styles.otherTitle}>{t(other).placed.title}</AppText>
           <View style={styles.arrive}>
@@ -73,10 +82,10 @@ export function PlacedView({ lang, order, today, payMode, missingRule, onTrack, 
           </View>
         </View>
       </ScrollView>
-      <View style={[styles.foot, { paddingBottom: 16 + insets.bottom }]}>
+      <BottomBar>
         <Button label={s.track} onPress={onTrack} />
         <Button label={s.home} variant="secondary" onPress={onHome} />
-      </View>
+      </BottomBar>
     </View>
   );
 }
@@ -84,7 +93,7 @@ export function PlacedView({ lang, order, today, payMode, missingRule, onTrack, 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   body: { paddingBottom: 24, gap: 16 },
-  hero: { backgroundColor: colors.headerGreen, alignItems: 'center', paddingHorizontal: 24, paddingBottom: 32, gap: 4 },
+  hero: { backgroundColor: colors.headerGreen, alignItems: 'center', paddingHorizontal: 24, paddingBottom: 30, gap: 4, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
   tick: { width: 80, height: 80, borderRadius: 40, backgroundColor: colors.turmeric, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   title: { fontFamily: FONT.title, fontSize: 26, lineHeight: 32, color: colors.white, textAlign: 'center' },
   otherTitle: { fontSize: 16, lineHeight: 22, color: colors.onGreenSoft, textAlign: 'center' },
@@ -92,7 +101,7 @@ const styles = StyleSheet.create({
   arriveKicker: { fontSize: 12, lineHeight: 16, color: colors.onGreenSoft },
   arriveBig: { fontFamily: FONT.title, fontSize: 22, lineHeight: 28, color: colors.white },
   arriveOther: { fontSize: 14, lineHeight: 20, color: colors.onGreenSoft },
-  card: { marginHorizontal: 16, backgroundColor: colors.white, borderRadius: radii.surface, borderWidth: 1, borderColor: colors.divider, padding: 16, gap: 10 },
+  card: { marginHorizontal: 16, backgroundColor: colors.white, borderRadius: radii.surface, boxShadow: shadows.card, padding: 16, gap: 10 },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
   orderNo: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
@@ -105,5 +114,4 @@ const styles = StyleSheet.create({
   note: { marginHorizontal: 16, flexDirection: 'row', gap: 12, backgroundColor: colors.cream, borderRadius: 14, padding: 14 },
   noteText: { flex: 1, gap: 4 },
   noteLine: { fontSize: 13, lineHeight: 20, color: colors.text },
-  foot: { paddingHorizontal: 16, paddingTop: 12, gap: 10 },
 });

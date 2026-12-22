@@ -1,15 +1,20 @@
-import { FlatList, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { Image } from 'expo-image';
+import { FlatList, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, pickName, radii, rupees, t, tags, tap, type Lang } from '@sampath/shared';
+import { colors, pickName, radii, rupees, shadows, t, tags, tap, type Lang } from '@sampath/shared';
 import type { Item, Quote } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Stepper } from '../../ui/Stepper';
 import { EmptyState } from '../../ui/EmptyState';
-import { ItemCard } from '../../ui/ItemCard';
+import { BottomBar } from '../../ui/BottomBar';
+import { Field } from '../../ui/Field';
+import { Header } from '../../ui/Header';
+import { Picture } from '../../ui/Picture';
+import { ProductCard } from '../../ui/ProductGrid';
+import { RadioMark } from '../../ui/RadioMark';
+import { Skeleton } from '../../ui/Skeleton';
+import { pressScale, tapHaptic, useReducedMotion } from '../../ui/press';
 import { itemLabels } from '../../ui/itemLabels';
 
 export type MissingChoice = 'call' | 'replace' | 'remove';
@@ -71,34 +76,20 @@ function BagArt() {
   );
 }
 
-function Radio({ on }: { on: boolean }) {
-  return <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>;
-}
-
 export function CartView(p: CartViewProps) {
   const s = t(p.lang);
   const c = s.cartPage;
   const labels = itemLabels(p.lang);
-  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
 
-  const header = (sub?: string) => (
-    <View style={styles.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel={s.shell.back} onPress={p.onBack} style={styles.iconBtn}>
-        <Icon name="back" size={22} strokeWidth={2.2} />
-      </Pressable>
-      <View style={styles.flex}>
-        <AppText accessibilityRole="header" style={styles.title}>{c.title}</AppText>
-        {sub ? <AppText style={styles.sub}>{sub}</AppText> : null}
-      </View>
-    </View>
-  );
+  const header = (sub?: string) => <Header safeTop title={c.title} subtitle={sub} onBack={p.onBack} backLabel={s.shell.back} />;
 
   if (p.empty) {
     const other = t(p.lang === 'ta' ? 'en' : 'ta').cartPage.emptyTitle;
     const last = p.lastOrder ?? [];
     return (
       <View style={styles.screen}>
-        <View style={[styles.headerWrap, { paddingTop: insets.top }]}>{header()}</View>
+        {header()}
         <ScrollView contentContainerStyle={styles.emptyBody}>
           <View style={styles.emptyTop}>
             <View style={styles.bag}><BagArt /></View>
@@ -112,10 +103,7 @@ export function CartView(p: CartViewProps) {
           </View>
           <View style={styles.emptyBtns}>
             <Button label={c.browse} onPress={p.onBrowse} />
-            <Pressable accessibilityRole="button" accessibilityLabel={c.sendPhoto} onPress={p.onAddList} style={styles.photoBtn}>
-              <Icon name="camera" size={18} color={colors.shopGreen} />
-              <AppText style={[styles.linkText, styles.shrink]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{c.sendPhoto}</AppText>
-            </Pressable>
+            <Button label={c.sendPhoto} variant="secondary" icon="camera" onPress={p.onAddList} />
           </View>
           {last.length > 0 ? (
             <View style={styles.gap10}>
@@ -131,8 +119,7 @@ export function CartView(p: CartViewProps) {
                 ItemSeparatorComponent={() => <View style={styles.sep} />}
                 renderItem={({ item }) => (
                   <View style={styles.cardBox}>
-                    <ItemCard item={item} lang={p.lang} qty={p.qtyOf(item.suggested_variant_id ?? item.variants[0]?.id ?? '')} labels={labels}
-                      onPress={p.onOpenProduct} onAdd={p.onAdd} onChange={p.onChange} onRemove={p.onRemove} onOpenSizes={p.onOpenSizes} onNotify={p.onNotify} />
+                    <ProductCard item={item} lang={p.lang} h={p} />
                   </View>
                 )} />
             </View>
@@ -143,9 +130,9 @@ export function CartView(p: CartViewProps) {
   }
   if (!p.quote) {
     return (
-      <View style={[styles.white, { paddingTop: insets.top }]}>
+      <View style={styles.white}>
         {header()}
-        {p.error ? <EmptyState title={c.quoteFailed} actionLabel={c.retry} onAction={p.onRetry} /> : null}
+        {p.error ? <EmptyState title={c.quoteFailed} actionLabel={c.retry} onAction={p.onRetry} /> : <View style={styles.wait}><Skeleton rows={5} rowHeight={84} /></View>}
       </View>
     );
   }
@@ -169,11 +156,9 @@ export function CartView(p: CartViewProps) {
   const deliverTo = p.address ? c.deliverTo.replace('{label}', p.address.label) : '';
 
   return (
-    <View style={styles.screen}>
-      <View style={[styles.headerWrap, { paddingTop: insets.top }]}>
+    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
         {header(`${fill(c.items, q.lines.length)}${q.savings_vs_mrp > 0 ? ` · ${fill(c.save, q.savings_vs_mrp)}` : ''}`)}
-      </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <View style={[styles.card, styles.slot]}>
           <View style={styles.slotIcon}><Icon name="clock" size={22} color={colors.shopGreen} /></View>
           <View style={styles.flex}>
@@ -203,7 +188,7 @@ export function CartView(p: CartViewProps) {
             const other = pickName(l, p.lang === 'ta' ? 'en' : 'ta');
             return (
               <View key={l.variant_id} style={[styles.line, i > 0 && styles.lineSep, !l.available && styles.dim]}>
-                <View style={styles.thumb}>{img ? <Image source={{ uri: img }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}</View>
+                <Picture uri={img} name={l.name_en} glyph={28} style={styles.thumb} />
                 <View style={styles.flex}>
                   <AppText style={styles.lineName} numberOfLines={2}>{pickName(l, p.lang)}</AppText>
                   <AppText style={styles.small} numberOfLines={1}>{`${other} · ${l.size}`}</AppText>
@@ -243,8 +228,7 @@ export function CartView(p: CartViewProps) {
               ItemSeparatorComponent={() => <View style={styles.sep} />}
               renderItem={({ item }) => (
                 <View style={styles.cardBox}>
-                  <ItemCard item={item} lang={p.lang} qty={p.qtyOf(item.suggested_variant_id ?? item.variants[0]?.id ?? '')} labels={labels}
-                    onPress={p.onOpenProduct} onAdd={p.onAdd} onChange={p.onChange} onRemove={p.onRemove} onOpenSizes={p.onOpenSizes} onNotify={p.onNotify} />
+                  <ProductCard item={item} lang={p.lang} h={p} />
                 </View>
               )} />
           </View>
@@ -255,7 +239,7 @@ export function CartView(p: CartViewProps) {
           {options.map(([key, label], i) => (
             <Pressable key={key} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: p.missing === key }}
               onPress={() => p.onMissing(key)} style={[styles.opt, i > 0 && styles.lineSep]}>
-              <Radio on={p.missing === key} />
+              <RadioMark on={p.missing === key} />
               <AppText style={styles.optText}>{label}</AppText>
             </Pressable>
           ))}
@@ -263,7 +247,7 @@ export function CartView(p: CartViewProps) {
 
         <View style={styles.card}>
           <AppText style={styles.sec}>{c.noteLabel}</AppText>
-          <TextInput accessibilityLabel={c.noteLabel} value={p.note} onChangeText={p.onNote} placeholder={c.notePlaceholder} placeholderTextColor={colors.textMuted} multiline style={styles.note} />
+          <Field accessibilityLabel={c.noteLabel} value={p.note} onChangeText={p.onNote} placeholder={c.notePlaceholder} multiline />
         </View>
 
         <View style={styles.card}>
@@ -296,7 +280,7 @@ export function CartView(p: CartViewProps) {
           {pays.map(([key, label, hint], i) => (
             <Pressable key={key} accessibilityRole="radio" accessibilityLabel={label} accessibilityState={{ checked: payMode === key }}
               onPress={() => p.onPayMode?.(key)} style={[styles.opt, i > 0 && styles.lineSep]}>
-              <Radio on={payMode === key} />
+              <RadioMark on={payMode === key} />
               <View style={styles.flex}>
                 <AppText style={styles.optText}>{label}</AppText>
                 <AppText style={styles.small}>{hint}</AppText>
@@ -308,7 +292,7 @@ export function CartView(p: CartViewProps) {
         <AppText style={styles.footNote}>{c.changeUntil}</AppText>
       </ScrollView>
 
-      <View style={[styles.bar, { paddingBottom: 12 + insets.bottom }]}>
+      <BottomBar style={styles.bar}>
         {p.address ? (
           <View style={styles.addr}>
             <View style={styles.addrIcon}><Icon name="pin" size={20} color={colors.shopGreen} /></View>
@@ -323,21 +307,21 @@ export function CartView(p: CartViewProps) {
         ) : null}
         {placeReady ? (
           <Pressable accessibilityRole="button" accessibilityLabel={cta.label} accessibilityState={{ disabled: cta.disabled }} disabled={cta.disabled}
-            onPress={cta.onPress} style={[styles.place, cta.disabled && styles.placeOff]}>
+            onPress={() => { tapHaptic(); cta.onPress(); }} style={(st) => [styles.place, cta.disabled && styles.placeOff, pressScale(reduced, st)]}>
             <View>
               <AppText style={styles.placeTotal}>{rupees(q.total)}</AppText>
               <AppText style={styles.placeSub}>{`${c.payAtDoorShort} · ${payLabel}`}</AppText>
             </View>
             <View style={styles.placeRight}>
               <AppText style={styles.placeText}>{cta.label}</AppText>
-              <Icon name="chevronRight" size={20} color={colors.white} strokeWidth={2.4} />
+              <Icon name="chevronRight" size={20} color={colors.white} strokeWidth={2.6} />
             </View>
           </Pressable>
         ) : (
           <Button label={cta.label} onPress={cta.onPress} disabled={cta.disabled} />
         )}
-      </View>
-    </View>
+      </BottomBar>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -345,17 +329,13 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
   white: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
-  headerWrap: { backgroundColor: colors.white, borderBottomWidth: 1, borderBottomColor: colors.divider },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 6, paddingHorizontal: 4 },
-  iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  title: { fontFamily: FONT.title, fontSize: 20, lineHeight: 24 },
-  sub: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, color: colors.shopGreen },
-  content: { padding: 12, gap: 12, paddingBottom: 200 },
-  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 14, gap: 6 },
+  wait: { padding: 16 },
+  content: { padding: 16, gap: 14, paddingBottom: 28 },
+  card: { backgroundColor: colors.white, borderRadius: radii.surface, padding: 16, gap: 8, boxShadow: shadows.card },
   slot: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   slotIcon: { width: tap.min, height: tap.min, borderRadius: 12, backgroundColor: tags.free.bg, alignItems: 'center', justifyContent: 'center' },
   slotTitle: { fontFamily: FONT.title, fontSize: 16, lineHeight: 20 },
-  small: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
+  small: { fontSize: 12, lineHeight: 17, color: colors.textMuted },
   link: { minHeight: tap.min, minWidth: tap.min, justifyContent: 'center', alignItems: 'center' },
   linkText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20, color: colors.shopGreen },
   free: { backgroundColor: tags.free.bg, borderRadius: 14, padding: 12, gap: 8 },
@@ -365,8 +345,8 @@ const styles = StyleSheet.create({
   fill: { height: 6, borderRadius: 3, backgroundColor: colors.shopGreen },
   line: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
   lineSep: { borderTopWidth: 1, borderTopColor: colors.divider },
-  thumb: { width: 56, height: 56, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.iconBg },
-  lineName: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  thumb: { width: 58, height: 58, borderRadius: 14 },
+  lineName: { fontSize: 14, lineHeight: 20, fontFamily: FONT.bodyStrong },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   linePrice: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
   strike: { fontSize: 12, lineHeight: 16, color: colors.textMuted, textDecorationLine: 'line-through' },
@@ -374,42 +354,36 @@ const styles = StyleSheet.create({
   addRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 4 },
   addLink: { minHeight: tap.min, flexDirection: 'row', alignItems: 'center', gap: 6 },
   gap10: { gap: 10 },
-  sec: { fontFamily: FONT.title, fontSize: 18, lineHeight: 22 },
+  sec: { fontFamily: FONT.title, fontSize: 17, lineHeight: 24 },
   opt: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },
-  optText: { fontSize: 14, lineHeight: 19 },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.chipBorder, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { borderColor: colors.shopGreen },
-  radioDot: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.shopGreen },
-  note: { minHeight: 64, borderWidth: 1, borderColor: colors.chipBorder, borderRadius: radii.buttonSecondary, padding: 12, fontSize: 14, color: colors.text, textAlignVertical: 'top' },
+  optText: { flexShrink: 1, fontSize: 14, lineHeight: 20 },
   bill: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', paddingVertical: 4 },
-  billKey: { fontSize: 14, lineHeight: 19 },
-  billVal: { fontSize: 14, lineHeight: 19, fontWeight: '700' },
+  billKey: { fontSize: 14, lineHeight: 20, color: colors.textChip },
+  billVal: { fontSize: 14, lineHeight: 19, fontFamily: FONT.bodyStrong },
   total: { borderTopWidth: 1, borderTopColor: colors.chipBorder, borderStyle: 'dashed', marginTop: 6, paddingTop: 10 },
-  totalText: { fontFamily: FONT.title, fontSize: 18, lineHeight: 22 },
+  totalText: { fontFamily: FONT.title, fontSize: 18, lineHeight: 25 },
   saveBox: { backgroundColor: tags.free.bg, borderRadius: 10, padding: 10 },
   saveText: { fontFamily: FONT.title, fontSize: 13, lineHeight: 18, color: colors.headerGreen },
   footNote: { textAlign: 'center', fontSize: 12, lineHeight: 16, color: colors.textMuted },
-  sep: { width: 8 },
-  emptyBody: { padding: 16, gap: 20, paddingBottom: 120 },
+  sep: { width: 14 },
+  emptyBody: { padding: 16, gap: 22, paddingBottom: 28 },
   emptyTop: { alignItems: 'center', gap: 6, paddingTop: 20 },
   bag: { width: 124, height: 124, borderRadius: 62, backgroundColor: tags.free.bg, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   emptyTitle: { fontFamily: FONT.title, fontSize: 22, lineHeight: 28, textAlign: 'center' },
   emptyOther: { fontSize: 14, lineHeight: 20, color: colors.textMuted, textAlign: 'center' },
   emptyNote: { fontSize: 13, lineHeight: 20, color: colors.textMuted, textAlign: 'center', paddingHorizontal: 8 },
-  bold: { fontWeight: '700', color: colors.text },
+  bold: { fontFamily: FONT.bodyStrong, color: colors.text },
   emptyBtns: { gap: 10 },
-  shrink: { flexShrink: 1 },
-  photoBtn: { minHeight: 50, paddingHorizontal: 16, borderRadius: radii.card, borderWidth: 1.5, borderColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.white },
   secRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  cardBox: { width: 140 },
-  bar: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 12, paddingTop: 10, gap: 10, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border },
+  cardBox: { width: 146 },
+  bar: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
   addr: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   addrIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.iconBg, alignItems: 'center', justifyContent: 'center' },
-  addrTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
-  place: { minHeight: 60, borderRadius: radii.card, backgroundColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 },
+  addrTitle: { fontSize: 14, lineHeight: 18, fontFamily: FONT.bodyStrong },
+  place: { minHeight: 58, borderRadius: radii.card, backgroundColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18 },
   placeOff: { opacity: 0.45 },
   placeTotal: { fontFamily: FONT.title, fontSize: 19, lineHeight: 23, color: colors.white },
-  placeSub: { fontFamily: FONT.title, fontSize: 11, lineHeight: 14, letterSpacing: 0.4, color: colors.onGreenSoft },
+  placeSub: { fontFamily: FONT.title, fontSize: 11, lineHeight: 16, letterSpacing: 0.4, color: colors.onGreenSoft },
   placeRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   placeText: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22, color: colors.white },
 });

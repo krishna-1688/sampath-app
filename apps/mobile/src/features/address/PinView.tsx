@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, rupees, t, tags, tap, type Lang } from '@sampath/shared';
+import { colors, radii, rupees, shadows, t, tags, tap, type Lang } from '@sampath/shared';
 import type { PinZone } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
+import { useBottomSpace } from '../../ui/BottomBar';
+import { IconButton } from '../../ui/Header';
 import { Icon } from '../../ui/Icon';
 
 export interface PinViewProps {
@@ -26,6 +28,7 @@ export interface PinViewProps {
 export function PinView({ lang, state, zone, locationDenied, onUseLocation, onConfirm, map, place, onBack, locating = false }: PinViewProps) {
   const s = t(lang).pin;
   const insets = useSafeAreaInsets();
+  const bottom = useBottomSpace();
   const line =
     state === 'loading' ? s.checking
     : state === 'outside' ? s.outside
@@ -51,16 +54,14 @@ export function PinView({ lang, state, zone, locationDenied, onUseLocation, onCo
           <View style={styles.halo}><Icon name="pin" size={52} color={colors.kumkum} strokeWidth={2.6} /></View>
         </View>
         <View style={[styles.topBar, { top: insets.top + 8 }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel={t(lang).shell.back} onPress={onBack} style={styles.round}>
-            <Icon name="back" size={22} strokeWidth={2.2} />
-          </Pressable>
+          <View style={styles.round}><IconButton icon="back" label={t(lang).shell.back} onPress={onBack} tone="clear" /></View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel={s.useLocation} onPress={onUseLocation} disabled={locating} style={styles.locate}>
           <Icon name="locate" size={18} color={colors.shopGreen} />
           <AppText style={styles.locateText}>{s.useLocation}</AppText>
         </Pressable>
       </View>
-      <View style={[styles.panel, { paddingBottom: 16 + insets.bottom }]}>
+      <View style={[styles.panel, { paddingBottom: bottom + 4 }]}>
         <View style={styles.grip} />
         <View style={styles.placeRow}>
           <View style={styles.placeIcon}><Icon name="pin" size={22} color={colors.kumkum} /></View>
@@ -99,10 +100,10 @@ const styles = StyleSheet.create({
   tipBody: { fontSize: 13, lineHeight: 18, color: colors.white, textAlign: 'center' },
   halo: { width: 96, height: 96, borderRadius: 48, backgroundColor: colors.iconBg, borderWidth: 1, borderColor: colors.shopGreen, alignItems: 'center', justifyContent: 'center', opacity: 0.95 },
   topBar: { position: 'absolute', left: 12, right: 12, flexDirection: 'row' },
-  round: { width: tap.min, height: tap.min, borderRadius: 22, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', elevation: 2 },
-  locate: { position: 'absolute', right: 16, bottom: 24, minHeight: tap.min, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 8, elevation: 2 },
+  round: { borderRadius: 22, backgroundColor: colors.white, boxShadow: shadows.card },
+  locate: { position: 'absolute', right: 16, bottom: 36, minHeight: tap.min, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 8, boxShadow: shadows.float },
   locateText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 19, color: colors.shopGreen },
-  panel: { marginTop: -20, paddingHorizontal: 20, paddingTop: 10, gap: 12, borderTopLeftRadius: radii.surface, borderTopRightRadius: radii.surface, backgroundColor: colors.white },
+  panel: { marginTop: -20, paddingHorizontal: 20, paddingTop: 10, gap: 12, borderTopLeftRadius: 24, borderTopRightRadius: 24, backgroundColor: colors.white },
   grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.chipBorder },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   placeIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: tags.full.bg, alignItems: 'center', justifyContent: 'center' },
@@ -111,5 +112,5 @@ const styles = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 7 },
   chipText: { fontFamily: FONT.title, fontSize: 12, lineHeight: 16, color: colors.text },
   small: { fontSize: 13, lineHeight: 19, color: colors.textMuted },
-  bad: { color: colors.kumkum, fontWeight: '700' },
+  bad: { color: colors.kumkum, fontFamily: FONT.bodyStrong },
 });

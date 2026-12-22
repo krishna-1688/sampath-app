@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { goBack } from '../../src/ui/goBack';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { SortKey } from '@sampath/api';
 import { colors } from '@sampath/shared';
@@ -39,7 +40,7 @@ export default function CategoryScreen() {
       onSort={setSort} onEnd={() => void loadMore()} onRetry={() => void loadMore()}
       onOpenProduct={(pid) => router.push(`/product/${pid}` as never)}
       onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify}
-      category={category} onBack={() => router.back()} onSearch={() => router.push('/search' as never)} />
+      category={category} onBack={() => goBack()} onSearch={() => router.push('/search' as never)} />
       )}
     </SizeSheetHost>
     <ShellCartBar />

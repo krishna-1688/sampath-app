@@ -1,20 +1,24 @@
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View, useWindowDimensions, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 import { Image } from 'expo-image';
-import { colors, pickName, pickTitle, t, tap, tileTints, type Lang } from '@sampath/shared';
+import { colors, pickTitle, t, tap, type Lang } from '@sampath/shared';
 import type { HomeSection, Item } from '@sampath/api';
 import { AppText, FONT } from '../../ui/Text';
 import { Icon } from '../../ui/Icon';
-import { ItemCard } from '../../ui/ItemCard';
-import { itemLabels } from '../../ui/itemLabels';
+import { CategoryTile } from '../../ui/CategoryTile';
+import { CART_BAR_ROOM } from '../../ui/BottomBar';
+import { ProductCard } from '../../ui/ProductGrid';
+import { SearchButton } from '../../ui/SearchBox';
+import { GridSkeleton } from '../../ui/Skeleton';
 import { HomeHeader, type HomeHeaderProps } from './HomeHeader';
 
-export interface HomeViewProps extends Omit<HomeHeaderProps, 'lang' | 'onSearch'> {
+export interface HomeViewProps extends Omit<HomeHeaderProps, 'lang'> {
   sections: HomeSection[];
   lang: Lang;
   signedIn: boolean;
   offline: boolean;
+  loading?: boolean;
   qtyOf: (variantId: string) => number;
   onOpenCategory: (id: number) => void;
   onOpenProduct: (id: string) => void;
@@ -34,7 +38,7 @@ export interface HomeViewProps extends Omit<HomeHeaderProps, 'lang' | 'onSearch'
 }
 
 const HOME_TILES = 8;
-const BANNER_W = 330;
+const GAP = 12;
 const hasItems = (s: HomeSection) => s.items.length > 0 || s.kind === 'list_photo_cta';
 const other = (lang: Lang): Lang => (lang === 'ta' ? 'en' : 'ta');
 
@@ -43,8 +47,8 @@ function ListDoodle() {
   return (
     <Svg width={88} height={104} viewBox="0 0 96 112" accessible={false}>
       <G rotation={-4} origin="48, 56">
-        <Rect x={10} y={6} width={76} height={100} rx={6} fill={colors.white} stroke="#E2C97A" strokeWidth={2} />
-        <Path d="M22 26h36M22 40h46M22 54h30M22 68h42M22 82h26" stroke="#7A6A3C" strokeWidth={2.4} strokeLinecap="round" />
+        <Rect x={10} y={6} width={76} height={100} rx={6} fill={colors.white} stroke={colors.creamLine} strokeWidth={2} />
+        <Path d="M22 26h36M22 40h46M22 54h30M22 68h42M22 82h26" stroke={colors.creamInk} strokeWidth={2.4} strokeLinecap="round" />
         <Circle cx={70} cy={26} r={4} fill={colors.shopGreen} />
         <Circle cx={74} cy={54} r={4} fill={colors.shopGreen} />
       </G>
@@ -56,7 +60,9 @@ function ListDoodle() {
 export function HomeView(p: HomeViewProps) {
   const all = t(p.lang);
   const s = all.homePage;
-  const labels = itemLabels(p.lang);
+  // A banner fills the phone and lets the next one peek in.
+  const { width } = useWindowDimensions();
+  const bannerW = Math.min(width - 32, 460) - (p.sections.some((x) => x.kind === 'banner_carousel' && x.items.length > 1) ? 16 : 0);
   const [page, setPage] = useState(0);
   // Buy again is personal: never shown signed out. Empty sections are not drawn. Kits wait for M13.
   const visible = p.sections.filter((x) => hasItems(x) && (x.kind !== 'buy_again' || p.signedIn) && x.kind !== 'kit_rail');
@@ -77,33 +83,20 @@ export function HomeView(p: HomeViewProps) {
     </View>
   );
 
-  const card = (item: Item) => (
-    <ItemCard
-      item={item}
-      lang={p.lang}
-      qty={p.qtyOf(item.suggested_variant_id ?? item.variants[0]?.id ?? '')}
-      labels={labels}
-      onPress={p.onOpenProduct}
-      onAdd={p.onAdd}
-      onChange={p.onChange}
-      onRemove={p.onRemove}
-      onOpenSizes={p.onOpenSizes}
-      onNotify={p.onNotify}
-    />
-  );
+  const card = (item: Item) => <ProductCard item={item} lang={p.lang} h={p} />;
 
-  const onBannerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / (BANNER_W + 10)));
+  const onBannerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => setPage(Math.round(e.nativeEvent.contentOffset.x / (bannerW + GAP)));
 
   const draw = (sec: HomeSection) => {
     const title = pickTitle(sec, p.lang);
     if (sec.kind === 'banner_carousel') {
       return (
         <View style={styles.gap10}>
-          <ScrollView horizontal style={styles.noGrow} showsHorizontalScrollIndicator={false} snapToInterval={BANNER_W + 10} decelerationRate="fast" onMomentumScrollEnd={onBannerScroll} contentContainerStyle={styles.bannerRow}>
+          <ScrollView horizontal style={styles.noGrow} showsHorizontalScrollIndicator={false} snapToInterval={bannerW + GAP} decelerationRate="fast" onMomentumScrollEnd={onBannerScroll} contentContainerStyle={styles.bannerRow}>
             {sec.items.map((b, i) => {
               const second = pickTitle(b, other(p.lang));
               return (
-                <View key={i} style={styles.banner}>
+                <View key={i} style={[styles.banner, { width: bannerW }]}>
                   <View style={styles.bannerText}>
                     <AppText style={styles.bannerTitle}>{pickTitle(b, p.lang)}</AppText>
                     {second && second !== pickTitle(b, p.lang) ? <AppText style={styles.bannerSub}>{second}</AppText> : null}
@@ -130,19 +123,9 @@ export function HomeView(p: HomeViewProps) {
         <View style={styles.pad}>
           {head(title, { label: s.seeAll, onPress: p.onSeeAllCategories })}
           <View style={styles.grid}>
-            {sec.items.slice(0, HOME_TILES).map((c, i) => {
-              const name = pickName(c, p.lang);
-              const second = pickName(c, other(p.lang));
-              return (
-                <Pressable key={c.id} accessibilityRole="button" accessibilityLabel={name} onPress={() => p.onOpenCategory(c.id)} style={styles.tile}>
-                  <View style={[styles.tilePic, { backgroundColor: tileTints[i % tileTints.length] }]}>
-                    {c.image ? <Image source={{ uri: c.image }} style={styles.fill} contentFit="cover" /> : null}
-                  </View>
-                  <AppText style={styles.tileName} numberOfLines={2}>{name}</AppText>
-                  {second !== name ? <AppText style={styles.tileSub} numberOfLines={1}>{second}</AppText> : null}
-                </Pressable>
-              );
-            })}
+            {sec.items.slice(0, HOME_TILES).map((c, i) => (
+              <View key={c.id} style={styles.tile}><CategoryTile category={c} index={i} lang={p.lang} both onPress={p.onOpenCategory} /></View>
+            ))}
           </View>
         </View>
       );
@@ -189,20 +172,27 @@ export function HomeView(p: HomeViewProps) {
     );
   };
 
+  // The first row is the search box; it sticks to the top while the rest scrolls under it.
   return (
     <FlatList
       style={styles.screen}
       contentContainerStyle={styles.content}
-      data={rows}
-      keyExtractor={(x) => String(x.id)}
+      showsVerticalScrollIndicator={false}
+      data={['search' as const, ...rows]}
+      keyExtractor={(x) => (x === 'search' ? x : String(x.id))}
+      stickyHeaderIndices={[1]}
       ListHeaderComponent={
-        <View style={styles.headerGap}>
-          <HomeHeader lang={p.lang} now={p.now} address={p.address} initial={p.initial} onSetLocation={p.onSetLocation} onToggleLang={p.onToggleLang} onOpenAccount={p.onOpenAccount} onSearch={p.onSearch} />
-          {p.offline ? <AppText variant="small" color={colors.textMuted} style={styles.pad}>{s.offline}</AppText> : null}
-        </View>
+        <HomeHeader lang={p.lang} now={p.now} address={p.address} initial={p.initial} onSetLocation={p.onSetLocation} onToggleLang={p.onToggleLang} onOpenAccount={p.onOpenAccount} />
       }
-      renderItem={({ item }) => draw(item)}
-      ItemSeparatorComponent={() => <View style={styles.sectionGap} />}
+      renderItem={({ item }) => (item === 'search' ? (
+        <View style={styles.searchRow}><SearchButton hint={all.searchHint} onPress={p.onSearch} /></View>
+      ) : (
+        <View style={styles.section}>
+          {item === rows[0] && p.offline ? <AppText variant="small" color={colors.textMuted} style={styles.note}>{s.offline}</AppText> : null}
+          {item === rows[0] && p.loading && p.sections.length === 0 ? <View style={styles.wait}><GridSkeleton cards={4} /></View> : null}
+          {draw(item)}
+        </View>
+      ))}
       ListFooterComponent={
         <View style={styles.footer}>
           {p.shopPhone ? (
@@ -226,21 +216,22 @@ export function HomeView(p: HomeViewProps) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.page },
-  content: { paddingBottom: 200 },
-  headerGap: { gap: 10, marginBottom: 16 },
+  content: { paddingBottom: CART_BAR_ROOM },
+  searchRow: { backgroundColor: colors.headerGreen, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 14, borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
+  section: { paddingTop: 22 },
+  note: { paddingHorizontal: 16, paddingBottom: 12 },
+  wait: { paddingHorizontal: 16, paddingBottom: 22 },
   flex: { flex: 1 },
-  fill: { width: '100%', height: '100%' },
   pad: { paddingHorizontal: 16 },
   gap10: { gap: 10 },
   gap12: { gap: 12 },
-  sectionGap: { height: 26 },
   hd: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  sec: { fontFamily: FONT.title, fontSize: 18, lineHeight: 22 },
+  sec: { fontFamily: FONT.title, fontSize: 19, lineHeight: 27, flexShrink: 1 },
   more: { minHeight: tap.min, flexDirection: 'row', alignItems: 'center', gap: 2 },
   moreText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20, color: colors.shopGreen },
   noGrow: { flexGrow: 0 },
-  bannerRow: { paddingHorizontal: 16, gap: 10, alignItems: 'flex-start' },
-  banner: { width: BANNER_W, minHeight: 176, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12, backgroundColor: colors.festivalBrown },
+  bannerRow: { paddingHorizontal: 16, gap: GAP, alignItems: 'flex-start' },
+  banner: { minHeight: 172, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12, backgroundColor: colors.festivalBrown },
   bannerText: { flex: 1, gap: 6 },
   bannerTitle: { fontFamily: FONT.title, fontSize: 22, lineHeight: 26, color: colors.white },
   bannerSub: { fontSize: 15, lineHeight: 20, color: colors.onBrown },
@@ -250,16 +241,13 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 6 },
   dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.dotOff },
   dotOn: { width: 18, backgroundColor: colors.shopGreen },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16, columnGap: 10, marginTop: 12 },
-  tile: { width: '22.4%', alignItems: 'center', gap: 2 },
-  tilePic: { width: '100%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden', marginBottom: 4 },
-  tileName: { fontSize: 12, lineHeight: 15, fontWeight: '600', textAlign: 'center' },
-  tileSub: { fontSize: 11, lineHeight: 14, color: colors.textMuted, textAlign: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 16, justifyContent: 'space-between', marginTop: 8 },
+  tile: { width: '22.6%' },
   railRow: { paddingHorizontal: 16 },
-  sep: { width: 10 },
-  cardBox: { width: 148 },
-  twoCol: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12 },
-  half: { width: '48.5%' },
+  sep: { width: 14 },
+  cardBox: { width: 146 },
+  twoCol: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 20, marginTop: 10 },
+  half: { width: '48%' },
   listCard: { marginHorizontal: 16, backgroundColor: colors.cream, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 },
   listText: { flex: 1, gap: 6 },
   listBody: { fontSize: 13, lineHeight: 19, color: colors.creamText },
@@ -268,7 +256,7 @@ const styles = StyleSheet.create({
   footer: { marginTop: 26, gap: 26 },
   phoneCard: { marginHorizontal: 16, backgroundColor: colors.white, borderRadius: 16, paddingVertical: 14, paddingLeft: 16, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: colors.divider },
   phoneIcon: { width: tap.min, height: tap.min, borderRadius: 14, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
-  phoneTitle: { fontSize: 15, lineHeight: 20, fontWeight: '700' },
+  phoneTitle: { fontSize: 15, lineHeight: 20, fontFamily: FONT.bodyStrong },
   small: { fontSize: 12, lineHeight: 16, color: colors.textMuted, marginTop: 2 },
   callBtn: { height: tap.min, paddingHorizontal: 16, borderRadius: 10, borderWidth: 1.5, borderColor: colors.shopGreen, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   callText: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20, letterSpacing: 0.8, color: colors.shopGreen },

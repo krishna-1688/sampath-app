@@ -24,6 +24,7 @@ export const colors = {
   iconBg: '#F1F5F2',
   divider: '#EDF1EE',
   cream: '#FFF4D1',
+  creamLine: '#E2C97A',
   creamInk: '#7A5A00',
   danger: '#A31D22',
   /** M14.7c (design 7): Home header and blocks. */
@@ -61,6 +62,16 @@ export const radii = {
   surface: 18,
   chip: 999,
 } as const;
+
+/** D-031: soft shadows (RN `boxShadow`). `float` is for the few things that sit over a list; never on cards inside a list (slow phones). */
+export const shadows = {
+  card: '0px 1px 3px rgba(16, 40, 28, 0.08)',
+  float: '0px 6px 18px rgba(8, 40, 24, 0.24)',
+  bar: '0px -3px 12px rgba(16, 40, 28, 0.07)',
+} as const;
+
+/** Behind sheets, and light panels on green. */
+export const veils = { scrim: 'rgba(12, 22, 16, 0.55)', onGreen: 'rgba(255, 255, 255, 0.16)', onGreenLine: 'rgba(255, 255, 255, 0.22)' } as const;
 
 /** Every tap target is at least this many px. */
 export const tap = { min: 44, add: 44, button: 52, buttonSecondary: 48 } as const;

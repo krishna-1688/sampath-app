@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet, View } from 'react-native';
-import { colors, radii } from '@sampath/shared';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, radii, shadows } from '@sampath/shared';
 import { AppText } from './Text';
 
 /** How long a toast stays on screen. */
@@ -13,6 +14,7 @@ export interface ToastProps {
 }
 
 export function Toast({ visible, message, onHide }: ToastProps) {
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     if (!visible) return;
     AccessibilityInfo.announceForAccessibility(message);
@@ -22,7 +24,7 @@ export function Toast({ visible, message, onHide }: ToastProps) {
 
   if (!visible) return null;
   return (
-    <View accessibilityLiveRegion="polite" style={styles.toast} pointerEvents="none">
+    <View accessibilityLiveRegion="polite" style={[styles.toast, { bottom: 88 + insets.bottom }]} pointerEvents="none">
       <AppText variant="bodyStrong" color={colors.white}>{message}</AppText>
     </View>
   );
@@ -33,9 +35,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 16,
     right: 16,
-    bottom: 96,
     backgroundColor: colors.text,
     borderRadius: radii.button,
+    boxShadow: shadows.float,
     paddingHorizontal: 16,
     paddingVertical: 12,
   },

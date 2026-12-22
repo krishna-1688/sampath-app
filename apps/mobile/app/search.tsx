@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { goBack } from '../src/ui/goBack';
 import { router } from 'expo-router';
 import { SearchView } from '../src/features/search/SearchView';
 import { useSuggest } from '../src/features/search/useSuggest';
@@ -45,7 +46,7 @@ export default function SearchScreen() {
     {(sz) => (
     <SearchView lang={lang} query={query} onQuery={setQuery} recents={recents} suggestions={data} error={error}
       onSubmit={submit} onOpenProduct={(id) => router.push(`/product/${id}` as never)}
-      onOpenCategory={(id) => router.push(`/category/${id}` as never)} onBack={() => router.back()}
+      onOpenCategory={(id) => router.push(`/category/${id}` as never)} onBack={() => goBack()}
       onClearRecents={() => void clearRecents().then(() => setRecents([]))}
       lastOrder={lastOrder} onAdd={h.onAdd} onOpenSizes={sz.onOpenSizes} onSendList={() => router.push('/list-photo' as never)} />
     )}

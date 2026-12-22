@@ -1,9 +1,10 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
-import { colors, radii, t, tap, type Lang } from '@sampath/shared';
+import { colors, radii, t, type Lang } from '@sampath/shared';
 import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
+import { BottomBar } from '../../ui/BottomBar';
+import { Header } from '../../ui/Header';
 import { Icon } from '../../ui/Icon';
 
 export interface OutsideViewProps {
@@ -20,12 +21,9 @@ export interface OutsideViewProps {
 export function OutsideView({ lang, km, onAgain, onHome, shopPhone, onCall }: OutsideViewProps) {
   const s = t(lang).outsideArea;
   const other = t(lang === 'ta' ? 'en' : 'ta').outsideArea;
-  const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.page, { paddingTop: insets.top }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel={t(lang).shell.back} onPress={onHome} style={styles.back}>
-        <Icon name="back" size={22} strokeWidth={2.2} />
-      </Pressable>
+    <View style={styles.page}>
+      <Header safeTop line={false} onBack={onHome} backLabel={t(lang).shell.back} />
       <ScrollView contentContainerStyle={styles.body}>
         <View style={styles.art} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Svg width={260} height={190} viewBox="0 0 260 190">
@@ -48,18 +46,15 @@ export function OutsideView({ lang, km, onAgain, onHome, shopPhone, onCall }: Ou
           </View>
         </View>
       </ScrollView>
-      <View style={[styles.foot, { paddingBottom: 12 + insets.bottom }]}>
+      <BottomBar>
         <Button label={s.again} onPress={onAgain} />
         {shopPhone && onCall ? (
-          <Pressable accessibilityRole="button" accessibilityLabel={s.call} onPress={() => onCall(shopPhone)} style={styles.call}>
-            <Icon name="phone" size={18} color={colors.shopGreen} />
-            <AppText style={styles.callText}>{s.call}</AppText>
-          </Pressable>
+          <Button label={s.call} variant="secondary" icon="phone" onPress={() => onCall(shopPhone)} />
         ) : (
           <Button label={s.home} variant="secondary" onPress={onHome} />
         )}
         <AppText style={styles.family}>{s.family}</AppText>
-      </View>
+      </BottomBar>
     </View>
   );
 }
@@ -67,7 +62,6 @@ export function OutsideView({ lang, km, onAgain, onHome, shopPhone, onCall }: Ou
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: colors.white },
   flex: { flex: 1 },
-  back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center', marginLeft: 4 },
   body: { paddingHorizontal: 20, paddingBottom: 16, alignItems: 'center', gap: 10 },
   art: { width: 260, height: 190, marginBottom: 10 },
   shop: { position: 'absolute', left: 96, top: 81, width: 28, height: 28, borderRadius: 8, backgroundColor: colors.shopGreen, alignItems: 'center', justifyContent: 'center' },
@@ -77,8 +71,5 @@ const styles = StyleSheet.create({
   noted: { alignSelf: 'stretch', flexDirection: 'row', gap: 12, backgroundColor: colors.cream, borderRadius: radii.surface, padding: 16, marginTop: 12 },
   notedTitle: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20 },
   notedBody: { fontSize: 14, lineHeight: 20, color: colors.text, marginTop: 4 },
-  foot: { paddingHorizontal: 20, paddingTop: 8, gap: 10 },
-  call: { minHeight: 50, borderRadius: radii.card, borderWidth: 1.5, borderColor: colors.shopGreen, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
-  callText: { fontFamily: FONT.title, fontSize: 15, lineHeight: 20, color: colors.shopGreen },
   family: { fontSize: 12, lineHeight: 17, color: colors.textMuted, textAlign: 'center' },
 });

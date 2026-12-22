@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radii, tap } from '@sampath/shared';
 import { AppText } from './Text';
+import { Icon, type IconName } from './Icon';
 import { pressScale, tapHaptic, useReducedMotion } from './press';
 
 export interface ButtonProps {
@@ -10,9 +11,12 @@ export interface ButtonProps {
   disabled?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  icon?: IconName;
+  /** Shows a spinner while the request runs; pass `disabled` as well. */
+  loading?: boolean;
 }
 
-export function Button({ label, onPress, variant = 'primary', disabled, testID, style }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', disabled, testID, style, icon, loading }: ButtonProps) {
   const reduced = useReducedMotion();
   const primary = variant === 'primary';
   return (
@@ -29,11 +33,12 @@ export function Button({ label, onPress, variant = 'primary', disabled, testID, 
       style={(s) => [
         styles.base,
         primary ? styles.primary : styles.secondary,
-        disabled && styles.disabled,
+        disabled && !loading && styles.disabled,
         pressScale(reduced, s),
         style,
       ]}
     >
+      {loading ? <ActivityIndicator size="small" color={primary ? colors.white : colors.shopGreen} /> : icon ? <Icon name={icon} size={19} color={primary ? colors.white : colors.shopGreen} strokeWidth={2.2} /> : null}
       <AppText variant="price" color={primary ? colors.white : colors.shopGreen} style={styles.label}>
         {label}
       </AppText>
@@ -51,6 +56,6 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.shopGreen,
   },
-  disabled: { opacity: 0.45 },
-  label: { fontSize: 17, textAlign: 'center', flexShrink: 1 },
+  disabled: { opacity: 0.4 },
+  label: { fontSize: 16, lineHeight: 23, textAlign: 'center', flexShrink: 1 },
 });

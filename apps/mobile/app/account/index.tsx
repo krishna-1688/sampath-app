@@ -18,27 +18,34 @@ export default function AccountScreen() {
   const session = useSession();
   const signedIn = !!session && !session.expired;
   const [account, setAccount] = useState<MyAccount | null>(null);
+  const [failed, setFailed] = useState(false);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
 
   const load = useCallback(async () => {
     const acc = getAccountService(), adr = getAddressService();
     if (!signedIn || !acc) return setAccount(null);
+    setFailed(false);
     try {
       const [me, mine] = await Promise.all([acc.me(), adr ? adr.mine() : Promise.resolve([])]);
       setAccount(me);
       setAddresses(mine);
     } catch {
       setAccount(null);
+      setFailed(true);
     }
   }, [signedIn]);
   useEffect(() => { void load(); }, [load]);
 
   return (
-    <Screen top={signedIn ? colors.headerGreen : undefined}>
+    <Screen top={colors.headerGreen}>
       <TabShell active="account">
         <AccountView
           lang={lang}
           account={signedIn ? account : null}
+          loading={signedIn && !failed}
+          failed={signedIn && failed}
+          onRetry={() => void load()}
+          onBack={() => router.navigate('/' as never)}
           addresses={addresses}
           now={new Date()}
           onEdit={() => undefined}

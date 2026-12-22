@@ -1,12 +1,12 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Image } from 'expo-image';
-import { colors, pickName, radii, rupees, tap, type Lang } from '@sampath/shared';
+import { colors, pickName, radii, rupees, type Lang } from '@sampath/shared';
 import type { Item } from '@sampath/api';
-import { AppText } from './Text';
+import { AppText, FONT } from './Text';
+import { AddButton } from './AddButton';
+import { Picture } from './Picture';
 import { Stepper, type StepperLabels } from './Stepper';
-import { Tag } from './Tag';
-import { pressScale, tapHaptic, useReducedMotion } from './press';
+import { pressScale, useReducedMotion } from './press';
 
 export interface ItemCardLabels {
   add: string;
@@ -36,6 +36,10 @@ export interface ItemCardProps {
 function ItemCardBase(p: ItemCardProps) {
   const { item, lang, qty, labels } = p;
   const reduced = useReducedMotion();
+  // The counter pops only when it replaces ADD while the card is on screen, not when a list with cart items opens.
+  const before = useRef(qty);
+  const entering = before.current === 0 && qty > 0;
+  useEffect(() => { before.current = qty; }, [qty]);
   const v =
     item.variants.find((x) => x.id === (p.variantId ?? item.suggested_variant_id)) ??
     item.variants.find((x) => x.available) ??
@@ -49,23 +53,15 @@ function ItemCardBase(p: ItemCardProps) {
   return (
     <View testID="card" style={[styles.card, soldOut && styles.soldOut]}>
       <View style={styles.photoWrap}>
-        <Pressable accessible={false} onPress={() => p.onPress(item.id)} style={styles.photo}>
-          {item.image ? <Image source={{ uri: item.image }} style={styles.img} contentFit="cover" cachePolicy="disk" /> : null}
+        <Pressable accessible={false} onPress={() => p.onPress(item.id)} style={(s) => pressScale(reduced, s)}>
+          <Picture uri={item.image} name={item.name_en} glyph={54} style={styles.photo} />
         </Pressable>
         <View style={styles.action}>
           {soldOut ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={labels.notify}
-              onPress={() => p.onNotify(item.id)}
-              style={[styles.add, styles.notify]}
-            >
-              <AppText variant="price" color={colors.textMuted} style={styles.addText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-                {labels.notify}
-              </AppText>
-            </Pressable>
+            <AddButton quiet label={labels.notify} accessibilityLabel={labels.notify} onPress={() => p.onNotify(item.id)} />
           ) : qty > 0 && !many ? (
             <Stepper
+              enter={entering}
               value={qty}
               max={v.max_qty}
               labels={labels.stepper}
@@ -73,21 +69,8 @@ function ItemCardBase(p: ItemCardProps) {
               onRemove={() => p.onRemove(v.id)}
             />
           ) : (
-            <Pressable
-              testID="add"
-              accessibilityRole="button"
-              accessibilityLabel={many ? labels.sizes : labels.add}
-              onPress={() => {
-                tapHaptic();
-                if (many) p.onOpenSizes(item.id);
-                else p.onAdd(v.id);
-              }}
-              style={(s) => [styles.add, pressScale(reduced, s)]}
-            >
-              <AppText variant="price" color={colors.shopGreen} style={styles.addText}>
-                {labels.add}
-              </AppText>
-            </Pressable>
+            <AddButton testID="add" label={labels.add} accessibilityLabel={many ? labels.sizes : labels.add} options={many} count={many ? qty : 0}
+              onPress={() => (many ? p.onOpenSizes(item.id) : p.onAdd(v.id))} />
           )}
         </View>
       </View>
@@ -95,65 +78,43 @@ function ItemCardBase(p: ItemCardProps) {
         accessibilityRole="button"
         accessibilityLabel={pickName(item, lang)}
         onPress={() => p.onPress(item.id)}
-        style={(s) => pressScale(reduced, s)}
+        style={(s) => [styles.info, pressScale(reduced, s)]}
       >
-        <AppText variant="small" color={colors.textChip} style={styles.size} testID="size">
-          {many ? `${v.size} ▾` : v.size}
-        </AppText>
-        <AppText variant="bodyStrong" numberOfLines={2} style={styles.name}>
-          {pickName(item, lang)}
-        </AppText>
-        {secondary ? (
-          <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
-            {secondary}
-          </AppText>
-        ) : null}
+        <View style={styles.priceRow}>
+          <AppText style={styles.price}>{rupees(v.price)}</AppText>
+          {discounted ? <AppText variant="caption" color={colors.textMuted} style={styles.mrp}>{rupees(v.mrp)}</AppText> : null}
+        </View>
+        <AppText numberOfLines={2} style={styles.name}>{pickName(item, lang)}</AppText>
+        {secondary ? <AppText color={colors.textMuted} numberOfLines={1} style={styles.second}>{secondary}</AppText> : null}
+        <AppText color={colors.textChip} style={styles.size} testID="size" numberOfLines={1}>{many ? `${v.size} ▾` : v.size}</AppText>
       </Pressable>
 
-      <View style={styles.priceRow}>
-        <AppText variant="price">{rupees(v.price)}</AppText>
-        {discounted ? (
-          <AppText variant="caption" color={colors.textMuted} style={styles.mrp}>
-            {rupees(v.mrp)}
-          </AppText>
-        ) : null}
-      </View>
-
       {discounted && v.off_pct > 0 ? (
-        <View style={styles.offWrap}>
-          <Tag testID="off" variant="offer" label={labels.off(v.off_pct)} />
+        <View testID="off" style={styles.off} pointerEvents="none">
+          <AppText color={colors.white} style={styles.offText}>{labels.off(v.off_pct)}</AppText>
         </View>
       ) : null}
-
     </View>
   );
 }
 
+// No shadow and no frame around the card: lists stay light to draw and the pictures carry the page.
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.white, borderRadius: radii.card, padding: 8, paddingBottom: 10, gap: 2, borderWidth: 1, borderColor: colors.divider },
+  card: { gap: 2 },
   soldOut: { opacity: 0.55 },
-  photoWrap: { marginBottom: 6 },
-  photo: { aspectRatio: 1, borderRadius: radii.image, backgroundColor: colors.tileBg, overflow: 'hidden' },
-  img: { width: '100%', height: '100%' },
-  size: { alignSelf: 'flex-start', backgroundColor: colors.chipBg, borderRadius: radii.tag, paddingHorizontal: 6 },
-  name: { minHeight: 36, marginTop: 2 },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 6 },
+  photoWrap: { marginBottom: 18 },
+  photo: { aspectRatio: 1, borderRadius: radii.card, borderWidth: 1, borderColor: colors.divider },
+  // Sits on the lower edge of the picture: 36 px face, half of it below.
+  action: { position: 'absolute', right: 6, bottom: -20 },
+  info: { gap: 1, paddingHorizontal: 2 },
+  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
+  price: { fontFamily: FONT.title, fontSize: 17, lineHeight: 24 },
   mrp: { textDecorationLine: 'line-through' },
-  offWrap: { position: 'absolute', top: 14, left: 14 },  // over the photo (card padding 8 + 6)
-  action: { position: 'absolute', right: 6, bottom: 6 },
-  add: {
-    minHeight: tap.add,
-    minWidth: 72,
-    paddingHorizontal: 12,
-    borderRadius: radii.add,
-    borderWidth: 1.5,
-    borderColor: colors.shopGreen,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  notify: { borderColor: colors.chipBorder, maxWidth: 124 },
-  addText: { fontSize: 14, letterSpacing: 0.5 },
+  name: { fontFamily: FONT.bodyStrong, fontSize: 14, lineHeight: 20, minHeight: 40 },
+  second: { fontSize: 12, lineHeight: 17 },
+  size: { alignSelf: 'flex-start', marginTop: 4, fontSize: 12, lineHeight: 18, backgroundColor: colors.chipBg, borderRadius: radii.tag, paddingHorizontal: 7, overflow: 'hidden' },
+  off: { position: 'absolute', top: 0, left: 0, backgroundColor: colors.kumkum, borderTopLeftRadius: radii.card, borderBottomRightRadius: radii.add, paddingHorizontal: 9, paddingVertical: 2 },
+  offText: { fontFamily: FONT.title, fontSize: 11, lineHeight: 16 },
 });
 
 /** Re-render only when what the card shows changes. Callbacks are left out: they only call the cart store and look up

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { t } from '@sampath/shared';
 import { BottomNav, type NavKey } from './BottomNav';
@@ -10,15 +11,19 @@ import { useQuote } from '../features/cart/useQuote';
 
 const ROUTES: Record<NavKey, string> = { home: '/', categories: '/categories', orders: '/orders', account: '/account' };
 
-/** Cart bar over the bottom bar (designs 7, 8, 9: component "cart bar"). Shown only while the cart has items. */
-export function ShellCartBar() {
+/** Cart bar floating over the page (D-031), shown only while the cart has items. `aboveNav`: the bottom bar is under it. */
+export function ShellCartBar({ aboveNav = false }: { aboveNav?: boolean }) {
+  const insets = useSafeAreaInsets();
   const lang = useLang();
   const s = t(lang).shell.cart;
   const count = useCart((c) => c.cart.reduce((n, l) => n + l.qty, 0));
   const { quote } = useQuote();
-  if (count === 0) return null;
+  // Pictures come with the quote, in the order the cart holds the lines.
+  const thumbs = (quote?.lines ?? []).map((l) => ({ id: l.variant_id, image: l.image ?? null, name: l.name_en }));
   return (
+    <View pointerEvents="box-none" style={[styles.float, { bottom: aboveNav ? 0 : insets.bottom }]}>
     <CartBar
+      thumbs={thumbs}
       itemCount={count}
       total={quote ? quote.total : null}
       freeDeliveryGap={quote?.zone ? quote.free_delivery_gap : null}
@@ -30,6 +35,7 @@ export function ShellCartBar() {
       }}
       onOpenCart={() => router.push('/cart' as never)}
     />
+    </View>
   );
 }
 
@@ -40,8 +46,10 @@ export function TabShell({ active, cartBar = false, away = false, children }: { 
   const n = t(lang).shell.nav;
   return (
     <View style={styles.shell}>
-      <View style={styles.body}>{children}</View>
-      {cartBar ? <ShellCartBar /> : null}
+      <View style={styles.body}>
+        {children}
+        {cartBar ? <ShellCartBar aboveNav /> : null}
+      </View>
       <BottomNav
         active={active}
         labels={{ main: n.main, home: n.home, categories: n.categories, orders: n.orders, account: n.account }}
@@ -56,4 +64,5 @@ export function TabShell({ active, cartBar = false, away = false, children }: { 
 const styles = StyleSheet.create({
   shell: { flex: 1 },
   body: { flex: 1 },
+  float: { position: 'absolute', left: 0, right: 0 },
 });

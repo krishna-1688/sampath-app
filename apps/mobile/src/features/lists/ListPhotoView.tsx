@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   empty: { color: colors.white, fontSize: 15, lineHeight: 22, textAlign: 'center', paddingHorizontal: 56 },
   tipBox: { position: 'absolute', bottom: 70, left: 12, right: 12, backgroundColor: colors.text, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8, opacity: 0.85 },
   tip: { color: colors.white, fontSize: 13, lineHeight: 18, textAlign: 'center' },
-  warn: { color: colors.turmeric, fontSize: 13, lineHeight: 18, fontWeight: '700', textAlign: 'center', paddingHorizontal: 16 },
+  warn: { color: colors.turmeric, fontSize: 13, lineHeight: 18, fontFamily: FONT.bodyStrong, textAlign: 'center', paddingHorizontal: 16 },
   strip: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 12 },
   thumb: { width: 52, height: 70, borderRadius: 8, borderWidth: 2, borderColor: colors.white, overflow: 'visible', backgroundColor: colors.textChip },
   slot: { borderStyle: 'dashed', borderColor: colors.textMuted, backgroundColor: 'transparent' },

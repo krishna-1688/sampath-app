@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   iconBtn: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: FONT.title, fontSize: 19, lineHeight: 24 },
   sub: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
-  paidText: { flex: 1, fontSize: 14, lineHeight: 20, fontWeight: '700', color: colors.headerGreen },
+  paidText: { flex: 1, fontSize: 14, lineHeight: 20, fontFamily: FONT.bodyStrong, color: colors.headerGreen },
   shopName: { fontFamily: FONT.title, fontSize: 20, lineHeight: 26, letterSpacing: 1.6, color: colors.shopGreen, textAlign: 'center' },
   dashed: { borderTopWidth: 1, borderStyle: 'dashed', borderColor: colors.chipBorder, marginVertical: 6 },
   totalText: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24 },

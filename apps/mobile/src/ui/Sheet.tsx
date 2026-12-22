@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
-import { colors, radii } from '@sampath/shared';
+import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors } from '@sampath/shared';
 import { AppText } from './Text';
+import { SheetModal } from './SheetModal';
 
 export interface SheetProps {
   visible: boolean;
@@ -10,29 +12,21 @@ export interface SheetProps {
   children: ReactNode;
 }
 
-/** Bottom sheet built on RN Modal: Android back button and tap outside both call onClose. */
+/** Titled bottom sheet: Android back button and tap outside both call onClose. */
 export function Sheet({ visible, onClose, title, children }: SheetProps) {
+  const insets = useSafeAreaInsets();
   return (
-    <Modal testID="sheet" visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable testID="sheet-backdrop" accessibilityLabel={title} style={styles.backdrop} onPress={onClose} />
-      <View style={styles.sheet}>
+    <SheetModal visible={visible} onClose={onClose} label={title}>
+      <View style={[styles.body, { paddingBottom: 20 + insets.bottom }]}>
         <View style={styles.grip} />
-        <AppText variant="section" style={styles.title}>{title}</AppText>
+        <AppText variant="section" accessibilityRole="header">{title}</AppText>
         {children}
       </View>
-    </Modal>
+    </SheetModal>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: {
-    backgroundColor: colors.white,
-    borderTopLeftRadius: radii.surface,
-    borderTopRightRadius: radii.surface,
-    padding: 16,
-    paddingBottom: 24,
-  },
-  grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.chipBorder, marginBottom: 12 },
-  title: { marginBottom: 12 },
+  body: { paddingHorizontal: 20, paddingTop: 10, gap: 14 },
+  grip: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.chipBorder, marginBottom: 6 },
 });

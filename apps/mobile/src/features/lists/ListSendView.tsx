@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
   chip: { minHeight: tap.min, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.chip, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white },
   chipOn: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
   chipText: { fontSize: 14, lineHeight: 19, color: colors.text },
-  chipTextOn: { fontWeight: '700', color: colors.shopGreen },
+  chipTextOn: { fontFamily: FONT.bodyStrong, color: colors.shopGreen },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   foot: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.divider },
   sent: { flex: 1, alignItems: 'center', padding: 24, gap: 12, backgroundColor: colors.white },

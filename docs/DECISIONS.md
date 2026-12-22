@@ -171,3 +171,13 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - A picker may open only Picking (OQ-25), but that menu item had no page, so after login they saw an empty screen. `/pick` now shows the day's board with "Pick" links only: no order pages, lists, bills or rider actions.
 - Admin forms close or clear only after the server accepted the save (`apps/admin/src/lib/whenSaved.ts`).
 - The order page no longer offers "Priced" as a bare step; a list is priced on the Lists page, where the amount is entered.
+
+## D-031 · Premium redesign of the mobile app (22 Dec 2026)
+- Krishna tried the app on a phone and asked for a complete visual redesign with Blinkit, Instamart and Zepto as references: a back header everywhere, one font in every field, a proper language switch, a real add-to-cart control and cart bar with animation, and screens that fit the phone.
+- This replaces the "match the design artifact" rule of D-024 **for looks only** (spacing, surfaces, controls, motion). Words, the order of steps, the data shown and the business rules stay as they were. The palette and the two fonts stay.
+- One set of parts in `apps/mobile/src/ui`, used by every screen: `Header` (back, title, actions; adds the status-bar space itself), `Field` (one type style for every typed value), `LanguageSwitch` (sliding thumb), `Stepper` and `AddButton` (same size, so ADD turns into the counter without a jump), `CartBar` (floats over the list), `SheetModal`, `Skeleton`, `EmptyState`, `Picture`.
+- A screen that shows nothing while it loads is a defect: it shows its header and a skeleton.
+- The gate pages (blocked, use the tablet) and the rider's run page have no back button, because there is nowhere to go back to. The first language choice has none either.
+- Motion uses React Native `Animated` with the native driver and is skipped when the phone asks for reduced motion. **No new library** (D-011 stays).
+- A category or product without a photo shows a tinted tile with an emoji picked from its English name (`src/ui/picture-emoji.ts`), so the shop does not look empty before the photos arrive.
+- `fontWeight` is not used on our fonts: Android then drops the font file and shows a system font. Strong text uses `FONT.bodyStrong`.

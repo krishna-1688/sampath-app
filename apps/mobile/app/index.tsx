@@ -61,6 +61,7 @@ export default function Home() {
         lang={lang}
         signedIn={signedIn}
         offline={offline}
+        loading={feed.loading}
         qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
         onOpenCategory={(id) => router.push(`/category/${id}` as never)}
         onOpenProduct={(id) => router.push(`/product/${id}` as never)}

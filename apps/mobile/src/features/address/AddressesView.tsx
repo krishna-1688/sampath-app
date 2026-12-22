@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { SavedAddress } from '@sampath/api';
-import { colors, radii, rupees, tap, t, type AddressValue, type Lang } from '@sampath/shared';
-import { AppText } from '../../ui/Text';
+import { colors, radii, rupees, shadows, tap, t, type AddressValue, type Lang } from '@sampath/shared';
+import { AppText, FONT } from '../../ui/Text';
 import { Button } from '../../ui/Button';
+import { BottomBar } from '../../ui/BottomBar';
+import { EmptyState } from '../../ui/EmptyState';
+import { Header } from '../../ui/Header';
+import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
+import { Skeleton } from '../../ui/Skeleton';
 import { DetailsView } from './DetailsView';
 
 export interface AddressesViewProps {
@@ -22,6 +27,7 @@ export interface AddressesViewProps {
   onSave: (id: string, v: AddressValue) => void | Promise<boolean>;
   onAdd: () => void;
   onRetry: () => void;
+  onBack?: () => void;
 }
 
 /** M6.5 (design 25, Account → addresses): list, edit, delete and choose the default. */
@@ -49,23 +55,26 @@ export function AddressesView(p: AddressesViewProps) {
     );
   }
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
-      <AppText variant="title" accessibilityRole="header">{s.title}</AppText>
+    <View style={styles.page}>
+    <Header safeTop title={s.title} onBack={p.onBack} backLabel={t(p.lang).shell.back} />
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.screen}>
       <AppText variant="small" color={colors.textMuted}>{s.checkoutHint}</AppText>
       {errText ? <AppText variant="small" color={colors.kumkum} accessibilityRole="alert">{errText}</AppText> : null}
       {p.error === 'load' ? <Button label={s.retry} variant="secondary" onPress={p.onRetry} /> : null}
-      {!p.loading && p.addresses.length === 0 && p.error !== 'load' ? <AppText variant="body">{s.empty}</AppText> : null}
+      {!p.loading && p.addresses.length === 0 && p.error !== 'load' ? <EmptyState icon="pin" title={s.empty} /> : null}
+      {p.loading && p.addresses.length === 0 ? <Skeleton rows={3} rowHeight={130} /> : null}
       {[...p.addresses].sort((x, y) => Number(!!y.is_default) - Number(!!x.is_default)).map((a) => {
         const name = labelName(a.label);
         return (
           <View key={a.id} style={[styles.card, a.is_default && styles.cardDefault]}>
             <View style={styles.row}>
-              <AppText variant="bodyStrong" style={styles.grow}>{name}</AppText>
-              {a.is_default ? <AppText variant="small" color={colors.shopGreen}>{s.default}</AppText> : null}
+              <View style={styles.icon}><Icon name={a.label === 'home' ? 'home' : a.label === 'parents' ? 'people' : 'pin'} size={20} color={colors.shopGreen} /></View>
+              <AppText style={styles.name}>{name}</AppText>
+              {a.is_default ? <View style={styles.badge}><AppText color={colors.white} style={styles.badgeText}>{s.default}</AppText></View> : null}
             </View>
             <AppText variant="body">{a.landmark}, {a.village}</AppText>
             <AppText variant="small" color={colors.textMuted}>{s.feeLine.replace('{zone}', a.zone).replace('{fee}', rupees(a.fee))}</AppText>
-            <View style={styles.row}>
+            <View style={styles.actions}>
               {!a.is_default ? (
                 <Pressable accessibilityRole="button" accessibilityLabel={`${s.makeDefault} ${name}`} disabled={p.busy} onPress={() => p.onMakeDefault(a.id)} style={styles.action}>
                   <AppText variant="bodyStrong" color={colors.shopGreen}>{s.makeDefault}</AppText>
@@ -81,7 +90,8 @@ export function AddressesView(p: AddressesViewProps) {
           </View>
         );
       })}
-      <Button label={s.add} onPress={p.onAdd} />
+    </ScrollView>
+      <BottomBar><Button icon="plus" label={s.add} onPress={p.onAdd} /></BottomBar>
       <Sheet visible={confirm !== null} onClose={() => setConfirm(null)} title={s.confirmTitle}>
         <View style={styles.sheetBody}>
           {confirm ? <AppText variant="body">{labelName(confirm.label)}: {confirm.landmark}, {confirm.village}</AppText> : null}
@@ -89,18 +99,24 @@ export function AddressesView(p: AddressesViewProps) {
           <Button label={s.confirmNo} variant="secondary" onPress={() => setConfirm(null)} />
         </View>
       </Sheet>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.white },
   hint: { paddingHorizontal: 16, paddingBottom: 16 },
-  screen: { padding: 16, gap: 10, backgroundColor: colors.white },
-  card: { borderWidth: 1, borderColor: colors.chipBorder, borderRadius: radii.card, padding: 12, gap: 4 },
-  cardDefault: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
+  page: { flex: 1, backgroundColor: colors.page },
+  scroll: { flex: 1 },
+  screen: { padding: 16, gap: 12 },
+  card: { backgroundColor: colors.white, borderWidth: 1.5, borderColor: colors.white, borderRadius: radii.surface, padding: 16, paddingBottom: 6, gap: 4, boxShadow: shadows.card },
+  cardDefault: { borderColor: colors.shopGreen },
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8 },
-  grow: { flex: 1 },
+  name: { flex: 1, fontFamily: FONT.title, fontSize: 16, lineHeight: 23 },
+  icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: colors.shopGreenTint, alignItems: 'center', justifyContent: 'center' },
+  badge: { backgroundColor: colors.shopGreen, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
+  badgeText: { fontFamily: FONT.bodyStrong, fontSize: 12, lineHeight: 18 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6, borderTopWidth: 1, borderTopColor: colors.divider },
   action: { minHeight: tap.min, minWidth: tap.min, justifyContent: 'center', paddingHorizontal: 8 },
   sheetBody: { gap: 10, paddingTop: 8 },
 });

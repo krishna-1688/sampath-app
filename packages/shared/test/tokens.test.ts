@@ -55,6 +55,11 @@ describe('text pairs used by Button, tags and prices pass 4.5:1', () => {
     ['FREE DELIVERY tag', tags.free.fg, tags.free.bg],
     ['FULL tag', tags.full.fg, tags.full.bg],
     ['SWAPPED tag', tags.swapped.fg, tags.swapped.bg],
+    ['typed text in a field', colors.text, colors.white],
+    ['language switch, chosen', colors.white, colors.shopGreen],
+    ['language switch, other (light)', colors.textChip, colors.chipBg],
+    ['language switch, other (on green)', colors.onGreenSoft, colors.headerChip],
+    ['free-delivery line over the cart bar', colors.headerGreen, tags.free.bg],
     ['size chip text', colors.textChip, colors.chipBg],
   ];
   for (const [name, fg, bg] of pairs) {

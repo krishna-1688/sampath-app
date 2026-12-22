@@ -295,7 +295,7 @@ const styles = StyleSheet.create({
   itemName: { fontSize: 14, lineHeight: 20 },
   total: { fontFamily: FONT.title, fontSize: 17, lineHeight: 22, textAlign: 'right' },
   answers: { flexDirection: 'row', gap: 8, marginTop: 8, backgroundColor: colors.cream, borderRadius: 12, padding: 10 },
-  waiting: { fontSize: 13, lineHeight: 18, color: colors.creamInk, fontWeight: '700', marginTop: 4 },
+  waiting: { fontSize: 13, lineHeight: 18, color: colors.creamInk, fontFamily: FONT.bodyStrong, marginTop: 4 },
   addr: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   addrText: { fontSize: 14, lineHeight: 20 },
   note: { fontSize: 12, lineHeight: 17, color: colors.textMuted },

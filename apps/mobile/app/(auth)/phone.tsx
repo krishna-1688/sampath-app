@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { colors, normalisePhone, radii, tags, tap } from '@sampath/shared';
 import { AppText, FONT } from '../../src/ui/Text';
 import { Button } from '../../src/ui/Button';
+import { Field, FIELD_TEXT } from '../../src/ui/Field';
+import { Header } from '../../src/ui/Header';
+import { goBack } from '../../src/ui/goBack';
+import { useBottomSpace } from '../../src/ui/BottomBar';
 import { Icon } from '../../src/ui/Icon';
 import { LanguageSwitch } from '../../src/ui/LanguageSwitch';
 import { Screen } from '../../src/ui/Screen';
@@ -25,6 +29,8 @@ export default function PhoneScreen() {
   const [value, setValue] = useState('');
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const bottom = useBottomSpace(20);
   const phone = normalisePhone(value);
 
   async function send() {
@@ -42,23 +48,21 @@ export default function PhoneScreen() {
   }
 
   return (
-    <Screen background={colors.white}>
-      <View style={styles.topBar}>
-        <Pressable accessibilityRole="button" accessibilityLabel={s.back} onPress={() => router.back()} style={styles.back}>
-          <Icon name="back" size={22} strokeWidth={2.2} />
-        </Pressable>
-        <LanguageSwitch color={colors.text} />
-      </View>
-      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+    <Screen background={colors.white} avoidKeyboard>
+      <Header onBack={() => goBack()} backLabel={s.back} line={false} right={<View style={styles.lang}><LanguageSwitch /></View>} />
+      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: bottom }]} keyboardShouldPersistTaps="handled">
         <View style={styles.iconTile}><Icon name="mobile" size={32} color={colors.shopGreen} strokeWidth={1.8} /></View>
         <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
         <AppText color={colors.textMuted} style={styles.lead}>{s.body}</AppText>
 
         <View style={styles.form}>
           <AppText style={styles.label}>{s.label}</AppText>
-          <View style={styles.field}>
+          <View style={[styles.field, focused && styles.fieldOn, failed && styles.fieldBad]}>
             <View style={styles.prefixBox}><AppText style={styles.prefix}>+91</AppText></View>
-            <TextInput
+            <Field
+              bare
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
               accessibilityLabel={s.label}
               value={value}
               onChangeText={(v) => setValue(groupDigits(v))}
@@ -68,7 +72,7 @@ export default function PhoneScreen() {
             />
           </View>
           <AppText variant="small" color={failed ? colors.kumkum : colors.textMuted}>{failed ? s.failed : s.hint}</AppText>
-          <Button label={s.send} onPress={() => void send()} disabled={!phone || busy} style={styles.cta} />
+          <Button label={s.send} loading={busy} onPress={() => void send()} disabled={!phone || busy} style={styles.cta} />
         </View>
 
         <View style={styles.privacy}>
@@ -90,18 +94,19 @@ export default function PhoneScreen() {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8, paddingHorizontal: 4 },
-  back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  body: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 28 },
+  lang: { paddingRight: 8 },
+  body: { flexGrow: 1, paddingHorizontal: 24, paddingTop: 12 },
   iconTile: { width: 64, height: 64, borderRadius: 20, backgroundColor: tags.free.bg, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: FONT.title, fontSize: 27, lineHeight: 32, marginTop: 20, marginBottom: 6 },
   lead: { fontSize: 15, lineHeight: 22 },
   form: { paddingTop: 28, gap: 8 },
   label: { fontFamily: FONT.title, fontSize: 14, lineHeight: 20 },
-  field: { flexDirection: 'row', alignItems: 'center', height: 60, borderWidth: 2, borderColor: colors.shopGreen, borderRadius: radii.button, overflow: 'hidden', backgroundColor: colors.white },
+  field: { flexDirection: 'row', alignItems: 'center', height: 58, borderWidth: 1.5, borderColor: colors.chipBorder, borderRadius: radii.button, overflow: 'hidden', backgroundColor: colors.white },
+  fieldOn: { borderColor: colors.shopGreen },
+  fieldBad: { borderColor: colors.kumkum },
   prefixBox: { height: '100%', paddingHorizontal: 14, justifyContent: 'center', backgroundColor: colors.page, borderRightWidth: 1, borderRightColor: colors.chipBorder },
-  prefix: { fontFamily: FONT.title, fontSize: 18, lineHeight: 24 },
-  input: { flex: 1, height: '100%', paddingHorizontal: 14, fontFamily: FONT.title, fontSize: 22, letterSpacing: 1.3, color: colors.text },
+  prefix: { ...FIELD_TEXT, lineHeight: 26 },
+  input: { paddingHorizontal: 14, letterSpacing: 1 },
   cta: { marginTop: 18 },
   privacy: { marginTop: 24, padding: 14, borderRadius: radii.button, backgroundColor: colors.page, flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
   privacyText: { flex: 1, fontSize: 14, lineHeight: 20 },

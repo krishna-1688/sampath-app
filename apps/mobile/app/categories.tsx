@@ -14,7 +14,7 @@ export default function Categories() {
   return (
     <Screen background={colors.white}>
       <TabShell active="categories" cartBar>
-        <CategoriesView lang={lang} categories={grid?.kind === 'category_grid' ? grid.items : []} offline={feed.offline}
+        <CategoriesView lang={lang} categories={grid?.kind === 'category_grid' ? grid.items : []} offline={feed.offline} loading={feed.loading} onBack={() => router.navigate('/' as never)}
           onOpen={(id) => router.push(`/category/${id}` as never)} onSearch={() => router.push('/search' as never)} />
       </TabShell>
     </Screen>

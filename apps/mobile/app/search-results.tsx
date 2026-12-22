@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { goBack } from '../src/ui/goBack';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { SearchResult } from '@sampath/api';
 import { ResultsView, type AskState } from '../src/features/search/ResultsView';
@@ -28,6 +29,7 @@ export default function SearchResults() {
     if (!q) return;
     let live = true; // a slow answer for the old words must not replace the new one
     setAsk('idle');
+    setResult(null);
     const show = (r: SearchResult) => { if (live) setResult(r); };
     const stop = () => { live = false; };
     const d = getDiscoveryService();
@@ -38,9 +40,9 @@ export default function SearchResults() {
     return stop;
   }, [q]);
 
-  if (!result) return null;
+  const items = result?.items ?? [];
   const h = makeCartHandlers((variantId) => {
-    for (const it of result.items) {
+    for (const it of items) {
       const v = it.variants.find((x) => x.id === variantId);
       if (v) return { productId: it.id, maxQty: v.max_qty };
     }
@@ -56,13 +58,13 @@ export default function SearchResults() {
   };
   return (
     <Screen background={colors.white}>
-    <SizeSheetHost items={result.items} lang={lang} onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove}>
+    <SizeSheetHost items={items} lang={lang} onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove}>
       {(sz) => (
     <ResultsView result={result} lang={lang} query={q ?? ''} signedIn={!!session && !session.expired} askState={ask}
       qtyOf={(v) => cart.find((l) => l.variantId === v)?.qty ?? 0}
       onAsk={onAsk} onLogin={() => router.push(loginTarget(`/search-results?q=${encodeURIComponent(q ?? '')}`) as never)}
       onSendList={() => router.push('/list-photo' as never)} onOpenProduct={(id) => router.push(`/product/${id}` as never)}
-      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify} onBack={() => router.back()} onEdit={() => router.back()} />
+      onAdd={h.onAdd} onChange={h.onChange} onRemove={h.onRemove} onOpenSizes={sz.onOpenSizes} onNotify={sz.onNotify} onBack={() => goBack()} onEdit={() => router.back()} />
       )}
     </SizeSheetHost>
     <ShellCartBar />

@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react';
+import { goBack } from '../../src/ui/goBack';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Share } from 'react-native';
+import { Share, View } from 'react-native';
 import type { Item } from '@sampath/api';
-import { pickName, t } from '@sampath/shared';
+import { colors, pickName, t } from '@sampath/shared';
 import { ProductView } from '../../src/features/product/ProductView';
 import { slotText } from '../../src/features/home/SlotHeader';
 import { SizeSheetHost } from '../../src/features/product/SizeSheetHost';
 import { EmptyState } from '../../src/ui/EmptyState';
+import { Header } from '../../src/ui/Header';
+import { Skeleton } from '../../src/ui/Skeleton';
 import { Screen } from '../../src/ui/Screen';
 import { useLang } from '../../src/i18n';
 import { useCart } from '../../src/stores/cart';
@@ -43,7 +46,13 @@ export default function ProductScreen() {
   if (!item) {
     const s = t(lang);
     // Not loading any more: the network failed, or the product is no longer sold.
-    return prod.loading ? null : <Screen><EmptyState title={prod.offline ? s.product.loadError : s.product.gone} actionLabel={s.cartPage.retry} onAction={() => void prod.reload()} /></Screen>;
+    const missing = <EmptyState title={prod.offline ? s.product.loadError : s.product.gone} actionLabel={s.cartPage.retry} onAction={() => void prod.reload()} />;
+    return (
+      <Screen background={colors.white}>
+        <Header onBack={() => goBack()} backLabel={s.product.back} />
+        {prod.loading ? <View style={{ padding: 16, gap: 16 }}><Skeleton rows={1} rowHeight={300} /><Skeleton rows={4} rowHeight={34} /></View> : missing}
+      </Screen>
+    );
   }
   const handlers = makeCartHandlers((variantId) => {
     for (const it of [item, ...similar]) {
@@ -71,7 +80,7 @@ export default function ProductScreen() {
       onChange={handlers.onChange}
       onRemove={handlers.onRemove}
       onOpenCart={() => router.push('/cart' as never)}
-      onBack={() => router.back()}
+      onBack={() => goBack()}
       onOpenProduct={(pid) => router.push(`/product/${pid}` as never)}
       onOpenSizes={sizes.onOpenSizes}
       onNotify={sizes.onNotify}

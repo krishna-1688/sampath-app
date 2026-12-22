@@ -24,7 +24,7 @@ export function Chip({ label, onPress, selected, testID }: ChipProps) {
       }}
       style={(s) => [styles.chip, selected ? styles.on : styles.off, pressScale(reduced, s)]}
     >
-      <AppText variant="bodyStrong" color={selected ? colors.white : colors.text} style={styles.text}>
+      <AppText variant="bodyStrong" color={selected ? colors.white : colors.text} style={styles.text} numberOfLines={1}>
         {label}
       </AppText>
     </Pressable>

@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { colors, formatPhone, isValidOtp, normaliseName, radii, resendIn, tap } from '@sampath/shared';
 import { AppText, FONT } from '../../src/ui/Text';
-import { Icon } from '../../src/ui/Icon';
+import { BottomBar } from '../../src/ui/BottomBar';
+import { Field, FIELD_TEXT } from '../../src/ui/Field';
+import { Header } from '../../src/ui/Header';
+import { goBack } from '../../src/ui/goBack';
 import { Screen } from '../../src/ui/Screen';
 import { Button } from '../../src/ui/Button';
 import { useStrings } from '../../src/i18n';
@@ -20,6 +23,7 @@ export default function OtpScreen() {
   const { phone, returnTo } = useLocalSearchParams<{ phone?: string; returnTo?: string }>();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
+  const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<'wrong' | 'failed' | null>(null);
   const [sentAt, setSentAt] = useState(() => Date.now());
@@ -70,81 +74,82 @@ export default function OtpScreen() {
   }
 
   return (
-    <Screen background={colors.white}>
-    <View style={styles.topBar}>
-      <Pressable accessibilityRole="button" accessibilityLabel={strings.auth.phone.back} onPress={() => router.back()} style={styles.back}>
-        <Icon name="back" size={22} strokeWidth={2.2} />
-      </Pressable>
-    </View>
-    <View style={styles.screen}>
-      <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
-      <View style={styles.row}>
-        <AppText variant="body" color={colors.textMuted}>
-          {s.sentTo} <AppText variant="bodyStrong">{phone ? formatPhone(phone) : ''}</AppText> ·{' '}
-        </AppText>
-        <Pressable accessibilityRole="button" accessibilityLabel={s.change} onPress={() => router.back()} style={styles.link}>
-          <AppText variant="bodyStrong" color={colors.shopGreen}>{s.change}</AppText>
-        </Pressable>
-      </View>
+    <Screen background={colors.white} avoidKeyboard>
+      <Header onBack={() => goBack('/(auth)/phone')} backLabel={strings.auth.phone.back} line={false} />
+      <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+        <AppText accessibilityRole="header" style={styles.title}>{s.title}</AppText>
+        <View style={styles.sent}>
+          <AppText variant="body" color={colors.textMuted}>
+            {s.sentTo} <AppText variant="bodyStrong">{phone ? formatPhone(phone) : ''}</AppText> ·{' '}
+          </AppText>
+          <Pressable accessibilityRole="button" accessibilityLabel={s.change} onPress={() => router.back()} style={styles.link}>
+            <AppText variant="bodyStrong" color={colors.shopGreen}>{s.change}</AppText>
+          </Pressable>
+        </View>
 
-      <AppText style={styles.label}>{s.codeLabel}</AppText>
-      <View style={styles.boxes}>
-        {Array.from({ length: DIGITS }, (_, i) => (
-          <View key={i} style={[styles.box, code[i] ? styles.boxFull : i === code.length ? styles.boxNow : null]}>
-            <AppText variant="title">{code[i] ?? ''}</AppText>
-          </View>
-        ))}
-        <TextInput
-          accessibilityLabel={s.codeLabel}
-          value={code}
-          onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, DIGITS))}
-          keyboardType="number-pad"
-          autoComplete="sms-otp"
-          textContentType="oneTimeCode"
-          maxLength={DIGITS}
-          style={styles.hidden}
-        />
-      </View>
+        <AppText style={styles.label}>{s.codeLabel}</AppText>
+        <View style={styles.boxes}>
+          {Array.from({ length: DIGITS }, (_, i) => (
+            <View key={i} style={[styles.box, code[i] ? styles.boxFull : null, typing && i === code.length ? styles.boxNow : null, error === 'wrong' && styles.boxBad]}>
+              <AppText style={styles.digit}>{code[i] ?? ''}</AppText>
+            </View>
+          ))}
+          <Field
+            bare
+            autoFocus
+            accessibilityLabel={s.codeLabel}
+            value={code}
+            onChangeText={(v) => { setError(null); setCode(v.replace(/\D/g, '').slice(0, DIGITS)); }}
+            onFocus={() => setTyping(true)}
+            onBlur={() => setTyping(false)}
+            keyboardType="number-pad"
+            autoComplete="sms-otp"
+            textContentType="oneTimeCode"
+            maxLength={DIGITS}
+            caretHidden
+            style={styles.hidden}
+          />
+        </View>
+        {error ? <AppText variant="small" color={colors.kumkum}>{error === 'wrong' ? s.wrongCode : s.failed}</AppText> : null}
 
-      <View style={styles.row}>
-        <AppText variant="small" color={colors.textMuted}>{s.resendIn} <AppText variant="bodyStrong">{clock}</AppText></AppText>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={s.resend}
-          accessibilityState={{ disabled: left > 0 }}
-          disabled={left > 0}
-          onPress={() => void resend()}
-          style={styles.link}
-        >
-          <AppText variant="bodyStrong" color={left > 0 ? colors.textMuted : colors.shopGreen}>{s.resend}</AppText>
-        </Pressable>
-      </View>
-      {error ? <AppText variant="small" color={colors.kumkum}>{error === 'wrong' ? s.wrongCode : s.failed}</AppText> : null}
+        <View style={styles.row}>
+          <AppText variant="small" color={colors.textMuted}>{s.resendIn} <AppText variant="bodyStrong">{clock}</AppText></AppText>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={s.resend}
+            accessibilityState={{ disabled: left > 0 }}
+            disabled={left > 0}
+            onPress={() => void resend()}
+            style={styles.link}
+          >
+            <AppText variant="bodyStrong" color={left > 0 ? colors.textMuted : colors.shopGreen}>{s.resend}</AppText>
+          </Pressable>
+        </View>
 
-      <AppText style={styles.label}>{s.nameLabel} <AppText variant="small" color={colors.textMuted}>· {s.nameFirstTime}</AppText></AppText>
-      <TextInput accessibilityLabel={s.nameLabel} value={name} onChangeText={setName} autoComplete="name" style={styles.name} />
-      <AppText variant="caption" color={colors.textMuted}>{s.nameHint}</AppText>
-
-      <View style={styles.spacer} />
-      <Button label={s.confirm} onPress={() => void confirm()} disabled={!isValidOtp(code) || !cleanName || busy} />
-    </View>
+        <AppText style={styles.label}>{s.nameLabel} <AppText variant="small" color={colors.textMuted}>· {s.nameFirstTime}</AppText></AppText>
+        <Field accessibilityLabel={s.nameLabel} value={name} onChangeText={setName} autoComplete="name" returnKeyType="done" />
+        <AppText variant="caption" color={colors.textMuted}>{s.nameHint}</AppText>
+      </ScrollView>
+      <BottomBar>
+        <Button label={s.confirm} loading={busy} onPress={() => void confirm()} disabled={!isValidOtp(code) || !cleanName || busy} />
+      </BottomBar>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  topBar: { paddingVertical: 8, paddingHorizontal: 4 },
-  back: { width: tap.min, height: tap.min, alignItems: 'center', justifyContent: 'center' },
-  screen: { flex: 1, backgroundColor: colors.white, paddingHorizontal: 24, paddingTop: 8, paddingBottom: 28, gap: 8 },
-  title: { fontFamily: FONT.title, fontSize: 27, lineHeight: 32 },
+  body: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24, gap: 8 },
+  title: { fontFamily: FONT.title, fontSize: 27, lineHeight: 34 },
+  sent: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap' },
   link: { minHeight: tap.min, justifyContent: 'center' },
-  label: { marginTop: 16, fontFamily: FONT.title, fontSize: 14, lineHeight: 20 },
+  label: { marginTop: 12, fontFamily: FONT.title, fontSize: 14, lineHeight: 20 },
   boxes: { flexDirection: 'row', gap: 8 },
-  box: { flex: 1, height: 60, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.chipBorder, borderRadius: radii.buttonSecondary },
+  box: { flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.chipBorder, borderRadius: radii.button, backgroundColor: colors.white },
   boxFull: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
-  boxNow: { borderColor: colors.text, borderWidth: 2 },
+  boxNow: { borderColor: colors.shopGreen, borderWidth: 2 },
+  boxBad: { borderColor: colors.kumkum },
+  // The same letters as the phone number and the name.
+  digit: { ...FIELD_TEXT, lineHeight: 26 },
   hidden: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: 0 },
-  name: { height: 54, borderWidth: 1.5, borderColor: colors.chipBorder, borderRadius: radii.buttonSecondary, paddingHorizontal: 14, fontSize: 17, color: colors.text },
-  spacer: { flex: 1 },
 });

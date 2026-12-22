@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   tag: { minHeight: tap.min, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: radii.chip, borderWidth: 1, borderColor: colors.chipBorder, backgroundColor: colors.white },
   tagOn: { borderColor: colors.shopGreen, backgroundColor: colors.shopGreenTint },
   tagText: { fontSize: 14, lineHeight: 19, color: colors.text },
-  tagTextOn: { fontWeight: '700', color: colors.shopGreen },
+  tagTextOn: { fontFamily: FONT.bodyStrong, color: colors.shopGreen },
   input: { minHeight: 90, borderWidth: 1, borderColor: colors.chipBorder, borderRadius: radii.image, padding: 14, fontSize: 14, color: colors.text, textAlignVertical: 'top' },
   foot: { paddingHorizontal: 20, paddingTop: 12 },
 });
