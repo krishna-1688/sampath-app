@@ -1,6 +1,6 @@
 # ROADMAP: module-by-module build plan and progress tracker
 
-**Status:** Backend live on Supabase project sampath-pilot (migrations 0001-0048 applied; D-014). Done: customer app through M8.7, M5.4b-M5.6, M6.5, rider app M12.1-M12.5, catalogue admin M4, M14.2 code (needs keys, OQ-48). Next: M14.3 backup drill, M14.4 production database, module gates; pgTAP twins once Docker runs · Last gate passed: none · Last updated: 2026-12-21
+**Status:** Backend live on Supabase project sampath-pilot (migrations 0001-0054 applied; D-014). Done: customer app through M8.7, M5.4b-M5.6, M6.5, rider app M12.1-M12.5, catalogue admin M4, M14.2 code (needs keys, OQ-48), M14.7 design match pass, security audit (docs/SECURITY_AUDIT.md, D-026..D-028). Next: pgTAP twins and module gates (Docker now installed), M14.3 backup drill, M14.4 production database, M14.5 build · Last gate passed: none · Last updated: 2026-12-22
 Target: closed test on Play from **3 Jan 2027** (this is the pilot), public launch around **20 Jan 2027**.
 Open questions that block work: see `docs/OPEN_QUESTIONS.md` (none blocks M0–M7 any more; billing is settled by D-007, login order by D-008, research choices by D-002…D-006).
 
@@ -949,7 +949,7 @@ Branch: `m14-release`. Module goal: the closed-test build is on Play with real p
 - **Acceptance:** Written after OQ-11.
 - **Done when:** written after OQ-11.
 
-#### [ ] M14.7 Design match pass (all customer and rider screens) `[pilot]` (D-024)
+#### [x] M14.7 Design match pass (all customer and rider screens) `[pilot]` (D-024)
 - **Goal:** every phone screen matches its design screen element by element: layout, order of blocks, icons, Tamil second lines, bottom bar, cart bar, safe area. Found on 21 Dec by putting emulator screenshots next to the designs: the first builds had the data and rules right but left out many visual parts.
 - **How:** for each screen, render the design (`.dc.html` from the design artifact) and screenshot the emulator; list every difference; write tests that look for the missing parts (texts, labels, testIDs); see them fail; build; screenshot again.
 - **Sub-tasks (one commit each):**
