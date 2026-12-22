@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { t } from '@sampath/shared';
 import { Gated } from './Gated';
 
@@ -26,7 +26,7 @@ describe('Gated', () => {
   it('picker gets the shell with only Picking; hidden route shows nothing of the page', () => {
     render(<Gated session={{ role: 'picker', blocked: false }} lang="ta" userName="Ravi" active="picking" onNavigate={() => {}} {...auth}>SECRET</Gated>);
     expect(screen.getByText('SECRET')).toBeTruthy();
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(within(screen.getByRole('list')).getAllByRole('button')).toHaveLength(1);
   });
   it('active page the role may not open redirects to home instead of rendering it', () => {
     const onNavigate = vi.fn();

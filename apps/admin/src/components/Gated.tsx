@@ -7,6 +7,7 @@ import { Shell } from './Shell';
 export interface GatedProps {
   session: AdminSession | null;
   lang: Lang;
+  onLang?: (lang: Lang) => void;
   userName: string;
   active: MenuKey;
   onNavigate: (key: MenuKey) => void;
@@ -29,7 +30,7 @@ function Notice({ title, signOut, onSignOut }: { title: string; signOut: string;
 }
 
 /** One place that decides what a visitor sees: login, not-allowed, blocked, or the shell with the page. */
-export function Gated({ session, lang, userName, active, onNavigate, sendCode, verifyCode, onSignedIn, onSignOut, children }: GatedProps) {
+export function Gated({ session, lang, onLang, userName, active, onNavigate, sendCode, verifyCode, onSignedIn, onSignOut, children }: GatedProps) {
   const gate = adminGate(session);
   const s = t(lang).admin;
   const allowedHere = gate.kind === 'allow' && canOpen(gate.role, active);
@@ -42,7 +43,7 @@ export function Gated({ session, lang, userName, active, onNavigate, sendCode, v
   if (gate.kind === 'denied') return <Notice title={s.deniedTitle} signOut={s.signOut} onSignOut={onSignOut} />;
   if (gate.kind === 'blocked') return <Notice title={s.blockedTitle} signOut={s.signOut} onSignOut={onSignOut} />;
   return (
-    <Shell role={gate.role} userName={userName} lang={lang} active={active} onNavigate={onNavigate}>
+    <Shell role={gate.role} userName={userName} lang={lang} onLang={onLang} onSignOut={onSignOut} active={active} onNavigate={onNavigate}>
       {allowedHere ? children : null}
     </Shell>
   );

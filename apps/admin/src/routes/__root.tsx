@@ -4,10 +4,12 @@ import { Gated } from '../components/Gated';
 import { getAuthService, setSession, useSession } from '../auth/session';
 import type { MenuKey } from '../auth/guard';
 import { MENU_PATH, menuKeyForPath } from '../auth/paths';
+import { setLang, useLang } from '../lang';
 
-// TODO(M3.1): the name comes from the session claims.
+// TODO(M3.1): the name comes from the session claims; until then the menu shows the role.
 function Root() {
   const session = useSession();
+  const lang = useLang();
   const navigate = useNavigate();
   const path = useRouterState({ select: (r) => r.location.pathname });
   const [fallback, setFallback] = useState<MenuKey>('board');
@@ -16,8 +18,9 @@ function Root() {
   return (
     <Gated
       session={session}
-      lang="ta"
-      userName="—"
+      lang={lang}
+      onLang={setLang}
+      userName=""
       active={active}
       onNavigate={go}
       sendCode={(p) => getAuthService().sendCode(p)}

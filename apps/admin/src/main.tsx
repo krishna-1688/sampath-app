@@ -11,6 +11,7 @@ import { Route as newOrderRoute } from './routes/orders.new.route';
 import { ListDetailRouteDef, ListsIndexRoute } from './routes/lists.route';
 import { CategoriesRouteDef, ImportRouteDef, PricesRouteDef, ProductFormRouteDef, ProductsIndexRoute, SuppliersRouteDef } from './routes/catalogue.route';
 import { BannersRouteDef, RequestsRouteDef, SynonymsRouteDef } from './routes/merch.route';
+import { Route as ridersRoute } from './routes/riders.route';
 import { supabase } from './supabase';
 import { wireAdmin } from './wire';
 import { initAdminTelemetry } from './lib/telemetry';
@@ -19,7 +20,7 @@ import './index.css';
 initAdminTelemetry();   // M14.2: no-op until VITE_SENTRY_DSN is set
 if (supabase) void wireAdmin(supabase as never);
 
-const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, pickQueueRoute, pickRoute, stockRoute, newOrderRoute, orderRoute, ListsIndexRoute, ListDetailRouteDef, ProductsIndexRoute, ProductFormRouteDef, CategoriesRouteDef, SuppliersRouteDef, PricesRouteDef, ImportRouteDef, BannersRouteDef, SynonymsRouteDef, RequestsRouteDef]) });
+const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, pickQueueRoute, pickRoute, stockRoute, ridersRoute, newOrderRoute, orderRoute, ListsIndexRoute, ListDetailRouteDef, ProductsIndexRoute, ProductFormRouteDef, CategoriesRouteDef, SuppliersRouteDef, PricesRouteDef, ImportRouteDef, BannersRouteDef, SynonymsRouteDef, RequestsRouteDef]) });
 
 declare module '@tanstack/react-router' {
   interface Register {

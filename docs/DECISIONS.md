@@ -205,3 +205,9 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 ## D-034 · Signing out ends this device's session only (22 Dec 2026)
 - `authApi.signOut` now passes `scope: 'local'`. The library's default ends every session of the account, so signing out on one phone also signed out the shop tablet or another phone on the same number.
 - Checked on `sampath-pilot`: the test customer's open sessions went from 11 to 10. To shut out a lost phone, block the account (`profiles.blocked`).
+
+## D-035 · The shop app opens in English (22 Dec 2026)
+- Krishna: "in admin app make the default language as english". This changes "Tamil is the default" for `apps/admin` only; the customer and rider app stays Tamil first.
+- A switch in the side menu (English / தமிழ்) keeps the choice on that tablet, so staff who read Tamil lose nothing. `apps/admin/src/lang.ts` holds it; pages take the language from there unless they are given one.
+- The side menu also has "Sign out", which only the blocked and not-allowed pages had.
+- Menu items without a page (Slots, Zones and fees, Customers, Reports) are switched off and say "Soon". "Riders and cash" is now connected (`/riders`).

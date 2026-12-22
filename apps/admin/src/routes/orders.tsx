@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { StaffOrderDetail } from '@sampath/api';
-import { allowedNext, rupees, t, type Lang, type OrderStatus, type Role } from '@sampath/shared';
+import { kmText, allowedNext, rupees, t, type Lang, type OrderStatus, type Role } from '@sampath/shared';
+import { joined } from '../lib/who';
 
 export interface OrderDetailPageProps {
   lang: Lang;
@@ -68,7 +69,7 @@ export function OrderDetailPage(p: OrderDetailPageProps) {
           <span>{c.phone}</span>
           {a.alt_phone ? <span className="text-textMuted">{s.altPhone}: <span>{a.alt_phone}</span></span> : null}
         </div>
-        <p className="mt-1">{[a.village, a.landmark].filter(Boolean).join(', ')}{a.km != null ? ` · ${s.km.replace('{n}', String(a.km))}` : ''}</p>
+        <p className="mt-1">{[a.village, a.landmark].filter(Boolean).join(', ')}{a.km != null ? ` · ${s.km.replace('{n}', kmText(a.km))}` : ''}</p>
         {a.lat != null && a.lng != null ? (
           <a href={`https://www.google.com/maps/search/?api=1&query=${a.lat},${a.lng}`} target="_blank" rel="noreferrer" className="font-semibold text-shopGreen underline">{s.openMap}</a>
         ) : null}
@@ -106,7 +107,7 @@ export function OrderDetailPage(p: OrderDetailPageProps) {
         <h2 className="font-extrabold">{s.history}</h2>
         <ol className="flex flex-col gap-1">
           {p.data.events.map((e, idx) => (
-            <li key={idx}>{`${status(e.status)} · ${e.by_name ?? ''} · ${when(e.at)}${e.reason ? ` · ${e.reason}` : ''}`}</li>
+            <li key={idx}>{joined(' · ', status(e.status), e.by_name, when(e.at), e.reason)}</li>
           ))}
         </ol>
       </section>

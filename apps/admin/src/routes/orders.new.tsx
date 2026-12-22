@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FoundCustomer, Item, Quote, SlotOption } from '@sampath/api';
 import { rupees, t, type Lang } from '@sampath/shared';
+import { joined } from '../lib/who';
 
 type Slot = { day: string; part: 'morning' | 'evening' };
 export interface NewOrderPageProps {
@@ -72,7 +73,7 @@ export function NewOrderPage(p: NewOrderPageProps) {
           {p.customer ? (
             <>
               <section className="rounded-card bg-white p-3">
-                <h2 className="font-extrabold">{`${p.customer.name ?? ''} · ${p.customer.phone}`}</h2>
+                <h2 className="font-extrabold">{joined(' · ', p.customer.name, p.customer.phone)}</h2>
                 {p.customer.notes ? <p className="font-semibold text-kumkum">{p.customer.notes}</p> : null}
                 {p.blocked ? <p className="font-bold text-kumkum">{s.blocked}</p> : null}
                 {p.customer.addresses.length === 0 ? <p>{s.noAddress}</p> : (

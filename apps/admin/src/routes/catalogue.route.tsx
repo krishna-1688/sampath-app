@@ -11,13 +11,15 @@ import { PhotoUploader } from '../components/PhotoUploader';
 import { useCategories, useImport, usePrices, useProductForm, useProducts, useSuppliers } from '../features/catalogue/useCatalogue';
 import { getCatalogueService, getUploadPorts } from '../boardService';
 import { uploadProductPhoto } from '../lib/upload';
+import { useLang } from '../lang';
 
 const no = () => Promise.reject(new Error('no service'));
 // Without a connected service every call fails and each screen shows its own load error.
 const NO = new Proxy({}, { get: () => no }) as never;
 const svc = () => getCatalogueService() ?? NO;
 
-export function ProductsRoute({ lang = 'ta' }: { lang?: Lang }) {
+export function ProductsRoute({ lang: given }: { lang?: Lang }) {
+  const lang = useLang(given);
   const p = useProducts({ api: svc() });
   const nav = t(lang).admin.catalogue.nav;
   return <ProductsPage lang={lang} categories={p.categories} suppliers={p.suppliers} rows={p.rows} total={p.total} filter={p.filter} categoryId={p.categoryId} supplierId={p.supplierId} q={p.q} error={p.error}
@@ -25,7 +27,8 @@ export function ProductsRoute({ lang = 'ta' }: { lang?: Lang }) {
     openHref={(id) => `/products/${id}`} newHref="/products/new" moreLinks={[{ href: "/categories", label: nav.categories }, { href: "/prices", label: nav.prices }, { href: "/import", label: nav.import }]} />;
 }
 
-export function ProductFormRoute({ lang = 'ta', id }: { lang?: Lang; id: string | null }) {
+export function ProductFormRoute({ lang: given, id }: { lang?: Lang; id: string | null }) {
+  const lang = useLang(given);
   const f = useProductForm({ api: svc(), id });
   const ports = getUploadPorts();
   const savedImages = f.data?.images ?? [];
@@ -40,24 +43,28 @@ export function ProductFormRoute({ lang = 'ta', id }: { lang?: Lang; id: string 
   return <ProductFormPage key={`${f.data?.product.id ?? 'new'}-${f.version}`} lang={lang} data={f.data} photos={f.photos} categories={f.categories} suppliers={f.suppliers} busy={f.busy} error={f.error} saved={f.saved} onSave={onSave} backHref="/products" photoSlot={photoSlot} />;
 }
 
-export function CategoriesRoute({ lang = 'ta' }: { lang?: Lang }) {
+export function CategoriesRoute({ lang: given }: { lang?: Lang }) {
+  const lang = useLang(given);
   const c = useCategories({ api: svc() });
   return <CategoriesPage lang={lang} categories={c.categories} error={c.error} busy={c.busy} onSave={(x) => c.save(x)} onDelete={(id) => void c.remove(id)} onMove={(id, d) => void c.move(id, d)} />;
 }
 
-export function SuppliersRoute({ lang = 'ta' }: { lang?: Lang }) {
+export function SuppliersRoute({ lang: given }: { lang?: Lang }) {
+  const lang = useLang(given);
   const s = useSuppliers({ api: svc() });
   return <SuppliersPage lang={lang} suppliers={s.suppliers} error={s.error} note={s.note} busy={s.busy} onSave={(x) => s.save(x)} onDelayed={(id, d) => void s.setDelayed(id, d)} />;
 }
 
-export function PricesRoute({ lang = 'ta' }: { lang?: Lang }) {
+export function PricesRoute({ lang: given }: { lang?: Lang }) {
+  const lang = useLang(given);
   const p = usePrices({ api: svc() });
   const latest = p.rows.map((r) => r.updated_at).sort().at(-1);
   const setAt = latest ? new Date(latest).toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : null;
   return <PricesPage lang={lang} rows={p.rows} setAt={setAt} error={p.error} note={p.note} busy={p.busy} onSave={(c) => p.save(c)} />;
 }
 
-export function ImportRoute({ lang = 'ta' }: { lang?: Lang }) {
+export function ImportRoute({ lang: given }: { lang?: Lang }) {
+  const lang = useLang(given);
   const i = useImport({ api: svc() });
   return <ImportPage lang={lang} categories={i.categories} suppliers={i.suppliers.map((s) => ({ id: s.id, name: s.name }))} error={i.error} doneCount={i.done} busy={i.busy} onImport={(p) => void i.run(p as never)} templateHref="/import-template.csv" />;
 }

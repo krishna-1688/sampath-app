@@ -13,8 +13,9 @@ export interface CashRow {
 export interface RidersPageProps {
   lang: Lang;
   day: string;
-  rows: CashRow[];
-  /** A code from settle_cash (already_settled, note_required, ...) or null. */
+  /** null: not known yet (loading, or the load failed). */
+  rows: CashRow[] | null;
+  /** 'load', a code from settle_cash (already_settled, note_required, ...) or null. */
   error: string | null;
   onDay: (day: string) => void;
   onSettle: (riderId: string, received: number, note: string | null) => void;
@@ -69,14 +70,15 @@ function Row({ row, lang, onSettle }: { row: CashRow; lang: Lang; onSettle: Ride
 
 export function RidersPage({ lang, day, rows, error, onDay, onSettle }: RidersPageProps) {
   const s = t(lang).admin.ridersPage;
+  const message = (code: string) => ({ load: t(lang).admin.boardPage.loadError, already_settled: s.already, note_required: s.noteRequired, bad_amount: s.badAmount } as Record<string, string>)[code] ?? t(lang).admin.pickPage.error;
   return (
     <section>
       <h1 className="text-title font-extrabold">{s.title}</h1>
       <label className="mt-3 block">{s.day}
         <input aria-label={s.day} type="date" className="ml-2 min-h-tap rounded-image border border-chipBorder px-2" value={day} onChange={(e) => onDay(e.target.value)} />
       </label>
-      {error ? <p role="alert" className="mt-2 text-kumkum">{error === 'already_settled' ? s.already : error === 'note_required' ? s.noteRequired : s.badAmount}</p> : null}
-      {rows.length === 0 ? <p className="mt-3 text-textMuted">{s.empty}</p> : (
+      {error ? <p role="alert" className="mt-2 text-kumkum">{message(error)}</p> : null}
+      {rows === null ? null : rows.length === 0 ? <p className="mt-3 text-textMuted">{s.empty}</p> : (
         <table className="mt-3 w-full text-left">
           <thead><tr><th>{s.rider}</th><th>{s.delivered}</th><th>{s.open}</th><th>{s.upi}</th><th>{s.expected}</th><th /></tr></thead>
           <tbody>{rows.map((r) => <Row key={`${r.rider_id}-${r.settled ? 'done' : 'open'}`} row={r} lang={lang} onSettle={onSettle} />)}</tbody>

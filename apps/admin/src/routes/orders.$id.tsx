@@ -6,10 +6,12 @@ import { useStaffOrder } from '../features/orders/useStaffOrder';
 import { getBoardSubscribe, getPhotoSigner, getStaffService } from '../boardService';
 import { useSignedUrls } from '../features/lists/useSignedUrls';
 import { useSession } from '../auth/session';
+import { useLang } from '../lang';
 
 const NO = { orderDetail: () => Promise.reject(new Error('no service')), setStatus: () => Promise.reject(new Error('no service')) };
 
-export function OrderDetailRoute({ orderId, lang = 'ta' }: { orderId: number; lang?: Lang }) {
+export function OrderDetailRoute({ orderId, lang: given }: { orderId: number; lang?: Lang }) {
+  const lang = useLang(given);
   const role = (useSession()?.role ?? 'customer') as Role;
   const o = useStaffOrder({ api: getStaffService() ?? NO, orderId, subscribe: getBoardSubscribe() ?? undefined });
   const photoUrl = useSignedUrls(o.data?.photos.map((x) => x.path) ?? [], getPhotoSigner());

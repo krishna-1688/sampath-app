@@ -9,6 +9,7 @@ import { RecordBill } from '../features/board/RecordBill';
 import { useStaffActions } from '../features/board/useStaffActions';
 import { getBoardService, getBoardSubscribe, getStaffService } from '../boardService';
 import { useSession } from '../auth/session';
+import { useLang } from '../lang';
 
 const istToday = (d: Date) => new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 10);
 const NO_SERVICE = { boardDay: () => Promise.reject(new Error('board service not configured')) };
@@ -17,7 +18,8 @@ const NO_STAFF = { recordBill: () => Promise.reject(new Error('no service')), as
 
 // The Today board (M9.1). The clock ticks each minute so "LOCKED AT 1 PM" appears on time.
 // `pickOnly` is the picker's version: the same orders, without the parts a picker may not open (order pages, lists, bills, riders).
-export function IndexPage({ lang = 'ta', pickOnly = false }: { lang?: Lang; pickOnly?: boolean }) {
+export function IndexPage({ lang: given, pickOnly = false }: { lang?: Lang; pickOnly?: boolean }) {
+  const lang = useLang(given);
   const [now, setNow] = useState(() => new Date());
   const [day, setDay] = useState(() => istToday(new Date()));
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(id); }, []);
@@ -25,7 +27,7 @@ export function IndexPage({ lang = 'ta', pickOnly = false }: { lang?: Lang; pick
   const role = useSession()?.role;
   const b = t(lang).admin.boardPage;
   const staff = useStaffActions({ api: getStaffService() ?? NO_STAFF, reload: () => void board.reload(), day, enabled: !pickOnly && (role === 'billing' || role === 'owner'),
-    labels: { assigned: (n) => b.assign.done.replace('{n}', String(n)), assignFailed: b.assign.err } });
+    labels: { assigned: (n) => (n === 1 ? b.assign.doneOne : b.assign.done).replace('{n}', String(n)), assignFailed: b.assign.err } });
   return (
     <>
       <BoardPage detailHref={pickOnly ? undefined : (o) => `/orders/${o.id}`} pickHref={(o) => `/pick/${o.id}`} lang={lang} day={day} now={now} data={pickOnly && board.data ? { ...board.data, lists_waiting: { count: 0, oldest_at: null } } : board.data} error={board.error} onDay={setDay} onRetry={() => void board.reload()} onBillLists={() => window.location.assign('/lists')}

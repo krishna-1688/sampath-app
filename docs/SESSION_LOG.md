@@ -208,3 +208,12 @@ Seen on the emulator, Tamil, live data: below the minimum (₹286, "add ₹14") 
 Next: rider app and shop tablet with live orders. Both sign-in pages are open; the login codes are Krishna's to type.
 Tests: mobile 698, shared 196, admin 311, api auth 8 green; the other api tests were not rerun (only `signOut` changed there). `shell.test.tsx` now signs in first and the fake quote in `audit-hooks.test.tsx` got its missing `subtotal` and `promo_discount`; no check was changed.
 Not run: pgTAP, `supabase db reset`, `gen:types` (Docker).
+
+## 2026-12-22 (night, 3) · m1-design-system · Shop tablet with a live order; shop app in English (D-035)
+Order #197 on `sampath-pilot`, on the real shop screens as the test owner: start picking, 3 items ticked, picking done, bill TEST-197 for ₹412 (an empty bill was refused), assigned to Test Rider. Every step was saved and the board followed.
+Fixed, with tests in `apps/admin/src/live-findings.test.tsx`: the tick button in Picking was a few pixels wide; "cash" shown as a code; loose dots and commas when a customer has no name; "0.766 km"; the board did not say which rider has an order; "1 orders assigned"; no sign-out on the tablet; four menu items did nothing (now "Soon"); Riders and cash was built but not connected; nothing linked to Stock.
+The first tests of this batch were written before the code but were not run red first (the defects had been seen on the live screen); the cash page tests were.
+Tests changed: `Gated.test.tsx` counts menu items instead of all buttons (there is a Sign out button now); `audit.test.tsx` names the picker's two links.
+Opened with live data: Today board, order, Picking, Products, Stock, Lists, Suppliers, Banners, Asked for, Today's prices, Riders and cash, New phone order (search only, nothing placed).
+Data to correct: the live "Pongal kit" has 0 items.
+Open: rider app on live data (the test phone needs a rider sign-in, which Krishna types), OQ-60 (Slots page).

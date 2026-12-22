@@ -10,6 +10,7 @@ export default {
       fontFamily: { title: [fonts.title], body: [fonts.body] },
       fontSize: Object.fromEntries(Object.entries(fontSizes).map(([k, v]) => [k, `${v}px`])),
       minHeight: { tap: '44px' },
+      minWidth: { tap: '44px' },
     },
   },
 } satisfies Config;

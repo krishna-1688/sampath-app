@@ -183,3 +183,8 @@ it is only what Claude may build **behind the question** (for example a placehol
 - **Question:** The address form asks for "House name, door number or street", but `addresses` has no column for it, so what the customer typed was lost.
 - **Options:** (a) put it in front of the landmark; (b) add a `house` column and show it on its own line for the rider and the shop.
 - **Default chosen:** (a). Riders, pickers and the shop already see the landmark everywhere, and it needs no database change. The two together may be 120 characters, the server's limit for the landmark. When an address is edited, both are in the landmark box.
+
+## OQ-60 · Slots page in the shop app (22 Dec 2026)
+- **Question:** The Slots page closes the morning and the evening separately, but the database function `set_day_closed` closes a whole day, and nothing lists the slots for the owner. Which one is wanted?
+- **Options:** (a) close whole days only and change the page; (b) add closing per half-day and a list function in a new migration.
+- **Default chosen:** not connected yet; the menu item says "Soon". Until then the slot sizes stay as they are in the database (25 morning, 30 evening).

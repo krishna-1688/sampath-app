@@ -36,12 +36,14 @@ const BADGE_STYLE: Record<string, { bg: string; fg: string }> = { PHONE: tags.ph
 
 function Card({ o, lang, actions, pickHref, detailHref }: { o: BoardOrder; lang: Lang; actions?: BoardActions; pickHref?: (o: BoardOrder) => string; detailHref?: (o: BoardOrder) => string }) {
   const s = t(lang).admin.boardPage;
+  const rider = o.rider_id ? actions?.riders.find((r) => r.id === o.rider_id)?.name : null;
   return (
     <div data-card className="rounded-image bg-white p-2 text-small shadow-sm">
       <div className="flex justify-between font-bold"><span>{`#${o.id}`}</span><span>{rupees(o.total)}</span></div>
-      <div><b>{o.customer_name ?? ''}</b>{o.village ? ` · ${o.village}` : ''}</div>
+      <div>{o.customer_name ? <b>{o.customer_name}</b> : null}{o.customer_name && o.village ? ' · ' : null}{o.village}</div>
       <div className="text-textMuted">{s.items.replace('{n}', String(o.items))}</div>
       {o.bill_no ? <div>{o.bill_no}</div> : null}
+      {rider ? <div className="font-semibold text-shopGreen">{`${t(lang).admin.orderDetail.rider}: ${rider}`}</div> : null}
       {o.bill_flag ? <div className="font-bold text-kumkum">{s.flagged}</div> : null}
       {detailHref ? <a href={detailHref(o)} aria-label={`${s.openOrder} #${o.id}`} className="mt-1 block text-small font-semibold text-shopGreen underline">{s.openOrder}</a> : null}
       {pickHref && (o.status === 'placed' || o.status === 'picking') ? (

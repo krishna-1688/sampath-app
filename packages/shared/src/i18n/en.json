@@ -56,6 +56,7 @@
     },
     "deniedTitle": "This page is for shop staff only",
     "blockedTitle": "This account has been stopped",
+    "soon": "Soon",
     "signOut": "Sign out",
     "slotsPage": {
       "title": "Delivery slots",
@@ -140,6 +141,7 @@
         "pick": "Choose a rider",
         "button": "Assign to rider",
         "done": "{n} orders assigned.",
+        "doneOne": "{n} order assigned.",
         "err": "Could not assign. Check that every order is billed.",
         "select": "Select"
       },

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { PickOrderInfo } from '@sampath/api';
 import { groupByShelf, lineState, needsSwap, pickProgress, rupees, t, type Lang, type PickLine } from '@sampath/shared';
+import { orderTitle } from '../lib/who';
 
 export interface PickPageProps {
   lang: Lang;
@@ -88,12 +89,12 @@ export function PickPage(p: PickPageProps) {
   }
 
   const rule = order.missing_rule;
-  const title = s.title.replace('{id}', String(order.id)).replace('{name}', order.customer_name ?? '').replace('{village}', order.village ?? '');
-  const pay = (s.pay as Record<string, string>)[order.pay_mode ?? ''] ?? order.pay_mode ?? '';
+  const title = orderTitle(s.title, order.id, order.customer_name, order.village);
+  const pay = (s.pay as Record<string, string>)[order.pay_mode === 'cash' ? 'cod' : order.pay_mode ?? ''] ?? order.pay_mode ?? '';
   const ruleText = (s.rule as Record<string, string>)[rule ?? ''] ?? rule ?? '';
 
   return (
-    <div className="flex min-h-screen flex-col bg-bgPage">
+    <div className="flex flex-col bg-bgPage">
       <header className="flex items-center gap-4 border-b border-chipBorder bg-white px-5 py-3">
         <h1 className="text-section font-extrabold">{title}</h1>
         <span className="ml-auto font-extrabold">{s.progress.replace('{picked}', String(prog.picked + prog.out)).replace('{total}', String(prog.total))}</span>
@@ -128,7 +129,7 @@ export function PickPage(p: PickPageProps) {
         <aside className="flex flex-col gap-3">
           <section className="rounded-card bg-white p-3">
             <div className="flex items-center justify-between">
-              <h2 className="font-extrabold">{order.customer_name}</h2>
+              <h2 className="font-extrabold">{order.customer_name ?? order.customer_phone}</h2>
               {order.customer_phone ? <a href={`tel:${order.customer_phone}`} className="min-h-tap rounded-button border border-shopGreen px-3 py-2 font-semibold text-shopGreen">{s.call}</a> : null}
             </div>
             <dl className="mt-2 grid gap-1 text-small" style={{ gridTemplateColumns: 'auto 1fr' }}>

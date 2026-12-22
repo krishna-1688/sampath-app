@@ -1,5 +1,6 @@
 import type { WaitingList } from '@sampath/api';
 import { sortWaiting, t, waitingMinutes, type Lang } from '@sampath/shared';
+import { joined } from '../lib/who';
 
 export interface ListsPageProps {
   lang: Lang;
@@ -24,7 +25,7 @@ export function ListsPage({ lang, lists, now, error, onRetry, detailHref }: List
         {sortWaiting(lists).map((l) => (
           <li key={l.order_id} className="flex flex-wrap items-center gap-3 rounded-card bg-white p-3">
             <div className="min-w-0 flex-1">
-              <div className="font-bold">{`#${l.order_id} · ${l.customer_name ?? ''}, ${l.village ?? ''}`}</div>
+              <div className="font-bold">{joined(' · ', `#${l.order_id}`, joined(', ', l.customer_name, l.village))}</div>
               <div className="flex gap-3 text-small text-textMuted">
                 <span>{s.waiting.replace('{n}', String(waitingMinutes(l.created_at, now)))}</span>
                 <span>{s.photos.replace('{n}', String(l.photos.length))}</span>

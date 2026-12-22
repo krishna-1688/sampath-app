@@ -4,6 +4,7 @@ import { Route as rootRoute } from './__root';
 import { PickPage } from './pick';
 import { usePick } from '../features/pick/usePick';
 import { getBoardSubscribe, getPickService } from '../boardService';
+import { useLang } from '../lang';
 
 const NO_SUBSCRIBE = () => () => {};
 const NO_PICK = {
@@ -11,7 +12,8 @@ const NO_PICK = {
   undo: () => Promise.reject(new Error('no service')), start: () => Promise.reject(new Error('no service')), done: () => Promise.reject(new Error('no service')),
 };
 
-export function PickRoute({ orderId, lang = 'ta' }: { orderId: number; lang?: Lang }) {
+export function PickRoute({ orderId, lang: given }: { orderId: number; lang?: Lang }) {
+  const lang = useLang(given);
   const sub = getBoardSubscribe();
   const pick = usePick({ api: getPickService() ?? NO_PICK, subscribe: sub ? (_id, f) => sub(f) : NO_SUBSCRIBE, orderId });
   return (

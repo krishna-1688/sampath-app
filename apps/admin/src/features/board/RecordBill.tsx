@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { rupees, t, type Lang } from '@sampath/shared';
+import { joined } from '../../lib/who';
 
 export interface RecordBillProps {
   lang: Lang;
@@ -37,7 +38,7 @@ export function RecordBill(p: RecordBillProps) {
   return (
     <div role="dialog" aria-label={s.title} className="rounded-card bg-white p-4 shadow-lg">
       <h2 className="text-section font-extrabold">{s.title}</h2>
-      <p className="mt-1">{`#${p.orderId} · ${p.customer ?? ''}`}</p>
+      <p className="mt-1">{joined(' · ', `#${p.orderId}`, p.customer)}</p>
       <p className="text-small text-textMuted">{s.estimate.replace('{amount}', rupees(p.estimate))}</p>
       <label className="mt-3 block">{s.billNo}<input className={input} value={no} onChange={(e) => { setNo(e.target.value); setLocal(null); }} /></label>
       <label className="mt-2 block">{s.amount}<input className={input} inputMode="decimal" value={amount} onChange={(e) => { setAmount(e.target.value); setLocal(null); }} /></label>

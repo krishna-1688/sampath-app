@@ -40,7 +40,7 @@ describe('the picker', () => {
     render(<PickQueuePage lang="en" />);
     const link = await screen.findByRole('link', { name: `${en.boardPage.pickLink} #7` });
     expect(link.getAttribute('href')).toBe('/pick/7');
-    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getAllByRole('link').map((a) => a.getAttribute('href')).sort()).toEqual(['/pick/7', '/stock']); // stock is theirs too (0030)
     expect(screen.queryByRole('button', { name: en.boardPage.billNow })).toBeNull();
   });
 });

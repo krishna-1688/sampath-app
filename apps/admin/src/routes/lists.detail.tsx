@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { WaitingList } from '@sampath/api';
 import { LIST_FREE_DELIVERY_FROM, LIST_MIN, LIST_TWO_PLACES_OVER, listChecks, parseAmount, rotate, rupees, t, waitingMinutes, type Lang } from '@sampath/shared';
+import { orderTitle } from '../lib/who';
 
 export interface SendBill { billNo: string; amount: number; itemCount: number; note: string | null; sendAnyway: boolean }
 export interface ListDetailPageProps {
@@ -25,7 +26,7 @@ const field = 'min-h-tap w-full rounded-image border border-chipBorder px-2';
 export function ListDetailPage(p: ListDetailPageProps) {
   const d = t(p.lang).admin.listDetail;
   const l = p.list;
-  const name = l.customer_name ?? '';
+  const name = l.customer_name ?? l.customer_phone ?? '';
   const [page, setPage] = useState(0);
   const [deg, setDeg] = useState(0);
   const [zoom, setZoom] = useState(1);
@@ -58,7 +59,7 @@ export function ListDetailPage(p: ListDetailPageProps) {
     <div className="flex min-h-screen flex-col bg-bgPage">
       <header className="flex flex-wrap items-center gap-3 border-b border-chipBorder bg-white px-5 py-3">
         <a href={p.backHref} aria-label={d.backArrow} className="min-h-tap min-w-tap text-section">‹</a>
-        <h1 className="text-section font-extrabold">{d.title.replace('{id}', String(l.order_id)).replace('{name}', name).replace('{village}', l.village ?? '')}</h1>
+        <h1 className="text-section font-extrabold">{orderTitle(d.title, l.order_id, l.customer_name, l.village)}</h1>
         <span className="ml-auto rounded bg-tagYellowBg px-2 font-extrabold">{d.waiting.replace('{n}', String(waitingMinutes(l.created_at, p.now)))}</span>
         {l.customer_phone ? <a href={`tel:${l.customer_phone}`} aria-label={d.call.replace('{name}', name)} className={btn + ' flex items-center'}>{d.call.replace('{name}', name)}</a> : null}
       </header>
