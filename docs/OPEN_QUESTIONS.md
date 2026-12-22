@@ -168,4 +168,4 @@ it is only what Claude may build **behind the question** (for example a placehol
 ## OQ-57 · Security items before the pilot (docs/SECURITY_AUDIT.md)
 - **S-1, critical:** the five test OTP numbers (incl. owner) and their fixed code are in the public repo and live on `sampath-pilot`. **Default chosen:** nothing changed on the hosted project (changing it would lock out today's testing and needs Krishna's go-ahead). Krishna: before 3 Jan remove them in the dashboard (or use a separate staging project), make the repo private, and give staff their real numbers.
 - **S-2:** keep the phone's login session in `expo-secure-store` (new library) instead of AsyncStorage? Default: AsyncStorage with Android backup off (D-028).
-- **S-5:** approve the live black-box attack run against the dev project (anon key only, non-destructive)?
+- **S-5:** the live attack run (22 Dec) found email sign-up switched on in the hosted project although the app uses phone OTP only. Default: left as is (a dashboard setting). Krishna: turn the Email provider off.

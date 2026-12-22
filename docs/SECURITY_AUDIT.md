@@ -12,7 +12,8 @@ Everything below has a test in the repo unless it says otherwise.
 | S-2 | Medium | The login session on the phone is kept in AsyncStorage (app-private, not encrypted). A rooted phone or a malware app with root can read it. | Android backup is now off (D-028), which closes the easy copy. Full fix: keep the session in `expo-secure-store` (needs a new library; OQ-57). |
 | S-3 | Medium | No rate limit of our own on anonymous calls (search, cart quote, suggestions). Each call is now cheap and bounded (D-026, D-027), but a flood of them still costs database time and fills `search_log`. | Supabase applies its own API limits; for the pilot this is enough. Later: Cloudflare in front, or a per-IP limit in an Edge Function. |
 | S-4 | Low | `product_stats` and `product_pairs` (order counts per product) can be read without login. Not personal data, but it shows which products sell. | Accept for the pilot, or move them behind the RPCs. |
-| S-5 | Info | Live black-box attack run against the dev project (`scratchpad attack.sh`: anon reads/writes on every table, owner RPCs as anon, forged unsigned JWT, storage list/upload, Edge Functions without auth) was **not run**: the run was held for Krishna's approval. The same attacks were run against the real migrations in PGlite (below). | Approve the run, or run it yourself. |
+| S-5 | Medium | **Email sign-up is switched on** on the hosted project (`/auth/v1/settings`: email true, signups allowed). The app only uses phone OTP, so this is a second way in: anyone with an inbox can make a customer account with no phone number. | Dashboard → Auth → Providers → turn Email off (or set `[auth.email] enable_signup = false` and push the config). OQ-57. |
+| S-6 | Low | Anyone can download the whole price list in one request (`/rest/v1/variants?select=*`, about 340 KB with the demo data). Prices are public in the app anyway; it only costs bandwidth. | Optional: set the API `max_rows` (e.g. 1000) in the project settings. |
 
 ## Fixed in this audit
 
@@ -24,6 +25,25 @@ Everything below has a test in the repo unless it says otherwise.
 | F-4 | Android backup could copy the app's storage (with the session). | `allowBackup: false` (D-028). | `app-config.test.ts` |
 | F-5 | Edge Functions relied on the default `verify_jwt`. | Written out as `true` for all three in config.toml. | config review |
 | F-6 | Demo data cleanup needed a way past the append-only stock log. | `remove_demo.sql` lifts the trigger only inside its own transaction, owner-run, demo rows only. | `simulation.test.ts` |
+
+## Live attack run against the dev project (22 Dec, anon key only, non-destructive)
+
+| Attack | Result |
+|---|---|
+| Read profiles, orders, order_items, addresses, order_events, product_requests without login | 200 with **no rows** (RLS) |
+| Read leads, ratings, cash_settlements, settings, device_tokens, list_photos, stock_moves, saved_lists, stock_alerts | 401 permission denied |
+| Insert an order, set a price to ₹1, delete products, make an owner profile | 401 permission denied |
+| `set_day_closed`, `set_slot_capacity` as anon | 401 "owner only" |
+| my_orders, my_account, rider_run, stock_overview, riders_list as anon | 401 permission denied |
+| Reach order_items / stock_moves through embedding from products | refused (ambiguous relation / permission denied) |
+| search with `p_limit` 100000 | same 20-row answer as `p_limit` 20 (fix F-1 live) |
+| 10 000-character search | 0.4 s (was ~16 s before F-1) |
+| 300-line cart | 400 `too_many_lines` (fix F-2 live) |
+| call `correct_query` directly | 401 (fix F-3 live) |
+| SQL injection in search (3 payloads) | treated as words, no error, nothing leaked |
+| list the `lists` bucket / upload a text file | empty list / refused (wrong file type) |
+| r2-sign and notify without a token | 401 |
+| forged unsigned owner JWT (`alg: none`) to r2-sign and to the database | 401 both |
 
 ## Attacks tried that the app already stopped
 
