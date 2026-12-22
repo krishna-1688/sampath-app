@@ -2,7 +2,7 @@ import type { MenuKey } from './guard';
 
 /** Where each side-menu item goes. Items without a built screen yet are left out and do not navigate. */
 export const MENU_PATH: Partial<Record<MenuKey, string>> = {
-  board: '/', phoneOrder: '/orders/new', lists: '/lists', products: '/products', suppliers: '/suppliers', banners: '/banners',
+  board: '/', phoneOrder: '/orders/new', lists: '/lists', picking: '/pick', products: '/products', suppliers: '/suppliers', banners: '/banners',
 };
 
 /** Which menu item to highlight for a page address (sub-pages belong to their parent item). */

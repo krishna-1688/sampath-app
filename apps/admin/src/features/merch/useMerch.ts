@@ -18,10 +18,10 @@ const codeOf = (e: unknown) => (e instanceof MerchError ? e.code : 'unknown');
 function useGuard() {
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
-  const run = useCallback(async (fn: () => Promise<void>) => {
-    if (running.current) return;
+  const run = useCallback(async (fn: () => Promise<boolean | void>): Promise<boolean> => {
+    if (running.current) return false;
     running.current = true; setBusy(true);
-    try { await fn(); } finally { running.current = false; setBusy(false); }
+    try { return (await fn()) !== false; } finally { running.current = false; setBusy(false); }
   }, []);
   return { busy, run };
 }
@@ -57,7 +57,7 @@ export function useBanners({ api, products, lang = 'ta' }: { api: BannersApi; pr
     try { const [s, k] = await Promise.all([ref.current.sections(), ref.current.kits()]); setSections(s); setKits(k); } catch { setError('load'); }
   }, []);
   useEffect(() => { void reload(); void ref.current.zones().then(setZones).catch(() => undefined); }, [reload]);
-  const act = (fn: () => Promise<unknown>) => run(async () => { setError(null); try { await fn(); } catch (e) { setError(codeOf(e)); } await reload(); });
+  const act = (fn: () => Promise<unknown>) => run(async () => { setError(null); let ok = true; try { await fn(); } catch (e) { ok = false; setError(codeOf(e)); } await reload(); return ok; });
   return {
     sections, kits, zones, error, busy, today: istToday(), found: finder.found, search: finder.search,
     saveSection: (s: SectionInput) => act(() => ref.current.saveSection(s)),
@@ -88,7 +88,7 @@ export function useSynonyms({ api, products, lang = 'ta' }: { api: SynApi; produ
     try { const [s, b] = await Promise.all([ref.current.synonyms(), ref.current.boosts()]); setSynonyms(s); setBoosts(b); } catch { setError('load'); }
   }, []);
   useEffect(() => { void reload(); }, [reload]);
-  const act = (fn: () => Promise<unknown>) => run(async () => { setError(null); try { await fn(); } catch (e) { setError(codeOf(e)); } await reload(); });
+  const act = (fn: () => Promise<unknown>) => run(async () => { setError(null); let ok = true; try { await fn(); } catch (e) { ok = false; setError(codeOf(e)); } await reload(); return ok; });
   return {
     synonyms, boosts, error, busy, found: finder.found, search: finder.search,
     saveSynonym: (term: string, mapsTo: string) => act(() => ref.current.saveSynonym(term, mapsTo)),

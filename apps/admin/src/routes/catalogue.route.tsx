@@ -37,24 +37,24 @@ export function ProductFormRoute({ lang = 'ta', id }: { lang?: Lang; id: string 
   );
   // A new product is saved first; then the page for it opens so photos can be added.
   const onSave = (input: Parameters<typeof f.save>[0]) => void f.save(input).then((pid) => { if (pid && !id) window.location.assign(`/products/${pid}`); });
-  return <ProductFormPage key={f.data?.product.id ?? 'new'} lang={lang} data={f.data} photos={f.photos} categories={f.categories} suppliers={f.suppliers} busy={f.busy} error={f.error} saved={f.saved} onSave={onSave} backHref="/products" photoSlot={photoSlot} />;
+  return <ProductFormPage key={`${f.data?.product.id ?? 'new'}-${f.version}`} lang={lang} data={f.data} photos={f.photos} categories={f.categories} suppliers={f.suppliers} busy={f.busy} error={f.error} saved={f.saved} onSave={onSave} backHref="/products" photoSlot={photoSlot} />;
 }
 
 export function CategoriesRoute({ lang = 'ta' }: { lang?: Lang }) {
   const c = useCategories({ api: svc() });
-  return <CategoriesPage lang={lang} categories={c.categories} error={c.error} busy={c.busy} onSave={(x) => void c.save(x)} onDelete={(id) => void c.remove(id)} onMove={(id, d) => void c.move(id, d)} />;
+  return <CategoriesPage lang={lang} categories={c.categories} error={c.error} busy={c.busy} onSave={(x) => c.save(x)} onDelete={(id) => void c.remove(id)} onMove={(id, d) => void c.move(id, d)} />;
 }
 
 export function SuppliersRoute({ lang = 'ta' }: { lang?: Lang }) {
   const s = useSuppliers({ api: svc() });
-  return <SuppliersPage lang={lang} suppliers={s.suppliers} error={s.error} note={s.note} busy={s.busy} onSave={(x) => void s.save(x)} onDelayed={(id, d) => void s.setDelayed(id, d)} />;
+  return <SuppliersPage lang={lang} suppliers={s.suppliers} error={s.error} note={s.note} busy={s.busy} onSave={(x) => s.save(x)} onDelayed={(id, d) => void s.setDelayed(id, d)} />;
 }
 
 export function PricesRoute({ lang = 'ta' }: { lang?: Lang }) {
   const p = usePrices({ api: svc() });
   const latest = p.rows.map((r) => r.updated_at).sort().at(-1);
   const setAt = latest ? new Date(latest).toLocaleString(lang === 'ta' ? 'ta-IN' : 'en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' }) : null;
-  return <PricesPage lang={lang} rows={p.rows} setAt={setAt} error={p.error} note={p.note} busy={p.busy} onSave={(c) => void p.save(c)} />;
+  return <PricesPage lang={lang} rows={p.rows} setAt={setAt} error={p.error} note={p.note} busy={p.busy} onSave={(c) => p.save(c)} />;
 }
 
 export function ImportRoute({ lang = 'ta' }: { lang?: Lang }) {

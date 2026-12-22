@@ -9,7 +9,7 @@ interface Api {
 }
 
 /** Billing and owner actions on the board: pick billed cards and assign a rider, record a bill. Everything reloads the board after. */
-export function useStaffActions({ api, reload, enabled, labels }: { api: Api; reload: () => void; enabled: boolean; labels: { assigned: (n: number) => string; assignFailed: string } }) {
+export function useStaffActions({ api, reload, enabled, day, labels }: { api: Api; reload: () => void; enabled: boolean; /** The day on the board; another day starts with nothing selected. */ day?: string; labels: { assigned: (n: number) => string; assignFailed: string } }) {
   const [riders, setRiders] = useState<RiderOption[]>([]);
   const [selected, setSelected] = useState<number[]>([]);
   const [assignNote, setAssignNote] = useState<string | null>(null);
@@ -24,6 +24,8 @@ export function useStaffActions({ api, reload, enabled, labels }: { api: Api; re
     if (!enabled) return;
     ref.current.api.ridersList().then(setRiders, () => setRiders([]));
   }, [enabled]);
+
+  useEffect(() => { setSelected([]); setAssignNote(null); }, [day]);
 
   const toggle = useCallback((id: number) => { setAssignNote(null); setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id])); }, []);
 

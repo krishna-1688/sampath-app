@@ -33,6 +33,7 @@ export function usePhoneOrder({ api, newKey }: { api: Api; newKey: () => string 
   const apiRef = useRef(api);
   apiRef.current = api;
   const quoteSeq = useRef(0);
+  const searchSeq = useRef(0);
 
   const zone = customer?.addresses.find((a) => a.id === addressId)?.zone ?? undefined;
 
@@ -55,11 +56,13 @@ export function usePhoneOrder({ api, newKey }: { api: Api; newKey: () => string 
       const c = await apiRef.current.findCustomer(phone);
       setCustomer(c);
       setNotFound(c === null);
-      setAddressId(c && c.addresses.length === 1 ? c.addresses[0]!.id : null);
+      const only = c && c.addresses.length === 1 ? c.addresses[0]! : null;
+      setAddressId(only?.id ?? null);
+      void requote(lines, only?.zone ?? undefined); // the fee depends on the zone
     } catch {
       setError('unknown');
     }
-  }, []);
+  }, [lines, requote]);
 
   const chooseAddress = useCallback((id: string) => {
     setAddressId(id);
@@ -68,8 +71,10 @@ export function usePhoneOrder({ api, newKey }: { api: Api; newKey: () => string 
   }, [customer, lines, requote]);
 
   const search = useCallback(async (q: string) => {
+    const mine = ++searchSeq.current;
     let items: Item[] = [];
-    try { items = q.trim() === '' ? [] : (await apiRef.current.search(q)).items; } catch { setError('unknown'); return; }
+    try { items = q.trim() === '' ? [] : (await apiRef.current.search(q)).items; } catch { if (mine === searchSeq.current) setError('unknown'); return; }
+    if (mine !== searchSeq.current) return; // a slow answer for older words
     setResults(items);
     setKnown((k) => ({ ...k, ...Object.fromEntries(items.flatMap((i) => i.variants.map((v) => [v.id, { name_ta: i.name_ta, name_en: i.name_en, size: v.size }]))) }));
   }, []);

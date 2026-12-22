@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Boost, Synonym } from '@sampath/api';
 import { t, type Lang } from '@sampath/shared';
 import type { FoundSize } from './banners';
+import { whenSaved, type SaveResult } from '../lib/whenSaved';
 
 export interface SynonymsPageProps {
   lang: Lang;
@@ -12,7 +13,7 @@ export interface SynonymsPageProps {
   initialTerm: string;
   error: string | null;
   busy: boolean;
-  onSaveSynonym: (term: string, mapsTo: string) => void;
+  onSaveSynonym: (term: string, mapsTo: string) => SaveResult;
   onDeleteSynonym: (id: number) => void;
   onSaveBoost: (q: string, productId: string, boost: number, note: string | null) => void;
   onDeleteBoost: (q: string, productId: string) => void;
@@ -39,8 +40,7 @@ export function SynonymsPage(p: SynonymsPageProps) {
   const saveSyn = () => {
     if (!term.trim() || !mapsTo.trim()) return setLocal('term_required');
     setLocal(null);
-    p.onSaveSynonym(term.trim(), mapsTo.trim());
-    setTerm(''); setMapsTo('');
+    whenSaved(p.onSaveSynonym(term.trim(), mapsTo.trim()), () => { setTerm(''); setMapsTo(''); });
   };
   const saveBoost = () => {
     if (!bq.trim()) return setLocal('term_required');

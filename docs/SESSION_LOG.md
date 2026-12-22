@@ -160,3 +160,11 @@ Fixed my own mistake on the dev project: the first demo load went through PowerS
 - Docker Desktop is installed but its engine never started: WSL has no distribution, so Docker's first-run setup (terms) must be finished by Krishna in its window. Until then the pgTAP twins and `pnpm gate:module` cannot run. Emulator was shut down to free memory.
 - pnpm check: 12/12 (mobile 582, api 59 files, admin 44 files, shared 22 files).
 - Waiting on Krishna: S-1 test OTP numbers + public repo, S-5 email sign-up, Docker first-run, OQ-31/32 (M9.3 customer creation), OQ-48 keys (M14.2), backup secrets (M14.3), production project and real product file (M14.4), Play Console account (M14.5).
+
+## 2026-12-22 (later) · m1-design-system · Full code audit: read, reproduce, fix
+Done: migration 0055 (D-029), mobile fixes (offline queue, token refresh moving the rider, stale answers, blank screens on failed loads, cart note, login name), admin fixes (D-030: picker page, board, forms, product sizes). Tests: `audit-fixes.test.ts`, `audit-hooks.test.tsx`, `audit-screens.test.tsx`, `apps/admin/src/audit.test.tsx`.
+Fixed without a test of their own: old-answer guards in cart suggestions, product search (app and phone order); the India date fallback in My orders; "Ask the shop" with no service.
+Tests: api 530+, shared 188, mobile 620, admin 311, all green. Two of my new tests had wrong fixtures and were corrected; no existing assertion was changed (auth-screens fakes gained the new `saveName`).
+Not run: pgTAP (`rpc_audit_fixes.test.sql` is new), `supabase db reset`, `pnpm gen:types`, `gate:task` database part, `deno test`: Docker does not answer and deno is not installed. Nothing tried on a phone or emulator.
+Open issues: **0055 is not applied to sampath-pilot.** Until it is, `demand_lines` is probably readable there with the public key (seen in PGlite with Supabase's default grants, not checked live), names typed at login are not kept, and an order with a cart note fails. S-1 (test OTP numbers) is still open. Choices for Krishna: OQ-58.
+Next: apply 0055 after Krishna's go-ahead, then Docker first-run and the module gate.

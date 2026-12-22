@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import type { AdminCategory } from '@sampath/api';
 import { t, type Lang } from '@sampath/shared';
+import { whenSaved, type SaveResult } from '../lib/whenSaved';
 
 export interface CategoriesPageProps {
   lang: Lang;
   categories: AdminCategory[];
   error: string | null;
   busy: boolean;
-  onSave: (c: { id?: number; name_ta: string; name_en: string; parent_id: number | null }) => void;
+  onSave: (c: { id?: number; name_ta: string; name_en: string; parent_id: number | null }) => SaveResult;
   onDelete: (id: number) => void;
   onMove: (id: number, dir: 'up' | 'down') => void;
 }
@@ -32,8 +33,7 @@ export function CategoriesPage(p: CategoriesPageProps) {
     if (!draft) return;
     if (!draft.name_ta.trim() || !draft.name_en.trim()) return setLocal('names_required');
     setLocal(null);
-    p.onSave({ ...(draft.id ? { id: draft.id } : {}), name_ta: draft.name_ta.trim(), name_en: draft.name_en.trim(), parent_id: draft.sub && draft.parent !== '' ? Number(draft.parent) : null });
-    setDraft(null);
+    whenSaved(p.onSave({ ...(draft.id ? { id: draft.id } : {}), name_ta: draft.name_ta.trim(), name_en: draft.name_en.trim(), parent_id: draft.sub && draft.parent !== '' ? Number(draft.parent) : null }), () => setDraft(null));
   };
   return (
     <div className="mx-auto max-w-3xl p-5">

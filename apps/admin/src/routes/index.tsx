@@ -16,18 +16,19 @@ const NO_SUBSCRIBE = () => () => {};
 const NO_STAFF = { recordBill: () => Promise.reject(new Error('no service')), assignRiders: () => Promise.reject(new Error('no service')), ridersList: () => Promise.resolve([]) };
 
 // The Today board (M9.1). The clock ticks each minute so "LOCKED AT 1 PM" appears on time.
-export function IndexPage({ lang = 'ta' }: { lang?: Lang }) {
+// `pickOnly` is the picker's version: the same orders, without the parts a picker may not open (order pages, lists, bills, riders).
+export function IndexPage({ lang = 'ta', pickOnly = false }: { lang?: Lang; pickOnly?: boolean }) {
   const [now, setNow] = useState(() => new Date());
   const [day, setDay] = useState(() => istToday(new Date()));
   useEffect(() => { const id = setInterval(() => setNow(new Date()), 60_000); return () => clearInterval(id); }, []);
   const board = useBoard({ api: getBoardService() ?? NO_SERVICE, day, subscribe: getBoardSubscribe() ?? NO_SUBSCRIBE, playSound: playNewOrderSound });
   const role = useSession()?.role;
   const b = t(lang).admin.boardPage;
-  const staff = useStaffActions({ api: getStaffService() ?? NO_STAFF, reload: () => void board.reload(), enabled: role === 'billing' || role === 'owner',
+  const staff = useStaffActions({ api: getStaffService() ?? NO_STAFF, reload: () => void board.reload(), day, enabled: !pickOnly && (role === 'billing' || role === 'owner'),
     labels: { assigned: (n) => b.assign.done.replace('{n}', String(n)), assignFailed: b.assign.err } });
   return (
     <>
-      <BoardPage detailHref={(o) => `/orders/${o.id}`} pickHref={(o) => `/pick/${o.id}`} lang={lang} day={day} now={now} data={board.data} error={board.error} onDay={setDay} onRetry={() => void board.reload()} onBillLists={() => window.location.assign('/lists')}
+      <BoardPage detailHref={pickOnly ? undefined : (o) => `/orders/${o.id}`} pickHref={(o) => `/pick/${o.id}`} lang={lang} day={day} now={now} data={pickOnly && board.data ? { ...board.data, lists_waiting: { count: 0, oldest_at: null } } : board.data} error={board.error} onDay={setDay} onRetry={() => void board.reload()} onBillLists={() => window.location.assign('/lists')}
         actions={staff.enabled ? { selected: staff.selected, onToggle: staff.toggle, onEnterBill: staff.openBill, riders: staff.riders, onAssign: (r) => void staff.assign(r), assignNote: staff.assignNote } : undefined} />
       {staff.billing ? (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40">

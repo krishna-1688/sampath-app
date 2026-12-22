@@ -166,3 +166,8 @@ Added `expo-image-picker` (camera and gallery) and `expo-image-manipulator` (res
 - `save_my_name(text)` keeps the name from the login screen, first time only, 2 to 40 letters as the screen already asks (answers the "where is it saved" part of OQ-24).
 - A saved rider action that the server refuses after the rider left the screen is kept on the phone and shown on the run page until dismissed. A refusal caused only by a missing or expired login is retried instead.
 - The home feed is cached per signed-in number, because it contains "buy again".
+
+## D-030 · A page for the picker to land on (22 Dec 2026)
+- A picker may open only Picking (OQ-25), but that menu item had no page, so after login they saw an empty screen. `/pick` now shows the day's board with "Pick" links only: no order pages, lists, bills or rider actions.
+- Admin forms close or clear only after the server accepted the save (`apps/admin/src/lib/whenSaved.ts`).
+- The order page no longer offers "Priced" as a bare step; a list is priced on the Lists page, where the amount is entered.

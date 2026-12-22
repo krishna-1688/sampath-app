@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { DailyPriceItem } from '@sampath/api';
 import { t, type Lang } from '@sampath/shared';
+import { whenSaved, type SaveResult } from '../lib/whenSaved';
 
 export interface PricesPageProps {
   lang: Lang;
@@ -10,7 +11,7 @@ export interface PricesPageProps {
   error: string | null;
   note: string | null;
   busy: boolean;
-  onSave: (changes: { variant_id: string; price: number }[]) => void;
+  onSave: (changes: { variant_id: string; price: number }[]) => SaveResult;
 }
 
 /** M4.9: set today's price for the vegetable-type items, in one go. */
@@ -37,8 +38,7 @@ export function PricesPage(p: PricesPageProps) {
     setLocal([...problems]);
     setNothing(changed.length === 0);
     if (problems.size > 0 || out.length === 0) return;
-    p.onSave(out);
-    setEdits({});
+    whenSaved(p.onSave(out), () => setEdits({}));
   };
   const name = (r: DailyPriceItem) => (p.lang === 'ta' ? r.name_ta : r.name_en);
   return (

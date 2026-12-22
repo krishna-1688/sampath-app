@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { AdminKit, AdminSection, KitInput, SectionInput } from '@sampath/api';
 import { t, type Lang } from '@sampath/shared';
+import { whenSaved, type SaveResult } from '../lib/whenSaved';
 
 /** One size found by the product search box (used for section rows, kits and boosts). */
 export interface FoundSize { product_id: string; variant_id: string; label: string; available: boolean }
@@ -15,10 +16,10 @@ export interface BannersPageProps {
   found: FoundSize[];
   error: string | null;
   busy: boolean;
-  onSaveSection: (s: SectionInput) => void;
+  onSaveSection: (s: SectionInput) => SaveResult;
   onDeleteSection: (id: number) => void;
   onMoveSection: (id: number, dir: 'up' | 'down') => void;
-  onSaveKit: (k: KitInput) => void;
+  onSaveKit: (k: KitInput) => SaveResult;
   onDeleteKit: (id: number) => void;
   onSearch: (q: string) => void;
 }
@@ -66,9 +67,8 @@ export function BannersPage(p: BannersPageProps) {
     setLocal(null);
     const items = sec.kind === 'banner_carousel' ? sec.banners.filter((b) => b.image.trim()).map((b) => ({ image: b.image.trim(), link: b.link.trim() || null }))
       : sec.kind === 'product_rail' ? sec.products.map((x) => ({ product_id: x.product_id })) : [];
-    p.onSaveSection({ ...(sec.id ? { id: sec.id } : {}), kind: sec.kind, title_ta: sec.title_ta.trim() || null, title_en: sec.title_en.trim() || null, rule: sec.kind === 'product_rail' ? { source: 'manual' } : sec.rule,
-      starts_on: sec.starts_on || null, ends_on: sec.ends_on || null, zone_codes: sec.zones.length ? sec.zones : null, active: sec.active, items });
-    setSec(null);
+    whenSaved(p.onSaveSection({ ...(sec.id ? { id: sec.id } : {}), kind: sec.kind, title_ta: sec.title_ta.trim() || null, title_en: sec.title_en.trim() || null, rule: sec.kind === 'product_rail' ? { source: 'manual' } : sec.rule,
+      starts_on: sec.starts_on || null, ends_on: sec.ends_on || null, zone_codes: sec.zones.length ? sec.zones : null, active: sec.active, items }), () => setSec(null));
   };
   const openKit = (k?: AdminKit) => {
     setSec(null); setLocal(null);
@@ -81,8 +81,7 @@ export function BannersPage(p: BannersPageProps) {
     if (kit.items.length === 0) return setLocal('no_items');
     if (kit.items.some((i) => !Number.isInteger(i.qty) || i.qty < 1)) return setLocal('bad_qty');
     setLocal(null);
-    p.onSaveKit({ ...(kit.id ? { id: kit.id } : {}), name_ta: kit.name_ta.trim(), name_en: kit.name_en.trim(), active: kit.active, items: kit.items.map((i) => ({ variant_id: i.variant_id, qty: i.qty })) });
-    setKit(null);
+    whenSaved(p.onSaveKit({ ...(kit.id ? { id: kit.id } : {}), name_ta: kit.name_ta.trim(), name_en: kit.name_en.trim(), active: kit.active, items: kit.items.map((i) => ({ variant_id: i.variant_id, qty: i.qty })) }), () => setKit(null));
   };
 
   const finder = (onPick: (f: FoundSize) => void) => (

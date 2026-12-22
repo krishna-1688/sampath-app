@@ -60,6 +60,8 @@ export function useProductForm({ api, id }: { api: Pick<CatalogueApi, 'product' 
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+  /** Goes up after each save, so the form starts again from what the server stored (new sizes then have their ids). */
+  const [version, setVersion] = useState(0);
   const { busy, run } = useGuard();
   const apiRef = useRef(api);
   apiRef.current = api;
@@ -77,6 +79,7 @@ export function useProductForm({ api, id }: { api: Pick<CatalogueApi, 'product' 
       const pid = await apiRef.current.saveProduct(input);
       setSaved(true);
       await load(pid);
+      setVersion((v) => v + 1);
       return pid;
     } catch (e) { setError(codeOf(e)); return null; }
   }).then((r) => r ?? null);
@@ -88,7 +91,7 @@ export function useProductForm({ api, id }: { api: Pick<CatalogueApi, 'product' 
   const distinctPhotos = data ? new Set(data.images.filter((i) => i.kind === 'thumb').map((i) => i.sort)).size : 0;
 
   return {
-    data, categories, suppliers, error, saved, busy, photos: distinctPhotos, save,
+    data, categories, suppliers, error, saved, version, busy, photos: distinctPhotos, save,
     addPhoto: (variantId: string | null, thumb: string, detail: string) => photoAction(() => apiRef.current.addImages(id!, variantId, thumb, detail)),
     deletePhoto: (rowId: number) => photoAction(() => apiRef.current.deleteImage(rowId)),
     reorderPhotos: (firstIds: number[]) => photoAction(() => apiRef.current.reorderImages(id!, firstIds)),
@@ -103,7 +106,8 @@ export function useCategories({ api }: { api: Pick<CatalogueApi, 'categories' | 
   apiRef.current = api;
   const reload = useCallback(async () => { try { setCategories(await apiRef.current.categories()); } catch { setError('load'); } }, []);
   useEffect(() => { void reload(); }, [reload]);
-  const act = (fn: () => Promise<unknown>) => run(async () => { setError(null); try { await fn(); } catch (e) { setError(codeOf(e)); } await reload(); });
+  /** True when it was saved; false when it was refused or another save is still running. */
+  const act = (fn: () => Promise<unknown>) => run(async () => { setError(null); let ok = true; try { await fn(); } catch (e) { ok = false; setError(codeOf(e)); } await reload(); return ok; }).then((ok) => ok === true);
   return {
     categories, error, busy,
     save: (c: { id?: number; name_ta: string; name_en: string; parent_id: number | null }) => act(() => apiRef.current.saveCategory(c)),
@@ -132,7 +136,7 @@ export function useSuppliers({ api }: { api: Pick<CatalogueApi, 'suppliers' | 's
   useEffect(() => { void reload(); }, [reload]);
   return {
     suppliers, error, note, busy,
-    save: (s: Parameters<CatalogueApi['saveSupplier']>[0]) => run(async () => { setError(null); try { await apiRef.current.saveSupplier(s); } catch (e) { setError(codeOf(e)); } await reload(); }),
+    save: (s: Parameters<CatalogueApi['saveSupplier']>[0]) => run(async () => { setError(null); let ok = true; try { await apiRef.current.saveSupplier(s); } catch (e) { ok = false; setError(codeOf(e)); } await reload(); return ok; }).then((ok) => ok === true),
     setDelayed: (id: number, delayed: boolean) => run(async () => { setError(null); setNote(null); try { setNote(String(await apiRef.current.setSupplierDelayed(id, delayed))); } catch (e) { setError(codeOf(e)); } await reload(); }),
   };
 }
@@ -150,9 +154,11 @@ export function usePrices({ api }: { api: Pick<CatalogueApi, 'dailyPrices' | 'sa
     rows, error, note, busy,
     save: (changes: { variant_id: string; price: number }[]) => run(async () => {
       setError(null); setNote(null);
-      try { setNote(String(await apiRef.current.savePrices(changes))); } catch (e) { setError(codeOf(e)); }
+      let ok = true;
+      try { setNote(String(await apiRef.current.savePrices(changes))); } catch (e) { ok = false; setError(codeOf(e)); }
       await reload();
-    }),
+      return ok;
+    }).then((ok) => ok === true),
   };
 }
 

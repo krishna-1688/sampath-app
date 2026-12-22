@@ -82,6 +82,7 @@ function AssignBar({ lang, actions }: { lang: Lang; actions: BoardActions }) {
 
 export function BoardPage({ lang, day, now, data, error, onDay, onRetry, onBillLists, actions, pickHref, detailHref }: BoardPageProps) {
   const s = t(lang).admin.boardPage;
+  const [open, setOpen] = useState<string[]>([]); // columns shown in full, as "evening-placed"
   const lanes = groupBoard(data?.orders ?? []);
   const today = istDay(now);
   const tab = (label: string, d: string) => (
@@ -127,13 +128,14 @@ export function BoardPage({ lang, day, now, data, error, onDay, onRetry, onBillL
             <div className="grid grid-cols-6 gap-2">
               {BOARD_COLUMNS.map((c) => {
                 const cards = lanes[part][c];
+                const all = open.includes(`${part}-${c}`);
                 return (
                   <div key={c} role="group" aria-label={s.col[c]}>
                     <div className="mb-1 flex justify-between text-[11px] font-bold tracking-wide text-textMuted"><span>{s.col[c]}</span><span data-testid="count">{cards.length}</span></div>
                     <div className="flex flex-col gap-1.5">
                       {cards.length === 0 ? <div className="rounded-image border border-dashed border-chipBorder p-2 text-center text-small text-textMuted">{s.none}</div> : null}
-                      {cards.slice(0, SHOWN).map((o) => <Card key={o.id} o={o} lang={lang} actions={actions} pickHref={pickHref} detailHref={detailHref} />)}
-                      {cards.length > SHOWN ? <div className="text-center text-small font-bold text-textMuted">{s.more.replace('{n}', String(cards.length - SHOWN))}</div> : null}
+                      {(all ? cards : cards.slice(0, SHOWN)).map((o) => <Card key={o.id} o={o} lang={lang} actions={actions} pickHref={pickHref} detailHref={detailHref} />)}
+                      {cards.length > SHOWN && !all ? <button type="button" className="min-h-tap text-center text-small font-bold text-shopGreen" onClick={() => setOpen((x) => [...x, `${part}-${c}`])}>{s.more.replace('{n}', String(cards.length - SHOWN))}</button> : null}
                     </div>
                   </div>
                 );

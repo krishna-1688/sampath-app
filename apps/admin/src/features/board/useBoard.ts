@@ -14,24 +14,28 @@ export function useBoard({ api, day, subscribe, playSound }: {
   const [data, setData] = useState<BoardData | null>(null);
   const [error, setError] = useState(false);
   const seen = useRef<Set<number> | null>(null);
+  const ticket = useRef(0);
   const ref = useRef({ api, day, playSound });
   ref.current = { api, day, playSound };
 
   const load = useCallback(async () => {
+    const mine = ++ticket.current; // only the newest question may answer: an old day must not show under a new one
     try {
       const d = await ref.current.api.boardDay(ref.current.day);
+      if (mine !== ticket.current) return;
       const ids = new Set(d.orders.map((o) => o.id));
       if (seen.current && d.orders.some((o) => !seen.current!.has(o.id))) ref.current.playSound();
       seen.current = ids;
       setData(d);
       setError(false);
     } catch {
-      setError(true);
+      if (mine === ticket.current) setError(true);
     }
   }, []);
 
   useEffect(() => {
     seen.current = null; // a new day starts quiet
+    setData(null);
     void load();
   }, [day, load]);
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Supplier } from '@sampath/api';
 import { t, type Lang } from '@sampath/shared';
+import { whenSaved, type SaveResult } from '../lib/whenSaved';
 
 export interface SupplierInput { id?: number; name: string; phone: string | null; visit_day: string | null; lead_days: number | null; notes: string | null }
 export interface SuppliersPageProps {
@@ -10,7 +11,7 @@ export interface SuppliersPageProps {
   /** The number of items changed by the last delayed / back action, as text. */
   note: string | null;
   busy: boolean;
-  onSave: (s: SupplierInput) => void;
+  onSave: (s: SupplierInput) => SaveResult;
   onDelayed: (id: number, delayed: boolean) => void;
 }
 type Draft = { id?: number; name: string; phone: string; visit: string; lead: string; notes: string };
@@ -30,8 +31,7 @@ export function SuppliersPage(p: SuppliersPageProps) {
     if (!d.name.trim()) return setLocal('name_required');
     setLocal(null);
     const lead = d.lead.trim() === '' ? null : Number(d.lead);
-    p.onSave({ ...(d.id ? { id: d.id } : {}), name: d.name.trim(), phone: d.phone.trim() || null, visit_day: d.visit.trim() || null, lead_days: lead !== null && Number.isFinite(lead) ? lead : null, notes: d.notes.trim() || null });
-    setD(null);
+    whenSaved(p.onSave({ ...(d.id ? { id: d.id } : {}), name: d.name.trim(), phone: d.phone.trim() || null, visit_day: d.visit.trim() || null, lead_days: lead !== null && Number.isFinite(lead) ? lead : null, notes: d.notes.trim() || null }), () => setD(null));
   };
   return (
     <div className="mx-auto max-w-3xl p-5">

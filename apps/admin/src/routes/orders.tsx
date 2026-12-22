@@ -16,7 +16,8 @@ export interface OrderDetailPageProps {
 
 const NEEDS_REASON: OrderStatus[] = ['cancelled', 'returned'];
 // billed needs a bill number (Enter bill on the board); picking and packing are done on the picking screen but stay available here.
-const HIDDEN: OrderStatus[] = ['billed'];
+// priced needs an amount (Lists page): without it the customer would be asked to accept a list with no price.
+const HIDDEN: OrderStatus[] = ['billed', 'priced'];
 const btn = 'min-h-tap rounded-button border border-shopGreen px-3 font-semibold text-shopGreen disabled:opacity-40';
 
 /** One screen to answer any "where is my order" call (M9.2). */
