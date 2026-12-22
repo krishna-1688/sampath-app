@@ -1,0 +1,28 @@
+# Shared sign-in: English, phone number, code. Called by the other flows.
+appId: in.sampath.app
+---
+- runFlow:
+    when:
+      visible: "Choose your language"
+    commands:
+      - tapOn: "English"
+      - tapOn: "Continue"
+- runFlow:
+    when:
+      visible: "Your phone number"
+    commands:
+      - tapOn: "Mobile number"
+      - inputText: ${PHONE}
+      - tapOn: "Send the code"
+      - extendedWaitUntil:
+          visible: "Enter the 6-digit code"
+          timeout: 20000
+      - tapOn: "Code"
+      - inputText: ${OTP}
+      - runFlow:
+          when:
+            visible: "Your name"
+          commands:
+            - tapOn: "Your name"
+            - inputText: "Maestro Test"
+      - tapOn: "Confirm and continue"

@@ -1,0 +1,35 @@
+# Happy path 1: browse → search → add → cart → place → "Order placed".
+appId: in.sampath.app
+---
+- launchApp:
+    clearState: true
+- runFlow: _login.yaml
+- extendedWaitUntil:
+    visible: "Search paal, rice, maggi…"
+    timeout: 30000
+- tapOn: "Search paal, rice, maggi…"
+- inputText: "rice"
+- pressKey: Enter
+- extendedWaitUntil:
+    visible: "ADD"
+    timeout: 20000
+- tapOn:
+    text: "ADD"
+    index: 0
+- tapOn:
+    text: "ADD"
+    index: 0
+- tapOn: "View cart"
+- assertVisible: "Your cart"
+- tapOn: "Call me before packing the rest"
+- tapOn: "Place order"
+- runFlow:
+    when:
+      visible: "Deliver .*"
+    commands:
+      - tapOn: "Deliver .*"
+      - tapOn: "Place order"
+- extendedWaitUntil:
+    visible: "Order placed"
+    timeout: 30000
+- assertVisible: "Track this order"

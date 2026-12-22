@@ -1,0 +1,28 @@
+# Happy path 2: list photo → send → "List sent".
+appId: in.sampath.app
+---
+- addMedia:
+    - "list-sample.jpg"
+- launchApp:
+    clearState: true
+- runFlow: _login.yaml
+- extendedWaitUntil:
+    visible: "Photo of your list"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Photo of your list"
+- tapOn: "Photo of your list"
+- tapOn: "Gallery"
+- tapOn:
+    id: "com.google.android.documentsui:id/icon_thumb"
+    index: 0
+    optional: true
+- extendedWaitUntil:
+    visible: "Next"
+    timeout: 20000
+- tapOn: "Next"
+- assertVisible: "Send your list"
+- tapOn: "Send list"
+- extendedWaitUntil:
+    visible: "List sent"
+    timeout: 60000

@@ -1,0 +1,16 @@
+# Happy path 3: rider signs in and sees the run; opens the next stop when there is one.
+appId: in.sampath.app
+---
+- launchApp:
+    clearState: true
+- runFlow: _login.yaml
+- extendedWaitUntil:
+    visible: "Today's run"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Go to stop .*"
+    commands:
+      - tapOn: "Go to stop .*"
+      - assertVisible: "Handed over, take .*"
+      - tapOn: "Back"
